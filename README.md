@@ -1,0 +1,10 @@
+# Bosque misterio
+
+Nombre provisional. Un mundo de misterios en 3D pixelado e isométrico.
+
+- **[CIMIENTOS.md](CIMIENTOS.md)**: qué construimos, qué está decidido y en qué orden.
+- **[referencias/](referencias/README.md)**: banco de referencias visuales.
+- **[taller/laboratorio.html](taller/laboratorio.html)**: página para perfilar el estilo. Se abre con doble clic en cualquier navegador; necesita internet.
+- **[taller/generador.html](taller/generador.html)**: convierte descripciones e imágenes en personajes, animales y objetos. Para hablar con Claude hay que abrirlo desde claude.ai.
+- **[assets/](assets/README.md)**: recetas y modelos del juego.
+- **[estilos/](estilos/README.md)**: los estilos que salen del laboratorio.

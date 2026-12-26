@@ -1,0 +1,48 @@
+# Cimientos
+
+Qué estamos construyendo y qué está decidido. Se cambia aquí antes que en el código.
+
+## La idea
+
+Un mundo 3D pixelado e isométrico: un bosque con niebla y un punto onírico donde se resuelven misterios. Al investigar y al tocar el entorno se abren jugabilidades distintas: puzzles en 2D, puzzles en 3D, diálogos y menús.
+
+El mundo es el anfitrión y cada mecánica se le enchufa. Así se pueden añadir ideas nuevas sin rehacer lo anterior.
+
+## Decisiones
+
+| Tema | Decisión | Estado |
+|---|---|---|
+| Motor | Godot | Acordado |
+| Trabajo | Todo lo posible desde el navegador y GitHub; el repo se baja para abrirlo en Godot | Acordado |
+| Tono | Bosque misterioso, niebla, onírico. Lugar, personajes e historia propios | Acordado |
+| Imagen | Low poly en 3D dibujado a baja resolución y ampliado | Acordado |
+| Estilo | Se busca en el laboratorio y se guarda en `estilos/` | Acordado |
+| Personajes y elementos | Se generan desde imágenes o descripciones: Claude escribe una receta y un constructor hace el modelo | Acordado |
+| Cámara | Isométrica y fija, con cada lugar compuesto como un cuadro | Propuesto |
+| Destino | PC primero | Propuesto |
+| Estilo elegido | | Abierto |
+| Reparto y primeros objetos | | Abierto |
+| Primer misterio | | Abierto |
+
+## Piezas
+
+| Nivel | Pieza | Para qué |
+|---|---|---|
+| Base | Imagen | Píxel, cámara, niebla y luz |
+| Base | Exploración | Caminar, mirar, interactuar y cambiar de zona |
+| Base | Memoria del mundo | Qué sabes, qué has hecho, qué ha cambiado, y guardarlo |
+| Base | Enchufe de mecánicas | Abrir una jugabilidad y devolver el resultado al mundo |
+| Módulo | Diálogos | Conversaciones que dependen de lo que sabes |
+| Módulo | Pistas | Reunir y relacionar indicios |
+| Módulo | Puzzles 2D y 3D | Cada uno, una escena independiente |
+| Módulo | Onírico | Alterar color, sonido, espacio o reglas |
+| Todavía no | Combate, multijugador, mundo infinito | Nada lo pide |
+
+Algo pasa a ser módulo común cuando lo necesitan dos sitios. Hasta entonces vive donde se usa.
+
+## Orden
+
+1. **Referencias y estilo** (ahora). Se termina con un estilo elegido en `estilos/`.
+2. **Un claro del bosque en Godot** con ese estilo: cámara, píxel, niebla, luz y caminar.
+3. **Un misterio pequeño** con un diálogo y un puzzle 2D, para probar el enchufe.
+4. **Ampliar el mundo.**

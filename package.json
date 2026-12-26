@@ -1,0 +1,10 @@
+{
+  "name": "bosque-misterio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "assets": "node herramientas/assets.mjs",
+    "banco": "node herramientas/banco.mjs"
+  },
+  "devDependencies": { "three": "0.180.0" }
+}

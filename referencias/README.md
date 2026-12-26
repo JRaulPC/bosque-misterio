@@ -1,0 +1,45 @@
+# Banco de referencias
+
+Galería generada con `node herramientas/banco.mjs`: no la edites a mano.
+
+## Cómo añadir una referencia
+
+1. Sube la imagen a la carpeta `entrada` (en GitHub: **Add file > Upload files**).
+2. Dile a Claude de quién es y **qué te interesa de ella**. Una frase basta.
+3. Claude la coloca en su categoría, escribe la ficha y actualiza esta galería.
+
+Si es un vídeo, una web o un sonido, vale con el enlace. Las imágenes son de sus autores: sirven para orientarnos, no para usarlas dentro del juego.
+
+## Atmósfera
+
+| Imagen | Referencia | Qué interesa | Qué decide |
+|---|---|---|---|
+| Sin imagen | [Twin Peaks](atmosfera/twin-peaks.md)<br>Mark Frost y David Lynch | El bosque misterioso, la niebla y lo onírico. Es una guía de tono: el lugar, los personajes y la historia del juego son propios. | tono del mundo, niebla, paso de lo cotidiano a lo onírico |
+
+## Color y luz
+
+Sin referencias todavía.
+
+## Bosque
+
+Sin referencias todavía.
+
+## Arquitectura
+
+Sin referencias todavía.
+
+## Personajes
+
+Sin referencias todavía.
+
+## Cámara
+
+Sin referencias todavía.
+
+## Interfaz
+
+Sin referencias todavía.
+
+## Sonido
+
+Sin referencias todavía.

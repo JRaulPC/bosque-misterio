@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio de píxel</title>
+<meta name="claude:search" content="Laboratorio para perfilar un estilo de 3D pixelado e isométrico sobre un claro de bosque con niebla, cabaña y cabina de teléfono. Se ajustan resolución, contornos, luz, niebla, tramado y paleta con controles, se saca una paleta de una imagen, se guardan variantes y se copia el estilo como JSON.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@600&display=swap">
+<link rel="stylesheet" href="taller.css">
+<script src="pixel.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="vista">
+  <canvas id="lienzo" aria-label="Claro de bosque pixelado. Arrastra para girar y usa la rueda para acercar."></canvas>
+  <p id="dato">Cargando el bosque…</p>
+  <div id="barra">
+    <button data-mov="quieto">Quieta</button><button data-mov="seguir">Seguir</button><button data-mov="paneo">Paneo</button>
+    <button id="ocultar">Ocultar panel</button>
+  </div>
+</div>
+<aside>
+  <h1>Laboratorio de píxel</h1>
+  <p>Parte de un estilo, muévelo a tu gusto y guarda lo que te convenza.</p>
+  <div class="fila" id="inicios"></div>
+  <h2>Ajustes</h2>
+  <div id="controles"></div>
+  <div class="fila" style="margin-top:14px"><button id="deshacer">Deshacer</button><button id="azar">Sorpréndeme</button></div>
+  <h2>Tus variantes</h2>
+  <p>Se guardan en este navegador. Con las teclas 1 a 9 saltas de una a otra para compararlas.</p>
+  <input type="text" id="nombre" placeholder="Nombre de la variante" aria-label="Nombre de la variante" maxlength="40">
+  <div class="fila" style="margin-top:8px"><button id="guardar" class="fuerte">Guardar variante</button></div>
+  <div id="variantes"></div>
+  <h2>Llevar el estilo al juego</h2>
+  <p>Copia el estilo y pégamelo en el chat, o guárdalo en la carpeta estilos del repo.</p>
+  <div class="fila"><button id="copiar" class="fuerte">Copiar estilo</button><button id="aplicar">Aplicar lo pegado</button></div>
+  <textarea id="texto" aria-label="Estilo en JSON" spellcheck="false" style="margin-top:8px"></textarea>
+  <p id="aviso" role="status"></p>
+</aside>
+<script type="module">
+import * as T from 'three'
+const $ = id => document.getElementById(id)
+
+// ───────── Ajustes: una sola lista de la que salen los controles, el JSON y las comprobaciones
+const Px = crearPixel(T), { PALETAS, GRUPOS, LISTA, BASE, INICIOS, colores, sanear } = Px
+const guardaLocal = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
+const leeLocal = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }
+
+let E = sanear(window.claude?.hot?.data?.estilo ?? leeLocal('pixel-actual'))
+let variantes = (leeLocal('pixel-variantes') ?? []).filter?.(v => v?.estilo) ?? []
+window.claude?.hot?.snapshot?.(() => ({ estilo: E }))
+
+// ───────── El claro del bosque
+const azar = (s => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 })(11)
+const entre = (a, b) => a + (b - a) * azar()
+const escena = new T.Scene()
+const rampa = Px.crearRampa()
+const mat = new T.MeshToonMaterial({ vertexColors: true, gradientMap: rampa })
+
+// Une piezas [geometría, color, posición, giro, escala] en una sola malla con color por vértice.
+function unir(piezas) {
+  const pos = [], nor = [], col = [], c = new T.Color(), m = new T.Matrix4(), e = new T.Euler(), q = new T.Quaternion()
+  for (const [g, color, p = [0, 0, 0], r = [0, 0, 0], s = [1, 1, 1]] of piezas) {
+    const x = g.index ? g.toNonIndexed() : g.clone()
+    x.applyMatrix4(m.compose(new T.Vector3(...p), q.setFromEuler(e.set(...r)), new T.Vector3(...s)))
+    x.computeVertexNormals()
+    pos.push(...x.attributes.position.array); nor.push(...x.attributes.normal.array)
+    c.set(color)
+    for (let i = 0; i < x.attributes.position.count; i++) col.push(c.r, c.g, c.b)
+  }
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+  g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3))
+  g.setAttribute('color', new T.Float32BufferAttribute(col, 3))
+  return g
+}
+const caja = (x, y, z) => new T.BoxGeometry(x, y, z)
+const cono = (r, h, n = 7) => new T.ConeGeometry(r, h, n)
+const cil = (a, b, h, n = 6) => new T.CylinderGeometry(a, b, h, n)
+const poner = (g, x = 0, y = 0, z = 0, giro = 0) => { const m = new T.Mesh(g, mat); m.position.set(x, y, z); m.rotation.y = giro; m.castShadow = m.receiveShadow = true; escena.add(m); return m }
+
+const camino = x => Math.sin(x * .13) * 3.2 + 3.5
+const relieve = (x, z) => {
+  const r = Math.hypot(x, z), lomas = Math.sin(x * .21 + 1) * Math.cos(z * .17) * 1.3 + Math.sin(x * .07 - z * .09) * 1.6
+  return lomas * T.MathUtils.smoothstep(r, 9, 26) * T.MathUtils.smoothstep(Math.abs(z - camino(x)), 1.5, 6)
+}
+{ // suelo
+  const g = new T.PlaneGeometry(110, 110, 88, 88).rotateX(-Math.PI / 2).toNonIndexed(), p = g.attributes.position, col = []
+  const hierba = ['#3c5c3a', '#456640', '#35523a'].map(c => new T.Color(c)), tierra = ['#6d5a44', '#77644c'].map(c => new T.Color(c))
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), k = Math.sin(x * 12.99 + z * 78.2) * 437.5, n = k - Math.floor(k)
+    p.setXYZ(i, x + (n - .5) * .5, relieve(x, z) + n * .12, z + (((n * 7) % 1) - .5) * .5)
+  }
+  for (let i = 0; i < p.count; i += 3) {
+    const x = (p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3, z = (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)) / 3
+    const c = Math.abs(z - camino(x)) < 1.35 ? tierra[i % 2] : hierba[(i * 7) % 3]
+    for (let j = 0; j < 3; j++) col.push(c.r, c.g, c.b)
+  }
+  g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.computeVertexNormals()
+  poner(g)
+}
+// árboles y matas: instancias que se mecen
+const grupos = []
+function sembrar(geos, n, sitio, tam, mece) {
+  const por = geos.map(() => [])
+  for (let i = 0, v = 0; i < n * 30 && v < n; i++) {
+    const [x, z] = sitio(); if (x === null) continue
+    por[v++ % geos.length].push({ x, z, y: relieve(x, z) - .1, s: entre(...tam), g: entre(0, 6.3), f: x * .35 + z * .2 })
+  }
+  geos.forEach((g, i) => {
+    const m = new T.InstancedMesh(g, mat, por[i].length)
+    m.castShadow = m.receiveShadow = true; m.frustumCulled = false
+    escena.add(m); grupos.push({ m, l: por[i], mece })
+  })
+}
+const pino = (verdes, pisos, flaco) => unir([
+  [cil(.12, .2, 1.4), '#4b382f', [0, .7, 0]],
+  ...Array.from({ length: pisos }, (_, i) => { const k = 1 - i / pisos; return [cono((.5 + k * 1.15) * flaco, 1.9, 7), verdes[i % verdes.length], [entre(-.06, .06), 1.5 + i * .95, entre(-.06, .06)], [entre(-.06, .06), i * 1.1, entre(-.06, .06)]] }),
+])
+const pinos = [pino(['#2c4f3f', '#34604a'], 5, 1), pino(['#28473d', '#305844'], 6, .82), pino(['#3a6047', '#2f5240'], 4, 1.12)]
+const seco = unir([[cil(.07, .2, 4.4, 5), '#6b5c55', [0, 2.2, 0], [0, 0, .05]], ...[[1.8, .8], [2.5, -1], [3.2, .7], [3.7, -.6]].map(([y, l], i) => [cil(.02, .06, 1.4, 4), '#6b5c55', [Math.sign(l) * .5, y + .3, i % 2 ? .2 : -.2], [i % 2 ? .4 : -.4, 0, -Math.sign(l) * .95]])])
+const puestos = []
+const bosque = (min, max) => () => {
+  const a = entre(0, 6.283), r = Math.sqrt(entre(min * min, max * max)), x = Math.cos(a) * r, z = Math.sin(a) * r
+  if (Math.abs(z - camino(x)) < 2.6 || Math.hypot(x + 5, z + 5) < 5 || Math.hypot(x - 6, z - .2) < 2.4 || (x + z > 5 && x + z < 23 && Math.abs(x - z) < 13) || puestos.some(p => Math.hypot(p[0] - x, p[1] - z) < 1.7)) return [null]
+  puestos.push([x, z]); return [x, z]
+}
+sembrar(pinos, 260, bosque(9.5, 46), [.85, 1.75], .022)
+sembrar([seco], 16, bosque(8.5, 30), [.8, 1.3], .008)
+const suelto = (min, max) => () => { const x = entre(-max, max), z = entre(-max, max); return Math.abs(z - camino(x)) < 1.7 || Math.hypot(x, z) < min || Math.hypot(x + 5, z + 5) < 3.4 ? [null] : [x, z] }
+sembrar([unir([0, 1, 2, 3].map(i => [cono(.06, .6, 3), i % 2 ? '#6b8a4e' : '#54764a', [Math.cos(i * 2) * .14, .28, Math.sin(i * 2) * .14], [Math.sin(i * 2) * .35, 0, -Math.cos(i * 2) * .35]]))], 420, suelto(1, 26), [.6, 1.4], .12)
+sembrar([unir([[new T.IcosahedronGeometry(.55, 0), '#77807c', [0, .2, 0], [.3, 0, .2], [1.2, .75, 1]]])], 34, suelto(4, 26), [.4, 1.5], 0)
+sembrar([unir([[cil(.03, .05, .22, 5), '#e8dcc8', [0, .11, 0]], [cono(.15, .14, 6), '#c43d2f', [0, .26, 0]]])], 22, suelto(6, 16), [.8, 1.5], 0)
+
+// cabaña
+const luz = (color, x, y, z, fuerza, alcance) => { const l = new T.PointLight(color, 1, alcance, 1.4); l.position.set(x, y, z); l.userData.f = fuerza; escena.add(l); return l }
+const brilla = (color, g, x, y, z, ry = 0) => { const m = new T.Mesh(g.toNonIndexed(), new T.MeshBasicMaterial({ color })); m.position.set(x, y, z); m.rotation.y = ry; escena.add(m); return m }
+{
+  const t = []
+  for (let i = 0; i < 7; i++) t.push([caja(5, .36, 3.8), i % 2 ? '#7a5540' : '#6c4a39', [0, .4 + i * .37, 0]])
+  t.push([caja(5.4, .3, 4.9), '#54443c', [0, .12, .5]])
+  for (const l of [-1, 1]) t.push([caja(5.9, .2, 3), '#5b3038', [0, 3.75, l * 1.2], [l * .72, 0, 0]])
+  for (const l of [-1, 1]) t.push([new T.CylinderGeometry(1.9, 1.9, .16, 3), '#6c4a39', [l * 2.4, 3.3, 0], [0, 0, Math.PI / 2], [1, 1, 1]])
+  t.push([caja(.7, 2.2, .7), '#6f6a6a', [1.5, 4.5, -.6]], [caja(1, 1.8, .1), '#3f2b2a', [-1.2, 1.2, 1.93]], [caja(1.5, 1.25, .08), '#3f2b2a', [1.1, 1.65, 1.92]])
+  for (const l of [-1, 1]) t.push([caja(.16, 2.6, .16), '#54443c', [l * 2.5, 1.4, 2.7]])
+  poner(unir(t), -5, 0, -5, .35)
+}
+const c = Math.cos(.35), s = Math.sin(.35), enCabana = (x, z) => [-5 + x * c + z * s, -5 - x * s + z * c]
+const [vx, vz] = enCabana(1.1, 2)
+brilla('#ffcf78', caja(1.25, 1, .06), vx, 1.65, vz, .35)
+{ const [a, b] = enCabana(1.1, 2.06); const m = poner(unir([[caja(.08, 1, .05), '#3f2b2a'], [caja(1.25, .08, .05), '#3f2b2a']]), a, 1.65, b, .35); m.castShadow = false }
+const [lx, lz] = enCabana(1.1, 3.1)
+const focos = [luz('#ffb45a', lx, 1.8, lz, 14, 11)]
+{ // cabina de teléfono, sola junto al camino
+  const x = 6, z = .2, r = '#a8322c', t = [[caja(1.3, .18, 1.3), '#5a5654', [0, .09, 0]], [caja(1.34, .32, 1.34), r, [0, 2.75, 0]], [caja(1.1, .14, 1.1), '#7d2323', [0, 2.98, 0]], [caja(.4, .55, .2), '#22262b', [0, 1.45, -.42]], [caja(.12, .4, .12), '#0f1114', [-.12, 1.45, -.28]]]
+  for (const a of [-1, 1]) for (const b of [-1, 1]) t.push([caja(.12, 2.5, .12), r, [a * .58, 1.4, b * .58]])
+  for (const a of [-1, 1]) t.push([caja(.06, .5, 1.1), r, [a * .58, .43, 0]])
+  t.push([caja(1.1, .5, .06), r, [0, .43, -.58]])
+  poner(unir(t), x, 0, z, -.5)
+  brilla('#fff0c4', caja(.7, .08, .7), x, 2.56, z, -.5)
+  focos.push(luz('#ffd9a0', x, 2, z, 12, 9))
+}
+poner(unir([[cil(.07, .09, 1.9, 5), '#5c4639', [0, .95, 0]], [caja(1.5, .42, .1), '#8a6a4c', [.25, 1.55, 0], [0, 0, .06]], [caja(1.1, .36, .1), '#7a5c42', [-.15, 1.05, 0], [0, 0, -.08]]]), 2.6, 0, 6.6, .5)
+
+// caminante con linterna
+const cuerpo = poner(unir([[cono(.42, 1.15, 6), '#c9a24a', [0, .78, 0]], [cil(.3, .22, .2, 6), '#8c3a34', [0, 1.28, 0]], [new T.IcosahedronGeometry(.24, 0), '#e8b793', [0, 1.52, 0]], [cono(.3, .4, 6), '#2f3a4a', [0, 1.76, -.02]], [caja(.1, .1, .5), '#c9a24a', [.34, .98, .2]], [caja(.16, .22, .16), '#3a3d40', [.34, .8, .46]]]))
+const pies = [-1, 1].map(l => { const p = poner(unir([[caja(.15, .35, .22), '#2b2b33', [0, .17, .02]]])); p.userData.l = l; return p })
+const farol = luz('#ffc36b', 0, 1, 0, 6, 7); focos.push(farol)
+
+const lienzo = $('lienzo')
+let px
+function aplicar() {
+  px?.aplicar(E)
+  $('texto').value = JSON.stringify(E, null, 1)
+  guardaLocal('pixel-actual', E)
+}
+
+const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches
+let mov = reducido ? 'quieto' : 'seguir', reloj = 0, antes = 0
+const foco = new T.Vector3(1, 1, 1), o = new T.Object3D()
+function animar(dt) {
+  reloj += dt
+  const t = reducido ? 0 : E.cuadros ? Math.floor(reloj * E.cuadros) / E.cuadros : reloj
+  px.U.t.value = t * E.viento
+  for (const { m, l, mece } of grupos) {
+    if (!mece && m.userData.listo) continue
+    l.forEach((a, i) => {
+      const k = (Math.sin(t * 1.4 + a.f) + Math.sin(t * 2.3 + a.f * 1.7) * .5) * mece * E.viento
+      o.position.set(a.x, a.y, a.z); o.rotation.set(k, a.g, k * .7); o.scale.setScalar(a.s); o.updateMatrix(); m.setMatrixAt(i, o.matrix)
+    })
+    m.instanceMatrix.needsUpdate = true; m.userData.listo = true
+  }
+  // Va y viene por el camino.
+  const x = Math.sin(reloj * .16) * 9, x2 = Math.sin(reloj * .16 + .01) * 9, z = camino(x), giro = Math.atan2(x2 - x, camino(x2) - z), paso = reducido ? 0 : Math.sin(t * 9)
+  cuerpo.position.set(x, Math.abs(paso) * .06, z); cuerpo.rotation.set(0, giro, paso * .05)
+  for (const p of pies) { const l = p.userData.l, av = paso * l * .2; p.position.set(x + Math.cos(giro) * l * .14 + Math.sin(giro) * av, Math.max(0, paso * l) * .08, z - Math.sin(giro) * l * .14 + Math.cos(giro) * av); p.rotation.y = giro }
+  farol.position.set(x + Math.cos(giro) * .34 + Math.sin(giro) * .6, .95, z - Math.sin(giro) * .34 + Math.cos(giro) * .6)
+  const parpadea = reducido ? 1 : .93 + .07 * Math.sin(t * 17) * Math.sin(t * 5.3)
+  focos.forEach((f, i) => { f.intensity = f.userData.f * E.lamparas * (i === 1 ? parpadea : 1); px.U.luzC.value[i].copy(f.color).multiplyScalar(Math.min(1.5, E.lamparas) * (i === 2 ? .5 : 1)) })
+  const meta = mov === 'seguir' ? [x, z] : mov === 'paneo' ? [Math.sin(reloj * .35) * 6, Math.cos(reloj * .27) * 3] : [1, 0], k = mov === 'paneo' ? 1 : 1 - Math.exp(-3 * dt)
+  foco.x += (meta[0] - foco.x) * k; foco.z += (meta[1] - foco.z) * k
+}
+function dibujar() {
+  px.dibujar(foco)
+  const texto = `Píxel de ${px.escala}×${px.escala} en esta ventana`
+  if ($('dato').textContent !== texto) $('dato').textContent = texto
+}
+
+// ───────── Controles
+const avisa = t => { $('aviso').textContent = t }
+const historia = []; let marca = 0
+function recordar(junta) { // un arrastre entero cuenta como un solo paso
+  if (junta && Date.now() - marca < 700) { marca = Date.now(); return }
+  marca = junta ? Date.now() : 0
+  historia.push(structuredClone(E)); if (historia.length > 60) historia.shift()
+}
+const pon = (k, v, junta = true) => { recordar(junta); E[k] = v; aplicar(); sincronizar() }
+const cargar = e => { recordar(); E = sanear(e); aplicar(); sincronizar() }
+const mandos = {}
+function crear() {
+  for (const [i, [titulo, lista]] of GRUPOS.entries()) {
+    const d = document.createElement('details'); d.open = i === 0 || titulo === 'Color'
+    d.innerHTML = `<summary>${titulo}</summary>`
+    for (const [k, nombre, tipo, r, , ayuda] of lista) {
+      const fila = document.createElement('div'); fila.className = 'c'
+      const opciones = tipo === 'lista' ? Object.entries(r) : tipo === 'paleta' ? ['Libre', ...Object.keys(PALETAS), 'Propia'].map(x => [x, x]) : null
+      fila.innerHTML = `<label for="a-${k}">${nombre}</label>` + (opciones ? `<select id="a-${k}">${opciones.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>`
+        : tipo === 'n' ? `<output for="a-${k}"></output><input type="range" id="a-${k}" min="${r[0]}" max="${r[1]}" step="${r[2]}">`
+        : `<input type="${tipo === 'si' ? 'checkbox' : 'color'}" id="a-${k}">`) + (ayuda ? `<small>${ayuda}</small>` : '')
+      const m = mandos[k] = fila.querySelector('input,select')
+      m.addEventListener('input', () => {
+        if (tipo === 'paleta') { recordar(); E.paleta = m.value; E.colores = m.value === 'Libre' ? [] : PALETAS[m.value] ? colores(m.value) : E.colores.length ? E.colores : colores('Abeto'); aplicar(); sincronizar() }
+        else pon(k, tipo === 'si' ? m.checked : tipo === 'color' ? m.value : +m.value, tipo !== 'si')
+      })
+      d.append(fila)
+      if (tipo === 'paleta') {
+        const caja = document.createElement('div')
+        caja.innerHTML = '<div id="muestras"></div><div class="c"><label for="cuantos">Colores que sacar de la imagen</label><select id="cuantos"><option>8</option><option selected>16</option><option>24</option><option>32</option></select></div><p><label class="archivo">Paleta desde una imagen<input type="file" id="imagen" accept="image/*"></label></p>'
+        d.append(caja)
+      }
+    }
+    $('controles').append(d)
+  }
+  $('imagen').addEventListener('change', ev => { const a = ev.target.files[0]; if (a) desdeImagen(a); ev.target.value = '' })
+  for (const n of Object.keys(INICIOS)) { const b = document.createElement('button'); b.textContent = n; b.onclick = () => cargar({ ...BASE, ...INICIOS[n] }); $('inicios').append(b) }
+}
+function sincronizar() {
+  for (const [k, , tipo] of LISTA) {
+    const m = mandos[k]; if (tipo === 'si') m.checked = E[k]; else m.value = E[k]
+    if (tipo === 'n') m.parentNode.querySelector('output').textContent = String(+(+E[k]).toFixed(2)).replace('.', ',')
+  }
+  const caja = $('muestras')
+  if (caja.children.length !== E.colores.length) caja.replaceChildren(...E.colores.map((_, i) => {
+    const x = document.createElement('input'); x.type = 'color'; x.setAttribute('aria-label', `Color ${i + 1} de la paleta`)
+    x.addEventListener('input', () => { recordar(true); E.colores[i] = x.value; E.paleta = 'Propia'; aplicar(); sincronizar() }); return x
+  }))
+  E.colores.forEach((x, i) => { caja.children[i].value = x })
+  for (const b of document.querySelectorAll('#inicios button')) b.setAttribute('aria-pressed', String(JSON.stringify(sanear({ ...BASE, ...INICIOS[b.textContent] })) === JSON.stringify(E)))
+}
+// Agrupa los colores de la imagen y se queda con los más representativos.
+async function desdeImagen(archivo) {
+  try {
+    const url = URL.createObjectURL(archivo), img = new Image(); img.src = url; await img.decode()
+    const l = document.createElement('canvas'); l.width = l.height = 72
+    const x = l.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, 72, 72); URL.revokeObjectURL(url)
+    const d = x.getImageData(0, 0, 72, 72).data, p = []
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 128) p.push([d[i], d[i + 1], d[i + 2]])
+    if (!p.length) throw 0
+    const dist = (a, b) => (a[0] - b[0]) ** 2 * .3 + (a[1] - b[1]) ** 2 * .59 + (a[2] - b[2]) ** 2 * .16, n = +$('cuantos').value
+    let cs = [p[0]]
+    while (cs.length < n) { let mejor = p[0], m = -1; for (const a of p) { const k = Math.min(...cs.map(q => dist(a, q))); if (k > m) { m = k; mejor = a } } if (m < 4) break; cs.push(mejor) }
+    for (let v = 0; v < 12; v++) {
+      const s = cs.map(() => [0, 0, 0, 0])
+      for (const a of p) { let j = 0, m = 1e9; cs.forEach((q, i) => { const k = dist(a, q); if (k < m) { m = k; j = i } }); for (let i = 0; i < 3; i++) s[j][i] += a[i]; s[j][3]++ }
+      cs = cs.map((q, i) => s[i][3] ? s[i].slice(0, 3).map(t => t / s[i][3]) : q)
+    }
+    const lum = a => a[0] * .3 + a[1] * .59 + a[2] * .11
+    const hex = [...new Set(cs.sort((a, b) => lum(a) - lum(b)).map(a => '#' + a.map(t => Math.round(t).toString(16).padStart(2, '0')).join('')))]
+    if (hex.length < 2) return avisa('Esa imagen tiene un solo color: no da para una paleta.')
+    recordar(); E.paleta = 'Propia'; E.colores = hex; aplicar(); sincronizar(); avisa(`Paleta de ${hex.length} colores sacada de ${archivo.name}.`)
+  } catch { avisa('No he podido leer esa imagen. Prueba con JPG, PNG o WebP.') }
+}
+function pintarVariantes() {
+  $('variantes').replaceChildren(...variantes.map((v, i) => {
+    const d = document.createElement('div'); d.className = 'v'
+    const b = document.createElement('button'), im = document.createElement('img'), t = document.createElement('span'), q = document.createElement('button')
+    b.className = 'abre'; im.src = String(v.foto).startsWith('data:image/') ? v.foto : 'data:,'; im.alt = ''; t.textContent = `${i + 1}. ${v.nombre}`; b.append(im, t); b.onclick = () => cargar(v.estilo)
+    q.className = 'quita'; q.textContent = 'Quitar'; q.setAttribute('aria-label', `Quitar ${v.nombre}`); q.onclick = () => { variantes.splice(i, 1); guardaLocal('pixel-variantes', variantes); pintarVariantes() }
+    d.append(b, q); return d
+  }))
+}
+$('guardar').onclick = () => {
+  dibujar()
+  const l = document.createElement('canvas'); l.width = 240; l.height = 150
+  const k = Math.max(240 / lienzo.width, 150 / lienzo.height), x = l.getContext('2d'); x.imageSmoothingEnabled = false
+  x.drawImage(lienzo, (240 - lienzo.width * k) / 2, (150 - lienzo.height * k) / 2, lienzo.width * k, lienzo.height * k)
+  const nombre = $('nombre').value.trim() || `Variante ${variantes.length + 1}`
+  variantes.push({ nombre, estilo: structuredClone(E), foto: l.toDataURL('image/png') })
+  guardaLocal('pixel-variantes', variantes); pintarVariantes(); $('nombre').value = ''; avisa(`Guardada: ${nombre}.`)
+}
+$('copiar').onclick = async () => { try { await navigator.clipboard.writeText($('texto').value); avisa('Estilo copiado.') } catch { $('texto').select(); avisa('Está seleccionado: cópialo con Ctrl+C.') } }
+$('aplicar').onclick = () => { try { cargar(JSON.parse($('texto').value)); avisa('Estilo aplicado.') } catch { avisa('Eso no es un estilo válido: falta alguna llave o coma.') } }
+$('deshacer').onclick = () => { if (!historia.length) return avisa('No hay nada que deshacer.'); E = historia.pop(); marca = 0; aplicar(); sincronizar() }
+$('azar').onclick = () => {
+  const n = { ...E }, r = Math.random, tono = () => '#' + new T.Color().setHSL(r(), .15 + r() * .4, .3 + r() * .35).getHexString()
+  for (const k of ['contorno', 'arista', 'niebla', 'tramado']) n[k] = +r().toFixed(2)
+  n.pasos = 2 + Math.floor(r() * 5); n.capas = Math.floor(r() * 9); n.alto = [180, 216, 270, 360][Math.floor(r() * 4)]; n.nieblaAltura = +(.8 + r() * 4).toFixed(1)
+  n.nieblaColor = tono(); n.luzColor = tono(); n.ambienteColor = tono(); n.luzFuerza = +(1.5 + r() * 2.5).toFixed(1); n.ambienteFuerza = +(1.5 + r() * 1.5).toFixed(1); n.luzGiro = Math.floor(r() * 360)
+  n.paleta = ['Libre', ...Object.keys(PALETAS)][Math.floor(r() * 4)]; n.colores = []
+  cargar(n)
+}
+const marcaMov = () => document.querySelectorAll('[data-mov]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mov === mov)))
+document.querySelectorAll('[data-mov]').forEach(b => { b.onclick = () => { mov = b.dataset.mov; marcaMov() } })
+$('ocultar').onclick = () => { $('ocultar').textContent = document.body.classList.toggle('solo') ? 'Mostrar panel' : 'Ocultar panel' }
+addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !/range|checkbox/.test(e.target.type) || e.ctrlKey || e.metaKey || e.altKey) return; const v = variantes[+e.key - 1]; if (v) cargar(v.estilo) })
+let arrastre = null
+lienzo.addEventListener('pointerdown', e => { arrastre = e.clientX; try { lienzo.setPointerCapture(e.pointerId) } catch {} })
+lienzo.addEventListener('pointermove', e => { if (arrastre === null) return; const d = Math.round((e.clientX - arrastre) * .5); if (d) { arrastre = e.clientX; pon('giro', (E.giro - d + 360) % 360) } })
+for (const n of ['pointerup', 'pointercancel']) lienzo.addEventListener(n, () => { arrastre = null })
+lienzo.addEventListener('wheel', e => { e.preventDefault(); pon('zoom', Math.min(40, Math.max(9, E.zoom + Math.sign(e.deltaY) * .5))) }, { passive: false })
+
+crear(); sincronizar(); pintarVariantes(); marcaMov()
+try {
+  px = Px.crear(lienzo, escena, focos, rampa)
+  aplicar()
+  px.R.setAnimationLoop(a => { const dt = Math.min(.1, (a - antes) / 1000 || 0); antes = a; animar(dt); dibujar() })
+} catch (err) { console.error(err); $('dato').textContent = 'Este navegador tiene WebGL desactivado: actívalo en sus ajustes para ver el bosque.' }
+</script>
+</body>
+</html>
