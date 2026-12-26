@@ -211,15 +211,15 @@ const focos = [luz('#ffb45a', lx, 1.8, lz, 14, 11), luz('#ffb866', -8.6, 1.5, 7.
   for (const a of [-1, 1]) for (const b of [-1, 1]) t.push([caja(.12, 2.5, .12), r, [a * .58, 1.4, b * .58]])
   for (const a of [-1, 1]) t.push([caja(.06, .5, 1.1), r, [a * .58, .43, 0]])
   t.push([caja(1.1, .5, .06), r, [0, .43, -.58]])
-  poner(unir(t), x, 0, z, -.5)
-  brilla('#fff0c4', caja(.7, .08, .7), x, 2.56, z, -.5)
+  Px.destacar(poner(unir(t), x, 0, z, -.5))
+  Px.destacar(brilla('#fff0c4', caja(.7, .08, .7), x, 2.56, z, -.5))
   focos.push(luz('#ffd9a0', x, 2, z, 12, 9))
 }
-poner(unir([[cil(.07, .09, 1.9, 5), '#5c4639', [0, .95, 0]], [caja(1.5, .42, .1), '#8a6a4c', [.25, 1.55, 0], [0, 0, .06]], [caja(1.1, .36, .1), '#7a5c42', [-.15, 1.05, 0], [0, 0, -.08]]]), 2.6, 0, 6.6, .5)
+Px.destacar(poner(unir([[cil(.07, .09, 1.9, 5), '#5c4639', [0, .95, 0]], [caja(1.5, .42, .1), '#8a6a4c', [.25, 1.55, 0], [0, 0, .06]], [caja(1.1, .36, .1), '#7a5c42', [-.15, 1.05, 0], [0, 0, -.08]]]), 2.6, 0, 6.6, .5))
 
 // caminante con linterna
-const cuerpo = poner(unir([[cono(.42, 1.15, 6), '#c9a24a', [0, .78, 0]], [cil(.3, .22, .2, 6), '#8c3a34', [0, 1.28, 0]], [new T.IcosahedronGeometry(.24, 0), '#e8b793', [0, 1.52, 0]], [cono(.3, .4, 6), '#2f3a4a', [0, 1.76, -.02]], [caja(.1, .1, .5), '#c9a24a', [.34, .98, .2]], [caja(.16, .22, .16), '#3a3d40', [.34, .8, .46]]]))
-const pies = [-1, 1].map(l => { const p = poner(unir([[caja(.15, .35, .22), '#2b2b33', [0, .17, .02]]])); p.userData.l = l; return p })
+const cuerpo = Px.destacar(poner(unir([[cono(.42, 1.15, 6), '#c9a24a', [0, .78, 0]], [cil(.3, .22, .2, 6), '#8c3a34', [0, 1.28, 0]], [new T.IcosahedronGeometry(.24, 0), '#e8b793', [0, 1.52, 0]], [cono(.3, .4, 6), '#2f3a4a', [0, 1.76, -.02]], [caja(.1, .1, .5), '#c9a24a', [.34, .98, .2]], [caja(.16, .22, .16), '#3a3d40', [.34, .8, .46]]])))
+const pies = [-1, 1].map(l => { const p = poner(unir([[caja(.15, .35, .22), '#2b2b33', [0, .17, .02]]])); p.userData.l = l; return Px.destacar(p) })
 const farol = luz('#ffc36b', 0, 1, 0, 6, 7); focos.push(farol)
 
 const lienzo = $('lienzo')

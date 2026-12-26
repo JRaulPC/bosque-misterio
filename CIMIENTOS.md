@@ -21,6 +21,7 @@ El mundo es el anfitrión y cada mecánica se le enchufa. Así se pueden añadir
 | Cámara | Isométrica y fija, con cada lugar compuesto como un cuadro | Propuesto |
 | Destino | PC primero | Propuesto |
 | Vía impresionista | Pinceladas a lo Monet sobre el low poly, con más o menos píxel | En exploración |
+| Personaje y pistas | Más nítidos que el resto, para que se lean y guíen la mirada | Acordado |
 | Estilo elegido | | Abierto |
 | Reparto y primeros objetos | | Abierto |
 | Primer misterio | | Abierto |

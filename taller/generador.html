@@ -117,7 +117,7 @@ function encuadrar() {
 }
 function montar() {
   if (modelo) { escena.remove(modelo.raiz); modelo.raiz.traverse(o => o.geometry?.dispose()) }
-  modelo = ponMalla(R); if (modelo.luz) modelo.luz.visible = false
+  modelo = ponMalla(R); Px.destacar(modelo.raiz); if (modelo.luz) modelo.luz.visible = false
   if (!As.ANIMACIONES[R.tipo].includes(anim)) anim = As.ANIMACIONES[R.tipo][0]
   encuadrar()
   $('titulo').textContent = R.nombre; $('descripcion').textContent = R.descripcion; $('texto').value = JSON.stringify(R, null, 1)

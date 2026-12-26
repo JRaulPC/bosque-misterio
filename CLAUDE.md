@@ -4,6 +4,7 @@
 - Trabajamos en español: textos, nombres y documentos.
 - **Referencias:** lo que haya en `referencias/entrada` está por clasificar. Mira cada imagen, muévela a su categoría con un nombre descriptivo, escribe al lado su ficha `.md` (modelo: `referencias/atmosfera/twin-peaks.md`) y ejecuta `node herramientas/banco.mjs`. El autor y lo que interesa los dice la persona: si faltan, pregunta, no los inventes.
 - **Laboratorio:** `taller/laboratorio.html`, sin compilar. El dibujo pixelado y la lista de ajustes `GRUPOS` están en `taller/pixel.js`, que también usa el generador. Si añades o renombras uno, actualiza `estilos/README.md` y no rompas los JSON guardados.
+- **Nitidez:** el personaje y todo lo que se pueda investigar se marcan con `Px.destacar(malla)`; el decorado, no.
 - **Generador:** `taller/generador.html` es la página y `taller/asset.js` define la receta, el constructor, las animaciones y lo que se le pide a Claude. Las recetas guardadas tienen que seguir funcionando: añade opciones, no las renombres.
 - **Assets:** la fuente es `assets/recetas/*.json`; los `.glb` se generan con `npm run assets` y no se editan. Cuando la persona pida traer algo de la biblioteca del generador, léelo de la colección `assets` de esa página, guarda el campo `receta` y genera el modelo.
 - Las referencias orientan. No se copian personajes, lugares ni imágenes de otras obras.
