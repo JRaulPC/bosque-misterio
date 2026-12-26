@@ -20,9 +20,11 @@ El mundo es el anfitrión y cada mecánica se le enchufa. Así se pueden añadir
 | Personajes y elementos | Se generan desde imágenes o descripciones: Claude escribe una receta y un constructor hace el modelo | Acordado |
 | Cámara | Isométrica y fija, con cada lugar compuesto como un cuadro | Propuesto |
 | Destino | PC primero | Propuesto |
-| Vía impresionista | Pinceladas a lo Monet sobre el low poly, con más o menos píxel | En exploración |
+| Vía impresionista | Pinceladas a lo Monet sobre el low poly, con más o menos píxel | Acordado |
 | Personaje y pistas | Más nítidos que el resto, para que se lean y guíen la mirada | Acordado |
-| Estilo elegido | | Abierto |
+| Estilo de partida | [Noche pintada](estilos/noche-pintada.json) | Acordado |
+| Modo de dibujo de Godot | Compatibility: funciona en más ordenadores y deja abierta la versión web | Propuesto |
+| Protagonista | Marga, la guarda del generador, de forma provisional | Abierto |
 | Reparto y primeros objetos | | Abierto |
 | Primer misterio | | Abierto |
 
@@ -44,7 +46,7 @@ Algo pasa a ser módulo común cuando lo necesitan dos sitios. Hasta entonces vi
 
 ## Orden
 
-1. **Referencias y estilo** (ahora). Se termina con un estilo elegido en `estilos/`.
-2. **Un claro del bosque en Godot** con ese estilo: cámara, píxel, niebla, luz y caminar.
+1. **Referencias y estilo.** Hecho: Noche pintada. El banco sigue creciendo.
+2. **Un claro del bosque en Godot** con ese estilo: cámara, píxel, niebla, luz y caminar. Montado; falta probarlo y afinarlo.
 3. **Un misterio pequeño** con un diálogo y un puzzle 2D, para probar el enchufe.
 4. **Ampliar el mundo.**

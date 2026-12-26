@@ -1,0 +1,351 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://nucleo/terreno.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/modelos/casa-rosa.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/modelos/casa-ocre.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/modelos/casa-gris.glb" id="4"]
+[ext_resource type="PackedScene" path="res://assets/modelos/casa-alta.glb" id="5"]
+[ext_resource type="PackedScene" path="res://assets/modelos/casa-malva.glb" id="6"]
+[ext_resource type="PackedScene" path="res://assets/modelos/casa-paja.glb" id="7"]
+[ext_resource type="PackedScene" path="res://assets/modelos/casa-ladrillo.glb" id="8"]
+[ext_resource type="PackedScene" path="res://assets/modelos/casa-alta-cerrada.glb" id="9"]
+[ext_resource type="PackedScene" path="res://assets/modelos/casa-verde.glb" id="10"]
+[ext_resource type="PackedScene" path="res://assets/modelos/casa-salmon.glb" id="11"]
+[ext_resource type="PackedScene" path="res://assets/modelos/casa-cerrada.glb" id="12"]
+[ext_resource type="PackedScene" path="res://assets/modelos/casa-arcilla.glb" id="13"]
+[ext_resource type="PackedScene" path="res://assets/modelos/cabana.glb" id="14"]
+[ext_resource type="PackedScene" path="res://assets/modelos/embarcadero.glb" id="15"]
+[ext_resource type="PackedScene" path="res://assets/modelos/barca.glb" id="16"]
+[ext_resource type="PackedScene" path="res://assets/modelos/cabina.glb" id="17"]
+[ext_resource type="PackedScene" path="res://assets/modelos/cartel.glb" id="18"]
+[ext_resource type="Script" path="res://nucleo/lampara.gd" id="19"]
+[ext_resource type="Script" path="res://nucleo/sembrado.gd" id="20"]
+[ext_resource type="PackedScene" path="res://assets/modelos/sauce.glb" id="21"]
+[ext_resource type="PackedScene" path="res://assets/modelos/chopo-ribera.glb" id="22"]
+[ext_resource type="PackedScene" path="res://assets/modelos/arbol-verde.glb" id="23"]
+[ext_resource type="PackedScene" path="res://assets/modelos/arbol-otono.glb" id="24"]
+[ext_resource type="PackedScene" path="res://assets/modelos/arbol-claro.glb" id="25"]
+[ext_resource type="PackedScene" path="res://assets/modelos/arbol-flor.glb" id="26"]
+[ext_resource type="PackedScene" path="res://assets/modelos/chopo.glb" id="27"]
+[ext_resource type="PackedScene" path="res://assets/modelos/chopo-oscuro.glb" id="28"]
+[ext_resource type="PackedScene" path="res://assets/modelos/pino.glb" id="29"]
+[ext_resource type="PackedScene" path="res://assets/modelos/pino-alto.glb" id="30"]
+[ext_resource type="PackedScene" path="res://assets/modelos/pino-ancho.glb" id="31"]
+[ext_resource type="PackedScene" path="res://assets/modelos/arbol-seco.glb" id="32"]
+[ext_resource type="PackedScene" path="res://assets/modelos/hierba.glb" id="33"]
+[ext_resource type="PackedScene" path="res://assets/modelos/piedra.glb" id="34"]
+[ext_resource type="PackedScene" path="res://assets/modelos/seta.glb" id="35"]
+[ext_resource type="PackedScene" path="res://assets/modelos/flores-rojas.glb" id="36"]
+[ext_resource type="PackedScene" path="res://assets/modelos/flores-malva.glb" id="37"]
+[ext_resource type="PackedScene" path="res://assets/modelos/flores-crema.glb" id="38"]
+[ext_resource type="PackedScene" path="res://assets/modelos/flores-rosa.glb" id="39"]
+[ext_resource type="PackedScene" path="res://assets/modelos/arbusto-rosa.glb" id="40"]
+[ext_resource type="PackedScene" path="res://assets/modelos/arbusto-malva.glb" id="41"]
+[ext_resource type="PackedScene" path="res://assets/modelos/arbusto-crema.glb" id="42"]
+[ext_resource type="PackedScene" path="res://assets/modelos/juncos.glb" id="43"]
+[ext_resource type="PackedScene" path="res://assets/modelos/nenufar-rosa.glb" id="44"]
+[ext_resource type="PackedScene" path="res://assets/modelos/nenufar.glb" id="45"]
+[ext_resource type="PackedScene" path="res://assets/modelos/nenufar-crema.glb" id="46"]
+[ext_resource type="PackedScene" path="res://assets/modelos/nenufar-claro.glb" id="47"]
+[ext_resource type="Script" path="res://nucleo/caminante.gd" id="48"]
+[ext_resource type="PackedScene" path="res://assets/modelos/marga.glb" id="49"]
+[ext_resource type="Script" path="res://nucleo/pintor.gd" id="50"]
+
+[sub_resource type="PlaneMesh" id="agua"]
+size = Vector2(26, 15.4)
+
+[sub_resource type="StandardMaterial3D" id="agua_editor"]
+albedo_color = Color(0.2, 0.4, 0.55, 1)
+
+[sub_resource type="CylinderShape3D" id="cuerpo"]
+height = 1.6
+radius = 0.28
+
+[node name="Claro" type="Node3D"]
+
+[node name="Terreno" type="MeshInstance3D" parent="."]
+script = ExtResource("1")
+
+[node name="Lago" type="MeshInstance3D" parent="." groups=["agua"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.32, 13.5)
+mesh = SubResource("agua")
+surface_material_override/0 = SubResource("agua_editor")
+
+[node name="Pueblo" type="Node3D" parent="."]
+
+[node name="CasaRosa" parent="Pueblo" groups=["solido"] instance=ExtResource("2")]
+transform = Transform3D(0.98877, 0, 0.14944, 0, 1, 0, -0.14944, 0, 0.98877, -9.6, -0.1, 5.6)
+
+[node name="CasaOcre" parent="Pueblo" groups=["solido"] instance=ExtResource("3")]
+transform = Transform3D(0.99281, 0, -0.11971, 0, 1, 0, 0.11971, 0, 0.99281, -4.1, -0, 5)
+
+[node name="CasaGris" parent="Pueblo" groups=["solido"] instance=ExtResource("4")]
+transform = Transform3D(0.62161, 0, 0.78333, 0, 1, 0, -0.78333, 0, 0.62161, -15.2, -0.47, 8.6)
+
+[node name="CasaAlta" parent="Pueblo" groups=["solido"] instance=ExtResource("5")]
+transform = Transform3D(0.98007, 0, -0.19867, 0, 1, 0, 0.19867, 0, 0.98007, 2.6, 0, -3.6)
+
+[node name="CasaMalva" parent="Pueblo" groups=["solido"] instance=ExtResource("6")]
+transform = Transform3D(0.95534, 0, 0.29552, 0, 1, 0, -0.29552, 0, 0.95534, 9.6, 0, -4.4)
+
+[node name="CasaPaja" parent="Pueblo" groups=["solido"] instance=ExtResource("7")]
+transform = Transform3D(0.87758, 0, 0.47943, 0, 1, 0, -0.47943, 0, 0.87758, -13.2, -0.52, -4.2)
+
+[node name="CasaLadrillo" parent="Pueblo" groups=["solido"] instance=ExtResource("8")]
+transform = Transform3D(0.995, 0, -0.099833, 0, 1, 0, 0.099833, 0, 0.995, -1.6, 0.01, -11.2)
+
+[node name="CasaAltaCerrada" parent="Pueblo" groups=["solido"] instance=ExtResource("9")]
+transform = Transform3D(0.92106, 0, 0.38942, 0, 1, 0, -0.38942, 0, 0.92106, 6.2, 0.03, -10.8)
+
+[node name="CasaVerde" parent="Pueblo" groups=["solido"] instance=ExtResource("10")]
+transform = Transform3D(0.98007, 0, 0.19867, 0, 1, 0, -0.19867, 0, 0.98007, -9.8, 0.18, -12.4)
+
+[node name="CasaSalmon" parent="Pueblo" groups=["solido"] instance=ExtResource("11")]
+transform = Transform3D(0.95534, 0, -0.29552, 0, 1, 0, 0.29552, 0, 0.95534, 15.4, 0.06, -0.4)
+
+[node name="CasaCerrada" parent="Pueblo" groups=["solido"] instance=ExtResource("12")]
+transform = Transform3D(0.995, 0, 0.099833, 0, 1, 0, -0.099833, 0, 0.995, 14.2, 0.37, -8.8)
+
+[node name="CasaArcilla" parent="Pueblo" groups=["solido"] instance=ExtResource("13")]
+transform = Transform3D(0.76484, 0, 0.64422, 0, 1, 0, -0.64422, 0, 0.76484, -19, -0.02, 1.6)
+
+[node name="Cabana" parent="Pueblo" groups=["solido"] instance=ExtResource("14")]
+transform = Transform3D(0.93937, 0, 0.3429, 0, 1, 0, -0.3429, 0, 0.93937, -5, 0, -5)
+metadata/radio = 3.6
+
+[node name="Embarcadero" parent="Pueblo" groups=["pasarela"] instance=ExtResource("15")]
+transform = Transform3D(0.98007, 0, 0.19867, 0, 1, 0, -0.19867, 0, 0.98007, -7.3, -0.85, 8.7)
+metadata/paso = 1.02
+
+[node name="Barca" parent="Pueblo" instance=ExtResource("16")]
+transform = Transform3D(-0.32329, 0, 0.9463, 0, 1, 0, -0.9463, 0, -0.32329, -4.2, -0.69, 9.6)
+
+[node name="Pistas" type="Node3D" parent="."]
+
+[node name="Cabina" parent="Pistas" groups=["solido", "destacado"] instance=ExtResource("17")]
+transform = Transform3D(0.87758, 0, -0.47943, 0, 1, 0, 0.47943, 0, 0.87758, 6, 0, 0.2)
+metadata/radio = 2.4
+
+[node name="Cartel" parent="Pistas" groups=["destacado"] instance=ExtResource("18")]
+transform = Transform3D(0.87758, 0, 0.47943, 0, 1, 0, -0.47943, 0, 0.87758, 2.6, 0, 6.6)
+
+[node name="Luces" type="Node3D" parent="."]
+
+[node name="LuzCabana" type="OmniLight3D" parent="Luces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.9, 1.8, -2.47)
+light_color = Color(1, 0.70588, 0.35294, 1)
+light_energy = 14.0
+omni_range = 11.0
+omni_attenuation = 1.4
+script = ExtResource("19")
+
+[node name="LuzCasaRosa" type="OmniLight3D" parent="Luces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.6, 1.5, 8)
+light_color = Color(1, 0.72157, 0.4, 1)
+light_energy = 9.0
+omni_range = 8.0
+omni_attenuation = 1.4
+script = ExtResource("19")
+
+[node name="LuzCasaAlta" type="OmniLight3D" parent="Luces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.5, 1.7, -0.9)
+light_color = Color(1, 0.72157, 0.4, 1)
+light_energy = 5.0
+omni_range = 7.0
+omni_attenuation = 1.4
+script = ExtResource("19")
+
+[node name="LuzCabina" type="OmniLight3D" parent="Luces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, 2, 0.2)
+light_color = Color(1, 0.85098, 0.62745, 1)
+light_energy = 12.0
+omni_range = 9.0
+omni_attenuation = 1.4
+script = ExtResource("19")
+parpadea = true
+
+[node name="Plantas" type="Node3D" parent="."]
+
+[node name="Sauces" type="Node3D" parent="Plantas"]
+script = ExtResource("20")
+modelos = Array[PackedScene]([ExtResource("21")])
+cantidad = 4
+zona = 2
+entre = Vector2(1.04, 1.16)
+escala = Vector2(0.8, 1.05)
+separacion = 3.0
+hundir = 0.1
+mece = 0.03
+choca = true
+semilla = 11
+
+[node name="ChoposOrilla" type="Node3D" parent="Plantas"]
+script = ExtResource("20")
+modelos = Array[PackedScene]([ExtResource("22")])
+cantidad = 7
+zona = 2
+entre = Vector2(1.04, 1.16)
+escala = Vector2(0.8, 1.15)
+separacion = 1.3
+hundir = 0.1
+mece = 0.03
+choca = true
+semilla = 12
+
+[node name="Arboles" type="Node3D" parent="Plantas"]
+script = ExtResource("20")
+modelos = Array[PackedScene]([ExtResource("23"), ExtResource("24"), ExtResource("25"), ExtResource("26")])
+cantidad = 72
+zona = 0
+entre = Vector2(5, 34)
+escala = Vector2(0.75, 1.35)
+separacion = 1.7
+hundir = 0.1
+mece = 0.025
+choca = true
+semilla = 13
+
+[node name="Chopos" type="Node3D" parent="Plantas"]
+script = ExtResource("20")
+modelos = Array[PackedScene]([ExtResource("27"), ExtResource("28")])
+cantidad = 40
+zona = 0
+entre = Vector2(7, 34)
+escala = Vector2(0.9, 1.5)
+separacion = 1.7
+hundir = 0.1
+mece = 0.03
+choca = true
+semilla = 14
+
+[node name="Pinos" type="Node3D" parent="Plantas"]
+script = ExtResource("20")
+modelos = Array[PackedScene]([ExtResource("29"), ExtResource("30"), ExtResource("31")])
+cantidad = 215
+zona = 0
+entre = Vector2(8, 46)
+escala = Vector2(0.85, 1.75)
+separacion = 1.7
+hundir = 0.1
+mece = 0.022
+choca = true
+semilla = 15
+
+[node name="Secos" type="Node3D" parent="Plantas"]
+script = ExtResource("20")
+modelos = Array[PackedScene]([ExtResource("32")])
+cantidad = 10
+zona = 0
+entre = Vector2(8.5, 30)
+escala = Vector2(0.8, 1.3)
+separacion = 1.7
+hundir = 0.1
+mece = 0.008
+choca = true
+semilla = 16
+
+[node name="Hierba" type="Node3D" parent="Plantas"]
+script = ExtResource("20")
+modelos = Array[PackedScene]([ExtResource("33")])
+cantidad = 420
+zona = 1
+entre = Vector2(1, 28)
+escala = Vector2(0.6, 1.4)
+separacion = 0.0
+hundir = 0.1
+mece = 0.12
+choca = false
+semilla = 17
+
+[node name="Piedras" type="Node3D" parent="Plantas"]
+script = ExtResource("20")
+modelos = Array[PackedScene]([ExtResource("34")])
+cantidad = 34
+zona = 1
+entre = Vector2(4, 28)
+escala = Vector2(0.4, 1.5)
+separacion = 0.0
+hundir = 0.2
+mece = 0
+choca = false
+semilla = 18
+
+[node name="Setas" type="Node3D" parent="Plantas"]
+script = ExtResource("20")
+modelos = Array[PackedScene]([ExtResource("35")])
+cantidad = 22
+zona = 1
+entre = Vector2(6, 18)
+escala = Vector2(0.8, 1.5)
+separacion = 0.0
+hundir = 0.05
+mece = 0
+choca = false
+semilla = 19
+
+[node name="Flores" type="Node3D" parent="Plantas"]
+script = ExtResource("20")
+modelos = Array[PackedScene]([ExtResource("36"), ExtResource("37"), ExtResource("38"), ExtResource("39")])
+cantidad = 420
+zona = 1
+entre = Vector2(1.5, 26)
+escala = Vector2(0.8, 1.7)
+separacion = 0.0
+hundir = 0.05
+mece = 0.08
+choca = false
+semilla = 20
+
+[node name="Arbustos" type="Node3D" parent="Plantas"]
+script = ExtResource("20")
+modelos = Array[PackedScene]([ExtResource("40"), ExtResource("41"), ExtResource("42")])
+cantidad = 95
+zona = 1
+entre = Vector2(3, 28)
+escala = Vector2(0.6, 1.3)
+separacion = 0.0
+hundir = 0.15
+mece = 0.02
+choca = false
+semilla = 21
+
+[node name="Juncos" type="Node3D" parent="Plantas"]
+script = ExtResource("20")
+modelos = Array[PackedScene]([ExtResource("43")])
+cantidad = 150
+zona = 2
+entre = Vector2(0.97, 1.1)
+escala = Vector2(0.7, 1.3)
+separacion = 0.0
+hundir = 0.3
+mece = 0.1
+choca = false
+semilla = 22
+
+[node name="Nenufares" type="Node3D" parent="Plantas"]
+script = ExtResource("20")
+modelos = Array[PackedScene]([ExtResource("44"), ExtResource("45"), ExtResource("46"), ExtResource("47")])
+cantidad = 105
+zona = 3
+entre = Vector2(0, 1)
+escala = Vector2(0.6, 1.2)
+separacion = 0.0
+hundir = 0
+mece = 0
+choca = false
+semilla = 23
+
+[node name="Caminante" type="CharacterBody3D" parent="." groups=["destacado"] node_paths=PackedStringArray("modelo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.5, 0.05, 4.1)
+script = ExtResource("48")
+modelo = NodePath("Modelo")
+
+[node name="Modelo" parent="Caminante" instance=ExtResource("49")]
+
+[node name="Cuerpo" type="CollisionShape3D" parent="Caminante"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.8, 0)
+shape = SubResource("cuerpo")
+
+[node name="Pintor" type="Node" parent="." node_paths=PackedStringArray("seguir")]
+script = ExtResource("50")
+seguir = NodePath("../Caminante")

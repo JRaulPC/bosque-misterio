@@ -1,0 +1,54 @@
+{
+ "version": 1,
+ "nombre": "Seta",
+ "tipo": "elemento",
+ "descripcion": "Seta de sombrero rojo.",
+ "alto": 0.33,
+ "cuerpo": {
+  "movimiento": "ninguno"
+ },
+ "colores": {},
+ "piezas": [
+  {
+   "forma": "cilindro",
+   "color": "#e8dcc8",
+   "pos": [
+    0,
+    0.11,
+    0
+   ],
+   "tam": [
+    0.1,
+    0.22,
+    0.1
+   ],
+   "giro": [
+    0,
+    0,
+    0
+   ],
+   "punta": 0.6,
+   "lados": 5
+  },
+  {
+   "forma": "cono",
+   "color": "#c43d2f",
+   "pos": [
+    0,
+    0.26,
+    0
+   ],
+   "tam": [
+    0.3,
+    0.14,
+    0.3
+   ],
+   "giro": [
+    0,
+    0,
+    0
+   ],
+   "lados": 6
+  }
+ ]
+}

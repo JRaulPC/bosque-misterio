@@ -1,0 +1,20 @@
+; Proyecto de Godot 4.8. Se edita desde el propio Godot: Proyecto > Configuración.
+config_version=5
+
+[application]
+
+config/name="Bosque misterio"
+run/main_scene="res://mundo/claro.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=0

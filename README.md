@@ -7,4 +7,5 @@ Nombre provisional. Un mundo de misterios en 3D pixelado e isométrico.
 - **[taller/laboratorio.html](taller/laboratorio.html)**: página para perfilar el estilo. Se abre con doble clic en cualquier navegador; necesita internet.
 - **[taller/generador.html](taller/generador.html)**: convierte descripciones e imágenes en personajes, animales y objetos. Para hablar con Claude hay que abrirlo desde claude.ai.
 - **[assets/](assets/README.md)**: recetas y modelos del juego.
+- **[mundo/](mundo/README.md)**: el juego en Godot. Cómo abrirlo, manejarlo y colocar cosas.
 - **[estilos/](estilos/README.md)**: los estilos que salen del laboratorio.

@@ -1,0 +1,189 @@
+{
+ "version": 1,
+ "nombre": "Marga, la guarda",
+ "tipo": "personaje",
+ "descripcion": "Guardabosques veterana. Conoce todos los senderos menos uno.",
+ "alto": 1.66,
+ "cuerpo": {
+  "cabeza": 1.2,
+  "ancho": 1.15,
+  "barriga": 0.2,
+  "piernas": 0.95,
+  "encorvado": 0.1,
+  "pelo": "coleta",
+  "flequillo": false,
+  "barba": "ninguna",
+  "sombrero": "ala",
+  "gafas": false,
+  "arriba": "chaqueta",
+  "abajo": "pantalon",
+  "calzado": "botas"
+ },
+ "colores": {
+  "piel": "#c98f6b",
+  "pelo": "#a9a49a",
+  "arriba": "#4c6b45",
+  "interior": "#e6d3a4",
+  "abajo": "#6b5a41",
+  "calzado": "#3b2820",
+  "sombrero": "#8a6a3f"
+ },
+ "piezas": [
+  {
+   "forma": "cilindro",
+   "color": "#2f2f33",
+   "pos": [
+    0,
+    -0.13,
+    0.03
+   ],
+   "tam": [
+    0.12,
+    0.03,
+    0.12
+   ],
+   "giro": [
+    0,
+    0,
+    0
+   ],
+   "en": "manoD",
+   "lados": 6
+  },
+  {
+   "forma": "cilindro",
+   "color": "#ffd37a",
+   "pos": [
+    0,
+    -0.22,
+    0.03
+   ],
+   "tam": [
+    0.11,
+    0.16,
+    0.11
+   ],
+   "giro": [
+    0,
+    0,
+    0
+   ],
+   "en": "manoD",
+   "lados": 6,
+   "brilla": true
+  },
+  {
+   "forma": "cilindro",
+   "color": "#2f2f33",
+   "pos": [
+    0,
+    -0.31,
+    0.03
+   ],
+   "tam": [
+    0.14,
+    0.04,
+    0.14
+   ],
+   "giro": [
+    0,
+    0,
+    0
+   ],
+   "en": "manoD",
+   "lados": 6
+  },
+  {
+   "forma": "caja",
+   "color": "#2f2f33",
+   "pos": [
+    0,
+    -0.06,
+    0.03
+   ],
+   "tam": [
+    0.02,
+    0.13,
+    0.02
+   ],
+   "giro": [
+    0,
+    0,
+    0
+   ],
+   "en": "manoD"
+  },
+  {
+   "forma": "caja",
+   "color": "#ffcf4d",
+   "pos": [
+    0.09,
+    0.02,
+    0
+   ],
+   "tam": [
+    0.05,
+    0.06,
+    0.03
+   ],
+   "giro": [
+    0,
+    0,
+    0
+   ],
+   "en": "pecho"
+  },
+  {
+   "forma": "caja",
+   "color": "#8c4a35",
+   "pos": [
+    0,
+    -0.06,
+    -0.08
+   ],
+   "tam": [
+    0.26,
+    0.32,
+    0.16
+   ],
+   "giro": [
+    0,
+    0,
+    0
+   ],
+   "en": "espalda",
+   "punta": 0.85
+  },
+  {
+   "forma": "cilindro",
+   "color": "#d9c79a",
+   "pos": [
+    0,
+    0.14,
+    -0.09
+   ],
+   "tam": [
+    0.11,
+    0.34,
+    0.11
+   ],
+   "giro": [
+    0,
+    0,
+    90
+   ],
+   "en": "espalda",
+   "lados": 7
+  }
+ ],
+ "luz": {
+  "color": "#ffc36b",
+  "pos": [
+   0,
+   -0.22,
+   0.1
+  ],
+  "fuerza": 1,
+  "en": "manoD"
+ }
+}

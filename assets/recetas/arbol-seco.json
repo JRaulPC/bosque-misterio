@@ -1,0 +1,118 @@
+{
+ "version": 1,
+ "nombre": "Árbol seco",
+ "tipo": "elemento",
+ "descripcion": "Tronco sin hojas.",
+ "alto": 4.4073,
+ "cuerpo": {
+  "movimiento": "ninguno"
+ },
+ "colores": {},
+ "piezas": [
+  {
+   "forma": "cilindro",
+   "color": "#6b5c55",
+   "pos": [
+    0,
+    2.2,
+    0
+   ],
+   "tam": [
+    0.4,
+    4.4,
+    0.4
+   ],
+   "giro": [
+    0,
+    0,
+    2.8648
+   ],
+   "punta": 0.35,
+   "lados": 5
+  },
+  {
+   "forma": "cilindro",
+   "color": "#6b5c55",
+   "pos": [
+    0.5,
+    2.1,
+    -0.2
+   ],
+   "tam": [
+    0.12,
+    1.4,
+    0.12
+   ],
+   "giro": [
+    -22.9183,
+    0,
+    -54.431
+   ],
+   "punta": 0.3333,
+   "lados": 4
+  },
+  {
+   "forma": "cilindro",
+   "color": "#6b5c55",
+   "pos": [
+    -0.5,
+    2.8,
+    0.2
+   ],
+   "tam": [
+    0.12,
+    1.4,
+    0.12
+   ],
+   "giro": [
+    22.9183,
+    0,
+    54.431
+   ],
+   "punta": 0.3333,
+   "lados": 4
+  },
+  {
+   "forma": "cilindro",
+   "color": "#6b5c55",
+   "pos": [
+    0.5,
+    3.5,
+    -0.2
+   ],
+   "tam": [
+    0.12,
+    1.4,
+    0.12
+   ],
+   "giro": [
+    -22.9183,
+    0,
+    -54.431
+   ],
+   "punta": 0.3333,
+   "lados": 4
+  },
+  {
+   "forma": "cilindro",
+   "color": "#6b5c55",
+   "pos": [
+    -0.5,
+    4,
+    0.2
+   ],
+   "tam": [
+    0.12,
+    1.4,
+    0.12
+   ],
+   "giro": [
+    22.9183,
+    0,
+    54.431
+   ],
+   "punta": 0.3333,
+   "lados": 4
+  }
+ ]
+}

@@ -3,6 +3,9 @@
 - Lee `CIMIENTOS.md` antes de proponer o escribir nada. No construyas pasos posteriores al que está en curso, y no cambies una decisión sin acordarla.
 - Trabajamos en español: textos, nombres y documentos.
 - **Referencias:** lo que haya en `referencias/entrada` está por clasificar. Mira cada imagen, muévela a su categoría con un nombre descriptivo, escribe al lado su ficha `.md` (modelo: `referencias/atmosfera/twin-peaks.md`) y ejecuta `node herramientas/banco.mjs`. El autor y lo que interesa los dice la persona: si faltan, pregunta, no los inventes.
+- **Godot 4.8:** `nucleo/` es lo común y `mundo/` las escenas. `Pintor` dibuja cualquier escena con un estilo; los sombreadores de `nucleo/sombreadores` repiten los de `taller/pixel.js`, así que un cambio de aspecto se hace en los dos. En Godot todavía no están `contorno` ni `arista`.
+- **Grupos de Godot:** `destacado` (personaje y pistas), `solido` (corta el paso), `pasarela` (se camina por encima), `agua`.
+- **Color en Godot:** en Compatibility, `ALBEDO` y `EMISSION` van en sRGB y `FOG` en lineal. Usa `SALIDA` y `SALIDA_SRGB` de `color.gdshaderinc`.
 - **Laboratorio:** `taller/laboratorio.html`, sin compilar. El dibujo pixelado y la lista de ajustes `GRUPOS` están en `taller/pixel.js`, que también usa el generador. Si añades o renombras uno, actualiza `estilos/README.md` y no rompas los JSON guardados.
 - **Nitidez:** el personaje y todo lo que se pueda investigar se marcan con `Px.destacar(malla)`; el decorado, no.
 - **Generador:** `taller/generador.html` es la página y `taller/asset.js` define la receta, el constructor, las animaciones y lo que se le pide a Claude. Las recetas guardadas tienen que seguir funcionando: añade opciones, no las renombres.

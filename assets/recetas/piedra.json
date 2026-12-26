@@ -1,0 +1,32 @@
+{
+ "version": 1,
+ "nombre": "Piedra",
+ "tipo": "elemento",
+ "descripcion": "Piedra suelta.",
+ "alto": 0.7888,
+ "cuerpo": {
+  "movimiento": "ninguno"
+ },
+ "colores": {},
+ "piezas": [
+  {
+   "forma": "esfera",
+   "color": "#77807c",
+   "pos": [
+    0,
+    0.2,
+    0
+   ],
+   "tam": [
+    1.32,
+    0.825,
+    1.1
+   ],
+   "giro": [
+    17.1887,
+    0,
+    11.4592
+   ]
+  }
+ ]
+}

@@ -1,0 +1,110 @@
+{
+ "version": 1,
+ "nombre": "Árbol verde",
+ "tipo": "elemento",
+ "descripcion": "Árbol de copa redonda.",
+ "alto": 4.1,
+ "cuerpo": {
+  "movimiento": "ninguno"
+ },
+ "colores": {},
+ "piezas": [
+  {
+   "forma": "cilindro",
+   "color": "#5a4438",
+   "pos": [
+    0,
+    0.9,
+    0
+   ],
+   "tam": [
+    0.4,
+    1.8,
+    0.4
+   ],
+   "giro": [
+    0,
+    0,
+    0
+   ],
+   "punta": 0.6,
+   "lados": 6
+  },
+  {
+   "forma": "esfera",
+   "color": "#5f7f45",
+   "pos": [
+    0,
+    2.6,
+    0
+   ],
+   "tam": [
+    2.3,
+    1.955,
+    2.3
+   ],
+   "giro": [
+    17.1887,
+    0,
+    0
+   ]
+  },
+  {
+   "forma": "esfera",
+   "color": "#7f9650",
+   "pos": [
+    0.65,
+    3.1,
+    0.3
+   ],
+   "tam": [
+    1.6,
+    1.6,
+    1.6
+   ],
+   "giro": [
+    0,
+    28.6479,
+    0
+   ]
+  },
+  {
+   "forma": "esfera",
+   "color": "#4d6f48",
+   "pos": [
+    -0.6,
+    2.9,
+    -0.2
+   ],
+   "tam": [
+    1.5,
+    1.5,
+    1.5
+   ],
+   "giro": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "forma": "esfera",
+   "color": "#7f9650",
+   "pos": [
+    0.1,
+    3.5,
+    -0.2
+   ],
+   "tam": [
+    1.2,
+    1.2,
+    1.2
+   ],
+   "giro": [
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}

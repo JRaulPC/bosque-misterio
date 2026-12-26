@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "postinstall": "node --input-type=commonjs -e \"require('fs').writeFileSync('node_modules/.gdignore', '')\"",
     "assets": "node herramientas/assets.mjs",
     "banco": "node herramientas/banco.mjs"
   },
