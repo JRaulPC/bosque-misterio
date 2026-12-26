@@ -20,10 +20,26 @@ var _tiempo := 0.0
 func _ready() -> void:
 	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
 	_suelo = get_tree().get_first_node_in_group("terreno")
+	_animar()
+	_hacer_solidos.call_deferred()
+
+
+## Cambia de personaje con el juego en marcha. El modelo necesita las animaciones "quieto" y "caminar".
+func cambiar_modelo(nuevo: Node3D) -> void:
+	nuevo.transform = modelo.transform
+	remove_child(modelo)
+	modelo.queue_free()
+	modelo = nuevo
+	add_child(modelo)
+	_animar()
+	if _pintor:
+		_pintor.vestir(modelo)
+
+
+func _animar() -> void:
 	_anima = modelo.find_child("AnimationPlayer", true, false)
 	_anima.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	_anima.play("quieto")
-	_hacer_solidos.call_deferred()
 
 
 func _physics_process(delta: float) -> void:

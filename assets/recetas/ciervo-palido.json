@@ -1,0 +1,70 @@
+{
+ "nombre": "Ciervo pálido",
+ "tipo": "animal",
+ "descripcion": "Aparece cuando alguien miente. Las puntas de las astas alumbran.",
+ "alto": 1.25,
+ "cuerpo": {
+  "largo": 0.95,
+  "grosor": 0.85,
+  "patas": 1.15,
+  "cuello": 0.85,
+  "cabeza": 0.9,
+  "hocico": 0.9,
+  "orejas": "puntiagudas",
+  "cola": "corta",
+  "cuernos": "astas"
+ },
+ "colores": {
+  "pelo": "#cfd6d2",
+  "vientre": "#f2f0e4",
+  "hocico": "#4a4350",
+  "pezuna": "#5b5462",
+  "cuernos": "#efe3bf"
+ },
+ "piezas": [
+  {
+   "en": "coronilla",
+   "forma": "esfera",
+   "color": "#bff5e6",
+   "pos": [
+    0.15,
+    0.36,
+    0.03
+   ],
+   "tam": [
+    0.055,
+    0.055,
+    0.055
+   ],
+   "brilla": true,
+   "espejo": true
+  },
+  {
+   "en": "coronilla",
+   "forma": "esfera",
+   "color": "#bff5e6",
+   "pos": [
+    0.245,
+    0.3,
+    -0.045
+   ],
+   "tam": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "brilla": true,
+   "espejo": true
+  }
+ ],
+ "luz": {
+  "color": "#9ff0dc",
+  "pos": [
+   0,
+   0.35,
+   0
+  ],
+  "fuerza": 0.35,
+  "en": "coronilla"
+ }
+}

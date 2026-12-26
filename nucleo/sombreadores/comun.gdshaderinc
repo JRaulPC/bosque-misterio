@@ -1,7 +1,8 @@
 // Lo que comparten todos los materiales del mundo: ruido, niebla y halos.
-// Bits de la cámara que dibuja: 18 = reflejo del lago, 19 = datos (qué es importante, dónde hay agua y a qué distancia).
+// Bits de la cámara que dibuja: 17 = normales (para los contornos), 18 = reflejo del lago, 19 = datos (qué es importante, dónde hay agua y a qué distancia).
 #include "color.gdshaderinc"
 
+const uint CAM_NORMAL = 131072u;
 const uint CAM_REFLEJO = 262144u;
 const uint CAM_DATOS = 524288u;
 
@@ -13,11 +14,16 @@ uniform float capas;
 uniform float halo;
 uniform float nitidez;
 uniform float t;
+uniform vec2 ancla;
 uniform vec3 foco;
 uniform vec3 mira = vec3(0.0, -1.0, 0.0);
 uniform vec3 luz_pos[8];
 uniform vec3 luz_color[8];
 uniform int luces;
+
+// Punteado ordenado, anclado al mundo para que no baile al mover la cámara.
+float b2(vec2 a) { a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); }
+float trama(vec2 a) { return (b2(a * 0.25) * 0.0625 + b2(a * 0.5) * 0.25 + b2(a)) / 1.3125; }
 
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float ruido(vec2 p) {
@@ -27,12 +33,14 @@ float ruido(vec2 p) {
 }
 
 // Color y cantidad de niebla en un punto: por altura, con jirones, y un cierre alrededor del foco.
-float cuanta_niebla(vec3 w, float marca) {
+// `pixel` es el punto del lienzo, contado desde arriba a la izquierda.
+float cuanta_niebla(vec3 w, float marca, vec2 pixel) {
 	float jiron = ruido(w.xz * 0.16 + vec2(t * 0.35, t * 0.1)) * 0.65 + ruido(w.xz * 0.43 - vec2(t * 0.2, t * 0.3)) * 0.35;
 	float f = niebla * exp(-max(w.y, 0.0) / niebla_altura) * smoothstep(0.1, 0.8, jiron + niebla * 0.35) * 1.15;
 	f = clamp(max(f, smoothstep(cierre * 0.45, cierre, length(w.xz - foco.xz) + (jiron - 0.5) * 7.0)), 0.0, 1.0);
-	if (capas > 0.0) { f = floor(f * capas + 0.5) / capas; }
-	return f * (1.0 - 0.55 * nitidez * marca);
+	f *= 1.0 - 0.55 * nitidez * marca;
+	if (capas > 0.0) { f = min(1.0, floor(f * capas + trama(floor(pixel) + ancla) + 0.02) / capas); }
+	return f;
 }
 vec3 halos(vec3 w) {
 	vec3 c = vec3(0.0);

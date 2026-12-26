@@ -7,9 +7,10 @@ extends Node
 ## Grupos que entiende: "destacado" (personaje y pistas, más nítidos), "agua" y "foco" (luces con halo).
 
 const CAPA_AGUA := 1 << 1
+const CAM_NORMAL := 1 << 17
 const CAM_REFLEJO := 1 << 18
 const CAM_DATOS := 1 << 19
-const MUNDO := (1 << 18) - 1
+const MUNDO := (1 << 17) - 1
 ## Grosor de cada capa de pinceladas, cuántas veces cubre el lienzo y a partir de qué detalle aparece.
 const PINCELADAS := [[1.5, 3.0, 0.0], [0.85, 2.2, 0.07], [0.42, 2.4, 0.16], [0.2, 1.7, 0.0]]
 const MAX_PINCELADAS := 60000
@@ -28,6 +29,8 @@ var tiempo := 0.0
 var _reloj := 0.0
 var _mundo: SubViewport
 var _datos: SubViewport
+var _normales: SubViewport
+var _linea: SubViewport
 var _reflejo: SubViewport
 var _pintura: SubViewport
 var _camaras: Array[Camera3D] = []
@@ -35,6 +38,7 @@ var _sol: DirectionalLight3D
 var _agua: MeshInstance3D
 var _materiales: Dictionary = {}
 var _mat_agua := ShaderMaterial.new()
+var _mat_linea := ShaderMaterial.new()
 var _mat_lienzo := ShaderMaterial.new()
 var _capas: Array[MultiMeshInstance3D] = []
 var _focos: Array[OmniLight3D] = []
@@ -51,13 +55,17 @@ func _ready() -> void:
 
 	# Cada vista cuelga de la que la usa, para que Godot las dibuje en orden.
 	_pintura = _vista(null, self)
-	_datos = _vista(mundo, _pintura)
-	_mundo = _vista(mundo, _pintura)
+	_linea = _vista(null, _pintura)
+	_linea.disable_3d = true
+	_datos = _vista(mundo, _linea)
+	_normales = _vista(mundo, _linea)
+	_mundo = _vista(mundo, _linea)
 	_reflejo = _vista(mundo, _mundo)
 	_camaras = [
 		_camara(_mundo, MUNDO, _color("nieblaColor")),
 		_camara(_datos, MUNDO | CAM_DATOS, Color.BLACK),
 		_camara(_reflejo, (MUNDO & ~CAPA_AGUA) | CAM_REFLEJO, Color.BLACK),
+		_camara(_normales, MUNDO | CAM_NORMAL, Color.BLACK),
 	]
 	_montar_lienzo()
 	_mat_agua.shader = preload("res://nucleo/sombreadores/agua.gdshader")
@@ -79,7 +87,12 @@ func cargar(ruta: String) -> void:
 
 ## Pone los materiales del mundo a un nodo y a todo lo que cuelga de él.
 func vestir(nodo: Node) -> void:
-	_vestir(nodo, false, 0.0)
+	var destacado := false
+	var padre := nodo.get_parent()
+	while padre:
+		destacado = destacado or padre.is_in_group("destacado")
+		padre = padre.get_parent()
+	_vestir(nodo, destacado, 0.0)
 	aplicar()
 
 
@@ -103,6 +116,7 @@ func _vestir(nodo: Node, destacado: bool, mece: float) -> void:
 			nodo.set_meta("halo", 0.4)
 		nodo.omni_attenuation = 1.4
 		_focos.append(nodo)
+		nodo.tree_exiting.connect(_focos.erase.bind(nodo))
 	for hijo in nodo.get_children(true):
 		_vestir(hijo, destacado, mece)
 
@@ -113,7 +127,7 @@ func aplicar() -> void:
 	_sol.look_at_from_position(Vector3(sin(a) * 34, 40, cos(a) * 34), Vector3.ZERO)
 	_sol.light_color = _color("luzColor")
 	_sol.light_energy = e.luzFuerza / PI
-	for m: ShaderMaterial in _materiales.values() + [_mat_agua]:
+	for m: ShaderMaterial in _materiales.values() + [_mat_agua, _mat_linea]:
 		m.set_shader_parameter("niebla_color", _lineal("nieblaColor"))
 		m.set_shader_parameter("niebla_altura", e.nieblaAltura)
 		m.set_shader_parameter("nitidez", _nitidez())
@@ -123,6 +137,10 @@ func aplicar() -> void:
 		m.set_shader_parameter("ambiente", e.ambienteFuerza)
 	_mat_agua.set_shader_parameter("agua_color", _lineal("aguaColor"))
 	_mat_agua.set_shader_parameter("destello", _lineal("luzColor") * minf(1.0, e.luzFuerza / 3.0))
+	_mat_linea.set_shader_parameter("contorno", e.contorno)
+	_mat_linea.set_shader_parameter("arista", e.arista)
+	# Las normales solo hacen falta para trazar.
+	_normales.render_target_update_mode = SubViewport.UPDATE_ALWAYS if e.contorno + e.arista > 0.0 else SubViewport.UPDATE_DISABLED
 	_camaras[0].environment.background_color = _color("nieblaColor")
 	var cielo := _color("nieblaColor").srgb_to_linear().lerp(_color("luzColor").srgb_to_linear(), 0.25) * 0.78
 	cielo.a = 1.0
@@ -171,15 +189,20 @@ func _process(delta: float) -> void:
 		ra = 0.0
 		rb = 0.0
 	centro += -derecha * ra * u - arriba * rb * u
-	for i in 2:
+	for i in [0, 1, 3]:
 		_camaras[i].size = _res.y * u
 		_camaras[i].look_at_from_position(centro - adelante * 60.0, centro)
+	_mat_linea.set_shader_parameter("ojo", centro - adelante * 60.0)
+	_mat_linea.set_shader_parameter("derecha", derecha)
+	_mat_linea.set_shader_parameter("arriba", arriba)
+	_mat_linea.set_shader_parameter("metros", u)
 	_reflejar(centro, adelante)
-	_pasar_luces(adelante)
 
 	var origen := Vector2(roundf(a), -roundf(b))
+	var ancla := Vector2(fposmod(origen.x, 64), fposmod(origen.y, 64))
+	_pasar_luces(adelante, ancla)
 	_mat_lienzo.set_shader_parameter("resto", Vector2(ra, -rb))
-	_mat_lienzo.set_shader_parameter("ancla", Vector2(fposmod(origen.x, 64), fposmod(origen.y, 64)))
+	_mat_lienzo.set_shader_parameter("ancla", ancla)
 	_mat_lienzo.set_shader_parameter("escala", escala)
 	_mat_lienzo.set_shader_parameter("pantalla", pantalla)
 	_pintar(origen, u)
@@ -215,7 +238,7 @@ func _reflejar(centro: Vector3, adelante: Vector3) -> void:
 	_mat_agua.set_shader_parameter("derecha", derecha)
 
 
-func _pasar_luces(adelante: Vector3) -> void:
+func _pasar_luces(adelante: Vector3, ancla: Vector2) -> void:
 	var pos := PackedVector3Array()
 	var col := PackedVector3Array()
 	for f in _focos:
@@ -229,7 +252,8 @@ func _pasar_luces(adelante: Vector3) -> void:
 	var n := pos.size()
 	pos.resize(8)
 	col.resize(8)
-	for m: ShaderMaterial in _materiales.values() + [_mat_agua]:
+	for m: ShaderMaterial in _materiales.values() + [_mat_agua, _mat_linea]:
+		m.set_shader_parameter("ancla", ancla)
 		m.set_shader_parameter("t", tiempo * estilo.viento)
 		m.set_shader_parameter("foco", foco)
 		m.set_shader_parameter("mira", adelante)
@@ -242,9 +266,10 @@ func _medir(res: Vector2i) -> void:
 	if res == _res:
 		return
 	_res = res
-	for v: SubViewport in [_mundo, _datos, _reflejo, _pintura]:
+	for v: SubViewport in [_mundo, _datos, _normales, _reflejo, _linea, _pintura]:
 		v.size = res
 	_mat_lienzo.set_shader_parameter("res", Vector2(res))
+	_mat_linea.set_shader_parameter("res", Vector2(res))
 	for capa in _capas:
 		capa.material_override.set_shader_parameter("res", Vector2(res))
 	(_pintura.get_node("Fondo") as MeshInstance3D).scale.x = float(res.x) / res.y
@@ -277,6 +302,14 @@ func _camara(vista: SubViewport, capas: int, fondo: Color) -> Camera3D:
 
 
 func _montar_lienzo() -> void:
+	_mat_linea.shader = preload("res://nucleo/sombreadores/linea.gdshader")
+	_mat_linea.set_shader_parameter("escena", _mundo.get_texture())
+	_mat_linea.set_shader_parameter("tex_datos", _datos.get_texture())
+	_mat_linea.set_shader_parameter("normales", _normales.get_texture())
+	var trazo := ColorRect.new()
+	trazo.material = _mat_linea
+	trazo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_linea.add_child(trazo)
 	var c := Camera3D.new()
 	c.projection = Camera3D.PROJECTION_ORTHOGONAL
 	c.size = 2.0
@@ -291,7 +324,7 @@ func _montar_lienzo() -> void:
 	fondo.position.z = -1.5
 	var mf := ShaderMaterial.new()
 	mf.shader = preload("res://nucleo/sombreadores/fondo.gdshader")
-	mf.set_shader_parameter("escena", _mundo.get_texture())
+	mf.set_shader_parameter("escena", _linea.get_texture())
 	fondo.material_override = mf
 	_pintura.add_child(fondo)
 	# El sombreador coloca cada pincelada; aquí basta con que ninguna esté encogida a cero.
@@ -304,7 +337,7 @@ func _montar_lienzo() -> void:
 	for i in PINCELADAS.size():
 		var m := ShaderMaterial.new()
 		m.shader = preload("res://nucleo/sombreadores/pincel.gdshader")
-		m.set_shader_parameter("escena", _mundo.get_texture())
+		m.set_shader_parameter("escena", _linea.get_texture())
 		m.set_shader_parameter("datos", _datos.get_texture())
 		m.set_shader_parameter("capa", i)
 		m.set_shader_parameter("detalle_min", PINCELADAS[i][2])

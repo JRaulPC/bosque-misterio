@@ -19,6 +19,8 @@ void vertex() { w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	if ((CAMERA_VISIBLE_LAYERS & CAM_DATOS) != 0u) {
 		ALBEDO = SALIDA_SRGB(datos(0.5, -VERTEX.z));
+	} else if ((CAMERA_VISIBLE_LAYERS & CAM_NORMAL) != 0u) {
+		ALBEDO = SALIDA_SRGB(NORMAL * 0.5 + 0.5);
 	} else {
 		vec2 q = vec2(dot(w, derecha), dot(w.xz, vec2(-derecha.z, derecha.x)));
 		float a = ruido(vec2(q.x * 0.45 + t * 0.25, q.y * 2.6 - t * 0.5)), b = ruido(vec2(q.x * 0.9 - t * 0.3, q.y * 5.5 + t * 0.4));
@@ -30,7 +32,7 @@ void fragment() {
 		vec3 base = mix(agua_color, niebla_color, 0.15);
 		vec3 c = mix(base, a_lineal(texture(reflejo_tex, vec2(uv.x, 1.0 - uv.y)).rgb), reflejo * (0.82 + o * 0.5));
 		c += base * o * ondas * 0.5 + destello * smoothstep(0.74, 0.8, a * 0.55 + b * 0.45) * ondas * 0.35;
-		c = mix(max(c, 0.0), niebla_color, cuanta_niebla(w, 0.0)) + halos(w);
+		c = mix(max(c, 0.0), niebla_color, cuanta_niebla(w, 0.0, SCREEN_UV * VIEWPORT_SIZE)) + halos(w);
 		ALBEDO = SALIDA(c);
 	}
 }

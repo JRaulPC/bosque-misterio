@@ -29,12 +29,15 @@ void fragment() {
 	if ((CAMERA_VISIBLE_LAYERS & CAM_DATOS) != 0u) {
 		ALBEDO = vec3(0.0);
 		EMISSION = SALIDA_SRGB(datos(marca, -VERTEX.z));
+	} else if ((CAMERA_VISIBLE_LAYERS & CAM_NORMAL) != 0u) {
+		ALBEDO = vec3(0.0);
+		EMISSION = SALIDA_SRGB(NORMAL * 0.5 + 0.5);
 	} else {
 		vec3 c = COLOR.rgb;
 		ALBEDO = brilla > 0.5 ? vec3(0.0) : SALIDA(c);
 		vec3 luz = brilla > 0.5 ? c : c * ambiente_color * ambiente * mix(0.45, 1.0, n.y * 0.5 + 0.5) / PI;
 		if ((CAMERA_VISIBLE_LAYERS & CAM_REFLEJO) == 0u) {
-			float f = cuanta_niebla(w, marca);
+			float f = cuanta_niebla(w, marca, SCREEN_UV * VIEWPORT_SIZE);
 			vec3 a = halos(w) * mix(1.0, 0.3, marca);
 			// El halo se suma encima de la niebla.
 			if (f > 0.5) { FOG = vec4(niebla_color + a / f, f); }

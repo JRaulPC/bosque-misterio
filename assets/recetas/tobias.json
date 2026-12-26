@@ -1,0 +1,78 @@
+{
+ "nombre": "Tobías del impermeable",
+ "tipo": "personaje",
+ "descripcion": "Un niño que siempre llega antes que la lluvia. Nadie sabe de qué casa es.",
+ "alto": 1.2,
+ "cuerpo": {
+  "cabeza": 1.65,
+  "ancho": 1,
+  "barriga": 0.1,
+  "piernas": 0.8,
+  "encorvado": 0,
+  "pelo": "corto",
+  "flequillo": true,
+  "barba": "ninguna",
+  "sombrero": "capucha",
+  "gafas": false,
+  "arriba": "abrigo",
+  "abajo": "pantalon",
+  "calzado": "botas"
+ },
+ "colores": {
+  "piel": "#e8bb97",
+  "pelo": "#5a3a2a",
+  "arriba": "#e5b332",
+  "interior": "#c9563c",
+  "abajo": "#39455c",
+  "calzado": "#b5402f",
+  "sombrero": "#e5b332"
+ },
+ "piezas": [
+  {
+   "en": "manoI",
+   "forma": "caja",
+   "color": "#c9c2b0",
+   "pos": [
+    0,
+    -0.16,
+    0.02
+   ],
+   "tam": [
+    0.22,
+    0.2,
+    0.12
+   ]
+  },
+  {
+   "en": "manoI",
+   "forma": "caja",
+   "color": "#3a3a42",
+   "pos": [
+    0,
+    -0.15,
+    0.085
+   ],
+   "tam": [
+    0.12,
+    0.1,
+    0.02
+   ]
+  },
+  {
+   "en": "manoI",
+   "forma": "cilindro",
+   "color": "#8f8a80",
+   "pos": [
+    0.09,
+    0.06,
+    0
+   ],
+   "tam": [
+    0.015,
+    0.3,
+    0.015
+   ],
+   "lados": 4
+  }
+ ]
+}

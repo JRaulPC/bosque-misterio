@@ -50,6 +50,7 @@
 [ext_resource type="Script" path="res://nucleo/caminante.gd" id="48"]
 [ext_resource type="PackedScene" path="res://assets/modelos/marga.glb" id="49"]
 [ext_resource type="Script" path="res://nucleo/pintor.gd" id="50"]
+[ext_resource type="Script" path="res://nucleo/probador.gd" id="51"]
 
 [sub_resource type="PlaneMesh" id="agua"]
 size = Vector2(26, 15.4)
@@ -349,3 +350,8 @@ shape = SubResource("cuerpo")
 [node name="Pintor" type="Node" parent="." node_paths=PackedStringArray("seguir")]
 script = ExtResource("50")
 seguir = NodePath("../Caminante")
+
+[node name="Probador" type="CanvasLayer" parent="." node_paths=PackedStringArray("pintor", "caminante")]
+script = ExtResource("51")
+pintor = NodePath("../Pintor")
+caminante = NodePath("../Caminante")

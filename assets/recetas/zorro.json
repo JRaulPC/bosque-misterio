@@ -1,0 +1,25 @@
+{
+ "nombre": "Zorro de la linde",
+ "tipo": "animal",
+ "descripcion": "Sigue a quien se pierde, siempre a la misma distancia.",
+ "alto": 0.42,
+ "cuerpo": {
+  "largo": 1.25,
+  "grosor": 1.1,
+  "patas": 0.75,
+  "cuello": 0.25,
+  "cabeza": 1.45,
+  "hocico": 0.9,
+  "orejas": "puntiagudas",
+  "cola": "tupida",
+  "cuernos": "ninguno"
+ },
+ "colores": {
+  "pelo": "#c8602c",
+  "vientre": "#f1e2cb",
+  "hocico": "#2a2024",
+  "pezuna": "#33262a",
+  "cuernos": "#ffffff"
+ },
+ "piezas": []
+}

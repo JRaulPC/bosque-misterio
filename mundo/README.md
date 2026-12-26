@@ -19,6 +19,20 @@ Abre `mundo/claro.tscn`. En el editor se ve sin pintar; la pintura aparece al ju
 - **Plantas:** cada nodo de `Plantas` siembra una clase de planta. Cambia la cantidad o la semilla y pulsa **Volver a sembrar**. Hazlo también si mueves una casa.
 - **Suelo y lago:** en `Terreno`, y después **Rehacer**.
 
-## Cambiar de estilo
+## Probar estilos y personajes
 
-Copia el estilo en el laboratorio, guárdalo como un `.json` en `estilos/` y elígelo en **Pintor > Archivo Estilo**. Todavía no se aplican los contornos y aristas de los estilos de píxel.
+Con el juego en marcha, desde el editor:
+
+| Tecla | Qué hace |
+|---|---|
+| **Q / E** | Estilo anterior o siguiente, de los que haya en `estilos/` |
+| **Z / C** | Personaje anterior o siguiente, de los que haya en `assets/modelos` y sepan caminar |
+| **V** | Pega un estilo copiado del laboratorio y lo guarda en `estilos/` |
+| **H** | Esconde o muestra el panel |
+
+También se puede pulsar en las flechas del panel.
+
+- **Estilo nuevo:** en el laboratorio, **Copiar estilo**; en el juego, **V**. Se guarda como `pegado-1.json`: cámbiale el nombre al archivo si te lo quedas.
+- **Personaje nuevo:** en el generador, **Descargar para Godot**. Copia el `.glb` en `assets/modelos` y el `.json` en `assets/recetas`, vuelve a la ventana de Godot para que lo cargue y dale a ▶.
+
+El probador no cambia nada para siempre. Para que el juego empiece con otro estilo, elígelo en **Pintor > Archivo Estilo**. En el juego exportado el probador desaparece solo.

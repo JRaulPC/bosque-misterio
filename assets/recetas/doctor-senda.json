@@ -1,0 +1,83 @@
+{
+ "nombre": "Doctor Senda",
+ "tipo": "personaje",
+ "descripcion": "Alto, encorvado y demasiado amable. Colecciona relojes parados.",
+ "alto": 1.95,
+ "cuerpo": {
+  "cabeza": 1,
+  "ancho": 0.8,
+  "barriga": 0,
+  "piernas": 1.2,
+  "encorvado": 0.55,
+  "pelo": "calvo",
+  "flequillo": false,
+  "barba": "larga",
+  "sombrero": "ninguno",
+  "gafas": true,
+  "arriba": "abrigo",
+  "abajo": "pantalon",
+  "calzado": "zapatos"
+ },
+ "colores": {
+  "piel": "#d8b59c",
+  "pelo": "#d9d4c8",
+  "arriba": "#4a2f4f",
+  "interior": "#e8dcc0",
+  "abajo": "#2b2633",
+  "calzado": "#1e1a20",
+  "sombrero": "#222222"
+ },
+ "piezas": [
+  {
+   "en": "manoD",
+   "forma": "cilindro",
+   "color": "#6b4630",
+   "pos": [
+    0,
+    -0.36,
+    0.06
+   ],
+   "tam": [
+    0.035,
+    0.8,
+    0.035
+   ],
+   "lados": 5
+  },
+  {
+   "en": "manoD",
+   "forma": "esfera",
+   "color": "#d9b45a",
+   "pos": [
+    0,
+    0.06,
+    0.06
+   ],
+   "tam": [
+    0.09,
+    0.09,
+    0.09
+   ]
+  },
+  {
+   "en": "pecho",
+   "forma": "cilindro",
+   "color": "#e6bf5b",
+   "pos": [
+    0.07,
+    -0.06,
+    0.01
+   ],
+   "tam": [
+    0.08,
+    0.02,
+    0.08
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ]
+  }
+ ]
+}

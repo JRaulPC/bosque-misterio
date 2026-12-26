@@ -2,7 +2,7 @@
 
 Un JSON por estilo, copiado del laboratorio con **Copiar estilo**. Nombre en minúsculas: `noche-en-el-claro.json`.
 
-Es el contrato entre el laboratorio y el juego: Godot leerá estos mismos valores, así que lo que afines en el navegador no habrá que ajustarlo otra vez a ojo.
+Es el contrato entre el laboratorio y el juego: Godot lee estos mismos valores, así que lo que afines en el navegador no hay que ajustarlo otra vez a ojo. `nombre` es opcional: es lo que se muestra en el probador del juego.
 
 | Valores | Qué controlan |
 |---|---|
