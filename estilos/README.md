@@ -6,6 +6,8 @@ Es el contrato entre el laboratorio y el juego: Godot leerá estos mismos valore
 
 | Valores | Qué controlan |
 |---|---|
+| `pincel`, `trazo`, `largo`, `fundir`, `vibra`, `relieve` | Pinceladas: cantidad, tamaño en metros, forma, mezcla entre elementos, colores sueltos y relieve. Con `pincel` 0 no hay |
+| `aguaColor`, `reflejo`, `ondas` | Agua |
 | `alto`, `estable`, `cuadros` | Resolución vertical, estabilización y ritmo de la animación |
 | `zoom`, `inclinacion`, `giro` | Encuadre: metros visibles y grados |
 | `contorno`, `arista` | Trazo oscuro en las siluetas y claro en los cantos |

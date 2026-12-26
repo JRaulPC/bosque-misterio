@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laboratorio de píxel</title>
-<meta name="claude:search" content="Laboratorio para perfilar un estilo de 3D pixelado e isométrico sobre un claro de bosque con niebla, cabaña y cabina de teléfono. Se ajustan resolución, contornos, luz, niebla, tramado y paleta con controles, se saca una paleta de una imagen, se guardan variantes y se copia el estilo como JSON.">
+<meta name="claude:search" content="Laboratorio para perfilar un estilo de 3D pixelado e isométrico y pinceladas impresionistas sobre un pueblo en el bosque, con niebla y un lago. Se ajustan pincel, agua, resolución, contornos, luz, niebla, tramado y paleta con controles, se saca una paleta de una imagen, se guardan variantes y se copia el estilo como JSON.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@600&display=swap">
 <link rel="stylesheet" href="taller.css">
 <script src="pixel.js"></script>
@@ -12,7 +12,7 @@
 </head>
 <body>
 <div id="vista">
-  <canvas id="lienzo" aria-label="Claro de bosque pixelado. Arrastra para girar y usa la rueda para acercar."></canvas>
+  <canvas id="lienzo" aria-label="Pueblo en el bosque junto a un lago. Arrastra para girar y usa la rueda para acercar."></canvas>
   <p id="dato">Cargando el bosque…</p>
   <div id="barra">
     <button data-mov="quieto">Quieta</button><button data-mov="seguir">Seguir</button><button data-mov="paneo">Paneo</button>
@@ -46,8 +46,12 @@ const Px = crearPixel(T), { PALETAS, GRUPOS, LISTA, BASE, INICIOS, colores, sane
 const guardaLocal = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
 const leeLocal = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }
 
-let E = sanear(window.claude?.hot?.data?.estilo ?? leeLocal('pixel-actual'))
 let variantes = (leeLocal('pixel-variantes') ?? []).filter?.(v => v?.estilo) ?? []
+let guardado = window.claude?.hot?.data?.estilo ?? leeLocal('pixel-actual')
+if (guardado && !('pincel' in guardado)) { // venía de antes del pincel: se conserva como variante
+  variantes.push({ nombre: 'Lo último que tenías', estilo: sanear(guardado), foto: '' }); guardaLocal('pixel-variantes', variantes); guardado = null
+}
+let E = sanear(guardado ?? { ...BASE, ...INICIOS.Nenúfares })
 window.claude?.hot?.snapshot?.(() => ({ estilo: E }))
 
 // ───────── El claro del bosque
@@ -80,20 +84,24 @@ const cil = (a, b, h, n = 6) => new T.CylinderGeometry(a, b, h, n)
 const poner = (g, x = 0, y = 0, z = 0, giro = 0) => { const m = new T.Mesh(g, mat); m.position.set(x, y, z); m.rotation.y = giro; m.castShadow = m.receiveShadow = true; escena.add(m); return m }
 
 const camino = x => Math.sin(x * .13) * 3.2 + 3.5
+// Lago: 1 en la orilla, menos dentro y más fuera.
+const lago = (x, z) => { const a = Math.atan2((z - 13.5) / 6.3, x / 11); return Math.hypot(x / 11, (z - 13.5) / 6.3) * (1 + Math.sin(a * 3 + 1) * .07 + Math.sin(a * 5) * .04) }
+const AGUA = -.32, { smoothstep } = T.MathUtils
 const relieve = (x, z) => {
-  const r = Math.hypot(x, z), lomas = Math.sin(x * .21 + 1) * Math.cos(z * .17) * 1.3 + Math.sin(x * .07 - z * .09) * 1.6
-  return lomas * T.MathUtils.smoothstep(r, 9, 26) * T.MathUtils.smoothstep(Math.abs(z - camino(x)), 1.5, 6)
+  const r = Math.hypot(x, z), e = lago(x, z), lomas = Math.sin(x * .21 + 1) * Math.cos(z * .17) * 1.3 + Math.sin(x * .07 - z * .09) * 1.6
+  return lomas * smoothstep(r, 9, 26) * smoothstep(Math.abs(z - camino(x)), 1.5, 6) * smoothstep(e, 1.25, 2.3) - 1.3 * (1 - smoothstep(e, .82, 1.12))
 }
 { // suelo
   const g = new T.PlaneGeometry(110, 110, 88, 88).rotateX(-Math.PI / 2).toNonIndexed(), p = g.attributes.position, col = []
-  const hierba = ['#3c5c3a', '#456640', '#35523a'].map(c => new T.Color(c)), tierra = ['#6d5a44', '#77644c'].map(c => new T.Color(c))
+  const hierba = ['#3c5c3a', '#456640', '#35523a'].map(c => new T.Color(c)), tierra = ['#7a6349', '#85704f'].map(c => new T.Color(c)), orilla = ['#8a8058', '#6f7a4c'].map(c => new T.Color(c)), prado = ['#6d8447', '#5d7a4d', '#7a8a50'].map(c => new T.Color(c))
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i), k = Math.sin(x * 12.99 + z * 78.2) * 437.5, n = k - Math.floor(k)
     p.setXYZ(i, x + (n - .5) * .5, relieve(x, z) + n * .12, z + (((n * 7) % 1) - .5) * .5)
   }
   for (let i = 0; i < p.count; i += 3) {
     const x = (p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3, z = (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)) / 3
-    const c = Math.abs(z - camino(x)) < 1.35 ? tierra[i % 2] : hierba[(i * 7) % 3]
+    const e = lago(x, z), mancha = Math.sin(x * .5 + Math.sin(z * .4) * 2) + Math.cos(z * .63) + ((i * 13) % 7) * .12
+    const c = Math.abs(z - camino(x)) < 1.35 ? tierra[i % 2] : e < 1.14 ? orilla[i % 2] : mancha > .9 ? prado[(i * 5) % 3] : hierba[(i * 7) % 3]
     for (let j = 0; j < 3; j++) col.push(c.r, c.g, c.b)
   }
   g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.computeVertexNormals()
@@ -101,11 +109,11 @@ const relieve = (x, z) => {
 }
 // árboles y matas: instancias que se mecen
 const grupos = []
-function sembrar(geos, n, sitio, tam, mece) {
+function sembrar(geos, n, sitio, tam, mece, altura) {
   const por = geos.map(() => [])
   for (let i = 0, v = 0; i < n * 30 && v < n; i++) {
     const [x, z] = sitio(); if (x === null) continue
-    por[v++ % geos.length].push({ x, z, y: relieve(x, z) - .1, s: entre(...tam), g: entre(0, 6.3), f: x * .35 + z * .2 })
+    por[v++ % geos.length].push({ x, z, y: altura ?? relieve(x, z) - .1, s: entre(...tam), g: entre(0, 6.3), f: x * .35 + z * .2 })
   }
   geos.forEach((g, i) => {
     const m = new T.InstancedMesh(g, mat, por[i].length)
@@ -119,18 +127,65 @@ const pino = (verdes, pisos, flaco) => unir([
 ])
 const pinos = [pino(['#2c4f3f', '#34604a'], 5, 1), pino(['#28473d', '#305844'], 6, .82), pino(['#3a6047', '#2f5240'], 4, 1.12)]
 const seco = unir([[cil(.07, .2, 4.4, 5), '#6b5c55', [0, 2.2, 0], [0, 0, .05]], ...[[1.8, .8], [2.5, -1], [3.2, .7], [3.7, -.6]].map(([y, l], i) => [cil(.02, .06, 1.4, 4), '#6b5c55', [Math.sign(l) * .5, y + .3, i % 2 ? .2 : -.2], [i % 2 ? .4 : -.4, 0, -Math.sign(l) * .95]])])
+// Casas: [x, z, giro, ancho, fondo, alto del muro, muro, tejado, ventanas encendidas]
+const CASAS = [
+  [-9.6, 5.6, .15, 4, 3, 2.2, '#c98f7c', '#6a5a86', 1], [-4.1, 5, -.12, 3.3, 2.7, 2, '#d8c39a', '#8c4a42', 1], [-15.2, 8.6, .9, 3.8, 3, 2.3, '#a9b3b8', '#5a4468', 0],
+  [2.6, -3.6, -.2, 3.8, 3.2, 3.4, '#cfa98a', '#54608a', 1], [9.6, -4.4, .3, 4.4, 3.4, 2.3, '#b9a7b4', '#8a4a3c', 1], [-13.2, -4.2, .5, 3.8, 3.2, 2.4, '#d3b98c', '#4d5c78', 1],
+  [-1.6, -11.2, -.1, 4.2, 3.2, 2.5, '#b98476', '#6a5a86', 1], [6.2, -10.8, .4, 3.6, 3, 3.2, '#c7c0a4', '#7b4650', 0], [-9.8, -12.4, .2, 3.6, 3, 2.3, '#9fb0a6', '#8a5a44', 1],
+  [15.4, -.4, -.3, 3.8, 3.2, 2.4, '#d0a48e', '#55507c', 1], [14.2, -8.8, .1, 4, 3.2, 2.4, '#c9b48e', '#6c4a5c', 0], [-19, 1.6, .7, 3.8, 3, 2.6, '#b7927e', '#4f6080', 1],
+]
+const enCasa = (x, z, r) => Math.hypot(x + 5, z + 5) < r + .6 || CASAS.some(c => Math.hypot(c[0] - x, c[1] - z) < r)
 const puestos = []
 const bosque = (min, max) => () => {
   const a = entre(0, 6.283), r = Math.sqrt(entre(min * min, max * max)), x = Math.cos(a) * r, z = Math.sin(a) * r
-  if (Math.abs(z - camino(x)) < 2.6 || Math.hypot(x + 5, z + 5) < 5 || Math.hypot(x - 6, z - .2) < 2.4 || (x + z > 5 && x + z < 23 && Math.abs(x - z) < 13) || puestos.some(p => Math.hypot(p[0] - x, p[1] - z) < 1.7)) return [null]
+  if (Math.abs(z - camino(x)) < 2.6 || enCasa(x, z, 3.1) || lago(x, z) < 1.18 || Math.hypot(x - 6, z - .2) < 2.4 || (x + z > 5 && Math.abs(x - z) < 27) || puestos.some(p => Math.hypot(p[0] - x, p[1] - z) < 1.7)) return [null]
   puestos.push([x, z]); return [x, z]
 }
-sembrar(pinos, 260, bosque(9.5, 46), [.85, 1.75], .022)
-sembrar([seco], 16, bosque(8.5, 30), [.8, 1.3], .008)
-const suelto = (min, max) => () => { const x = entre(-max, max), z = entre(-max, max); return Math.abs(z - camino(x)) < 1.7 || Math.hypot(x, z) < min || Math.hypot(x + 5, z + 5) < 3.4 ? [null] : [x, z] }
+// Frondosos: copas redondas, chopos y sauces, para que el bosque no sea de una sola forma ni de un solo verde.
+const bola = (r, d = 1) => new T.IcosahedronGeometry(r, d)
+const copa = (a, b, c) => unir([[cil(.12, .2, 1.8), '#5a4438', [0, .9, 0]], [bola(1.15), a, [0, 2.6, 0], [.3, 0, 0], [1, .85, 1]], [bola(.8), b, [.65, 3.1, .3], [0, .5, 0]], [bola(.75), c, [-.6, 2.9, -.2]], [bola(.6), b, [.1, 3.5, -.2]]])
+const chopo = (a, b) => unir([[cil(.09, .15, 1.4), '#5a4a40', [0, .7, 0]], ...[0, 1, 2, 3, 4].map(i => [bola(.72 - Math.abs(i - 1.4) * .13), i % 2 ? a : b, [Math.sin(i * 2) * .1, 1.6 + i * .95, Math.cos(i * 2) * .1], [i, i, 0], [.85, 1.25, .85]])])
+const sauce = unir([[cil(.16, .28, 2.2), '#5f4c3c', [0, 1.1, 0], [0, 0, .1]], [bola(1.2), '#8fa35c', [0, 3, 0], [0, 0, 0], [1.1, .7, 1.1]], ...Array.from({ length: 11 }, (_, i) => { const a = i / 11 * 6.283; return [cono(.3, 2.3, 4), i % 3 ? '#9db068' : '#7d9655', [Math.cos(a) * 1.15, 1.75 + (i % 2) * .25, Math.sin(a) * 1.15], [Math.PI, 0, 0]] })])
+const ribera = (a, b) => () => { const g = entre(0, 6.283), k = entre(a, b), x = Math.cos(g) * 11 * k, z = 13.5 + Math.sin(g) * 6.3 * k; return enCasa(x, z, 2.6) || Math.abs(z - camino(x)) < 1.9 || lago(x, z) < a || lago(x, z) > b ? [null] : [x, z] }
+const alejada = (f, d) => () => { const [x, z] = f(); if (x === null || puestos.some(p => Math.hypot(p[0] - x, p[1] - z) < d)) return [null]; puestos.push([x, z]); return [x, z] }
+const fondo = d => alejada(() => { const [x, z] = ribera(1.04, 1.16)(); return x === null || x + z > 8 ? [null] : [x, z] }, d)
+sembrar([sauce], 4, fondo(3), [.8, 1.05], .03)
+sembrar([chopo('#a8954a', '#7d8f4c')], 7, fondo(1.3), [.8, 1.15], .03)
+sembrar([copa('#5f7f45', '#7f9650', '#4d6f48'), copa('#a7834a', '#c29a55', '#8a7040'), copa('#6f8f62', '#8fa877', '#587a5a'), copa('#b98a94', '#d3a9ae', '#9a7488')], 72, bosque(5, 34), [.75, 1.35], .025)
+sembrar([chopo('#7d8f4c', '#5f7d48'), chopo('#5a7a55', '#739160')], 40, bosque(7, 34), [.9, 1.5], .03)
+sembrar(pinos, 215, bosque(8, 46), [.85, 1.75], .022)
+sembrar([seco], 10, bosque(8.5, 30), [.8, 1.3], .008)
+const suelto = (min, max) => () => { const x = entre(-max, max), z = entre(-max, max); return Math.abs(z - camino(x)) < 1.7 || Math.hypot(x, z) < min || lago(x, z) < 1.08 || enCasa(x, z, 2.5) ? [null] : [x, z] }
 sembrar([unir([0, 1, 2, 3].map(i => [cono(.06, .6, 3), i % 2 ? '#6b8a4e' : '#54764a', [Math.cos(i * 2) * .14, .28, Math.sin(i * 2) * .14], [Math.sin(i * 2) * .35, 0, -Math.cos(i * 2) * .35]]))], 420, suelto(1, 26), [.6, 1.4], .12)
 sembrar([unir([[new T.IcosahedronGeometry(.55, 0), '#77807c', [0, .2, 0], [.3, 0, .2], [1.2, .75, 1]]])], 34, suelto(4, 26), [.4, 1.5], 0)
 sembrar([unir([[cil(.03, .05, .22, 5), '#e8dcc8', [0, .11, 0]], [cono(.15, .14, 6), '#c43d2f', [0, .26, 0]]])], 22, suelto(6, 16), [.8, 1.5], 0)
+
+// flores, arbustos, juncos y nenúfares
+const flor = (a, b) => unir([0, 1, 2, 3, 4].flatMap(i => { const x = Math.cos(i * 2.4) * .22, z = Math.sin(i * 2.4) * .22, y = .28 + (i % 3) * .09; return [[cono(.04, y, 3), '#5f8250', [x, y / 2, z]], [bola(.09, 0), i % 2 ? a : b, [x, y, z]]] }))
+sembrar([flor('#c8443a', '#e07a5a'), flor('#8d79c4', '#c3b3e6'), flor('#f0e3b4', '#e6bf52'), flor('#d98aa8', '#f3d3dc')], 420, suelto(1.5, 24), [.8, 1.7], .08)
+sembrar([['#5f7d4a', '#7f9a5a', '#d9a0ae'], ['#4f7352', '#6f9060', '#b7a5dc'], ['#7f8a48', '#99a058', '#efe2b0']].map(([a, b, c]) => unir([[bola(.55), a, [0, .35, 0], [0, 0, 0], [1.1, .8, 1]], [bola(.4), b, [.4, .3, .2]], ...[0, 1, 2, 3, 4, 5].map(i => [bola(.09, 0), c, [Math.cos(i * 1.9) * .48, .5 + (i % 3) * .1, Math.sin(i * 1.9) * .45]])])), 95, () => { const [x, z] = suelto(3, 26)(); return x === null || Math.abs(z - camino(x)) < 2.2 ? [null] : [x, z] }, [.6, 1.3], .02)
+sembrar([unir([0, 1, 2, 3, 4].map(i => [cono(.045, 1.1 + (i % 3) * .25, 3), i % 2 ? '#8a9a55' : '#6c8550', [Math.cos(i * 2.4) * .16, .5, Math.sin(i * 2.4) * .16], [Math.sin(i * 2) * .14, 0, Math.cos(i * 2) * .14]]))], 150, ribera(.97, 1.1), [.7, 1.3], .1)
+{
+  const hoja = (a, c) => unir([[cil(.42, .42, .03, 8), a, [0, 0, 0]], [cil(.28, .28, .03, 7), '#7fa06a', [.55, 0, .25]], ...(c ? [0, 1, 2, 3, 4].map(i => [cono(.07, .24, 4), c, [Math.cos(i * 1.257) * .1, .1, Math.sin(i * 1.257) * .1], [Math.sin(i * 1.257) * .6, 0, -Math.cos(i * 1.257) * .6]]) : [])])
+  const nucleos = [[-5, 10.5], [-1, 15], [4, 11.5], [6, 15.5], [-6.5, 15]]
+  sembrar([hoja('#5f8a5c', '#f0c4d2'), hoja('#6f9660'), hoja('#54805e', '#f6eed8'), hoja('#7d9a5c')], 105, () => { const [a, b] = nucleos[Math.floor(azar() * 5)], g = entre(0, 6.283), r = Math.sqrt(azar()) * 2.3, x = a + Math.cos(g) * r * 1.3, z = b + Math.sin(g) * r; return lago(x, z) > .86 ? [null] : [x, z] }, [.6, 1.2], 0, AGUA + .03)
+}
+{ // casas del pueblo: muros, hastiales y tejado en una malla; las ventanas encendidas, en otra
+  const prisma = (w, h, d) => { const g = new T.BufferGeometry(), a = [-w / 2, 0, d / 2], b = [w / 2, 0, d / 2], c = [w / 2, 0, -d / 2], e = [-w / 2, 0, -d / 2], p = [-w / 2, h, 0], q = [w / 2, h, 0]; g.setAttribute('position', new T.Float32BufferAttribute([a, b, q, a, q, p, c, e, p, c, p, q, e, a, p, b, c, q].flat(), 3)); return g }
+  const encendido = new T.MeshBasicMaterial({ vertexColors: true })
+  for (const [x, z, giro, w, d, h, muro, techo, luzOn] of CASAS) {
+    const y = relieve(x, z), t = d * .55, a = Math.atan2(t, d / 2), l = Math.hypot(t, d / 2) + .35, madera = '#5b4640', p = [[caja(w, h + 1, d), muro, [0, h / 2 - .4, 0]], [prisma(w, t, d), muro, [0, h, 0]], [caja(w + .12, .3, d + .12), '#7d7672', [0, .05, 0]]], v = []
+    for (const s of [-1, 1]) p.push([caja(w + .5, .15, l), techo, [0, h + t / 2 - .04, s * (d / 4 + .08)], [s * a, 0, 0]])
+    p.push([caja(.45, 1.3, .45), '#8d6a60', [w * .28, h + t * .95, -d * .12]], [caja(.75, 1.5, .1), madera, [-w * .28, .85, d / 2]])
+    const ventana = (X, Y, Z, r = 0) => { const n = [Math.sin(r), Math.cos(r)]; p.push([caja(.82, .82, .08), madera, [X, Y, Z], [0, r, 0]]); (luzOn ? v : p).push([caja(.62, .62, .06), luzOn ? '#ffd083' : '#53687c', [X + n[0] * .04, Y, Z + n[1] * .04], [0, r, 0]]) }
+    ventana(w * .2, 1.35, d / 2); ventana(w / 2, 1.35, 0, Math.PI / 2); if (h > 3) { ventana(w * .2, 2.65, d / 2); ventana(-w * .28, 2.65, d / 2) }
+    poner(unir(p), x, y, z, giro)
+    if (v.length) { const m = new T.Mesh(unir(v), encendido); m.position.set(x, y, z); m.rotation.y = giro; escena.add(m) }
+  }
+  // embarcadero y barca
+  poner(unir([[caja(1.1, .1, 3.6), '#8a6c50', [0, .12, 0]], ...[-1, 1].flatMap(s => [-1.4, 0, 1.4].map(k => [cil(.07, .07, 1.3, 5), '#5f4a3a', [s * .5, -.2, k]]))]), -7.3, 0, 8.7, .2)
+  poner(unir([[caja(.95, .34, 2), '#4f6f8c', [0, .1, 0]], [cono(.67, .9, 4), '#4f6f8c', [0, .1, 1.4], [Math.PI / 2, Math.PI / 4, 0], [1, 1, .36]], [caja(.72, .05, 1.8), '#caa06c', [0, .27, 0]], [caja(.9, .08, .28), '#8a6c50', [0, .32, -.2]]]), -4.2, AGUA, 9.6, 1.9)
+}
 
 // cabaña
 const luz = (color, x, y, z, fuerza, alcance) => { const l = new T.PointLight(color, 1, alcance, 1.4); l.position.set(x, y, z); l.userData.f = fuerza; escena.add(l); return l }
@@ -150,7 +205,7 @@ const [vx, vz] = enCabana(1.1, 2)
 brilla('#ffcf78', caja(1.25, 1, .06), vx, 1.65, vz, .35)
 { const [a, b] = enCabana(1.1, 2.06); const m = poner(unir([[caja(.08, 1, .05), '#3f2b2a'], [caja(1.25, .08, .05), '#3f2b2a']]), a, 1.65, b, .35); m.castShadow = false }
 const [lx, lz] = enCabana(1.1, 3.1)
-const focos = [luz('#ffb45a', lx, 1.8, lz, 14, 11)]
+const focos = [luz('#ffb45a', lx, 1.8, lz, 14, 11), luz('#ffb866', -8.6, 1.5, 7.2, 9, 8), luz('#ffb866', 3.5, 1.7, -.9, 8, 7)]
 { // cabina de teléfono, sola junto al camino
   const x = 6, z = .2, r = '#a8322c', t = [[caja(1.3, .18, 1.3), '#5a5654', [0, .09, 0]], [caja(1.34, .32, 1.34), r, [0, 2.75, 0]], [caja(1.1, .14, 1.1), '#7d2323', [0, 2.98, 0]], [caja(.4, .55, .2), '#22262b', [0, 1.45, -.42]], [caja(.12, .4, .12), '#0f1114', [-.12, 1.45, -.28]]]
   for (const a of [-1, 1]) for (const b of [-1, 1]) t.push([caja(.12, 2.5, .12), r, [a * .58, 1.4, b * .58]])
@@ -177,7 +232,7 @@ function aplicar() {
 
 const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches
 let mov = reducido ? 'quieto' : 'seguir', reloj = 0, antes = 0
-const foco = new T.Vector3(1, 1, 1), o = new T.Object3D()
+const foco = new T.Vector3(-1.5, 1, 3), o = new T.Object3D()
 function animar(dt) {
   reloj += dt
   const t = reducido ? 0 : E.cuadros ? Math.floor(reloj * E.cuadros) / E.cuadros : reloj
@@ -196,8 +251,8 @@ function animar(dt) {
   for (const p of pies) { const l = p.userData.l, av = paso * l * .2; p.position.set(x + Math.cos(giro) * l * .14 + Math.sin(giro) * av, Math.max(0, paso * l) * .08, z - Math.sin(giro) * l * .14 + Math.cos(giro) * av); p.rotation.y = giro }
   farol.position.set(x + Math.cos(giro) * .34 + Math.sin(giro) * .6, .95, z - Math.sin(giro) * .34 + Math.cos(giro) * .6)
   const parpadea = reducido ? 1 : .93 + .07 * Math.sin(t * 17) * Math.sin(t * 5.3)
-  focos.forEach((f, i) => { f.intensity = f.userData.f * E.lamparas * (i === 1 ? parpadea : 1); px.U.luzC.value[i].copy(f.color).multiplyScalar(Math.min(1.5, E.lamparas) * (i === 2 ? .5 : 1)) })
-  const meta = mov === 'seguir' ? [x, z] : mov === 'paneo' ? [Math.sin(reloj * .35) * 6, Math.cos(reloj * .27) * 3] : [1, 0], k = mov === 'paneo' ? 1 : 1 - Math.exp(-3 * dt)
+  focos.forEach((f, i) => { f.intensity = f.userData.f * E.lamparas * (i === 3 ? parpadea : 1); px.U.luzC.value[i].copy(f.color).multiplyScalar(Math.min(1.5, E.lamparas) * (f === farol ? .5 : 1)) })
+  const meta = mov === 'seguir' ? [x, z] : mov === 'paneo' ? [Math.sin(reloj * .35) * 7 - 2, Math.cos(reloj * .27) * 4 + 2] : [-1.5, 3], k = mov === 'paneo' ? 1 : 1 - Math.exp(-3 * dt)
   foco.x += (meta[0] - foco.x) * k; foco.z += (meta[1] - foco.z) * k
 }
 function dibujar() {
@@ -219,7 +274,7 @@ const cargar = e => { recordar(); E = sanear(e); aplicar(); sincronizar() }
 const mandos = {}
 function crear() {
   for (const [i, [titulo, lista]] of GRUPOS.entries()) {
-    const d = document.createElement('details'); d.open = i === 0 || titulo === 'Color'
+    const d = document.createElement('details'); d.open = i === 0 || titulo === 'Agua'
     d.innerHTML = `<summary>${titulo}</summary>`
     for (const [k, nombre, tipo, r, , ayuda] of lista) {
       const fila = document.createElement('div'); fila.className = 'c'
@@ -306,6 +361,7 @@ $('azar').onclick = () => {
   for (const k of ['contorno', 'arista', 'niebla', 'tramado']) n[k] = +r().toFixed(2)
   n.pasos = 2 + Math.floor(r() * 5); n.capas = Math.floor(r() * 9); n.alto = [180, 216, 270, 360][Math.floor(r() * 4)]; n.nieblaAltura = +(.8 + r() * 4).toFixed(1)
   n.nieblaColor = tono(); n.luzColor = tono(); n.ambienteColor = tono(); n.luzFuerza = +(1.5 + r() * 2.5).toFixed(1); n.ambienteFuerza = +(1.5 + r() * 1.5).toFixed(1); n.luzGiro = Math.floor(r() * 360)
+  n.pincel = r() < .3 ? 0 : +(.5 + r() * .5).toFixed(2); n.trazo = +(.25 + r() * .7).toFixed(2); n.largo = +(1.5 + r() * 4).toFixed(1); n.fundir = +r().toFixed(2); n.vibra = +r().toFixed(2); n.aguaColor = tono(); n.reflejo = +(.4 + r() * .6).toFixed(2); n.ondas = +(r() * 1.2).toFixed(2)
   n.paleta = ['Libre', ...Object.keys(PALETAS)][Math.floor(r() * 4)]; n.colores = []
   cargar(n)
 }
@@ -321,7 +377,8 @@ lienzo.addEventListener('wheel', e => { e.preventDefault(); pon('zoom', Math.min
 
 crear(); sincronizar(); pintarVariantes(); marcaMov()
 try {
-  px = Px.crear(lienzo, escena, focos, rampa)
+  const forma = new T.Shape(Array.from({ length: 48 }, (_, i) => { const a = i / 48 * 6.283; return new T.Vector2(Math.cos(a) * 13, Math.sin(a) * 7.6) }))
+  px = Px.crear(lienzo, escena, focos, rampa, { geo: new T.ShapeGeometry(forma).rotateX(-Math.PI / 2).translate(0, 0, 13.5), y: AGUA })
   aplicar()
   px.R.setAnimationLoop(a => { const dt = Math.min(.1, (a - antes) / 1000 || 0); antes = a; animar(dt); dibujar() })
 } catch (err) { console.error(err); $('dato').textContent = 'Este navegador tiene WebGL desactivado: actívalo en sus ajustes para ver el bosque.' }

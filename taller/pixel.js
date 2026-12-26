@@ -7,8 +7,21 @@ globalThis.crearPixel = T => {
     Alba: '1b1f2e 2b3349 3f4d66 5a6d84 7d92a0 a7b6b5 d0d4c6 f0e8d2 3a3340 5e4a52 8b6560 b98a70 e0b58a 2f4a45 4e6f5c 7f9a74',
   }
   const GRUPOS = [
+    ['Pincel', [
+      ['pincel', 'Cantidad de pintura', 'n', [0, 1, .05], 0, '0 = low poly limpio. A medias, el low poly asoma entre las pinceladas.'],
+      ['trazo', 'Tamaño de la pincelada, en metros', 'n', [.15, 1.5, .05], .45],
+      ['largo', 'Alargada', 'n', [1, 7, .1], 3],
+      ['fundir', 'Mezcla entre elementos', 'n', [0, 1, .05], .5, 'Cuánto cruzan los bordes las pinceladas y cuánto color se contagian.'],
+      ['vibra', 'Colores sueltos', 'n', [0, 1, .05], .4],
+      ['relieve', 'Relieve de la pintura', 'n', [0, 1, .05], .35],
+    ]],
+    ['Agua', [
+      ['aguaColor', 'Color', 'color', 0, '#2f5a68'],
+      ['reflejo', 'Reflejo', 'n', [0, 1, .05], .65],
+      ['ondas', 'Ondas', 'n', [0, 1.5, .05], .5],
+    ]],
     ['Píxel', [
-      ['alto', 'Líneas de alto', 'lista', { 135: '135, enorme', 180: '180, grande', 216: '216', 270: '270, medio', 360: '360, fino', 540: '540, muy fino' }, 270, 'A pantalla completa en 1080p, 270 da píxeles de 4×4.'],
+      ['alto', 'Líneas de alto', 'lista', { 135: '135, enorme', 180: '180, grande', 216: '216', 270: '270, medio', 360: '360, fino', 540: '540, muy fino', 1080: '1080, sin píxel' }, 270, 'A pantalla completa en 1080p, 270 da píxeles de 4×4.'],
       ['estable', 'Estabilizar píxeles', 'si', 0, true, 'Quítalo y pulsa Paneo para ver el temblor que evita.'],
       ['cuadros', 'Cuadros por segundo de la animación', 'n', [0, 24, 1], 10, '0 = fluida.'],
     ]],
@@ -52,7 +65,13 @@ globalThis.crearPixel = T => {
   const LISTA = GRUPOS.flatMap(g => g[1])
   const BASE = { ...Object.fromEntries(LISTA.map(c => [c[0], c[4]])), colores: [] }
   const colores = n => PALETAS[n].split(' ').map(c => '#' + c)
+  const PINTADO = { alto: 540, pincel: 1, contorno: 0, arista: 0, pasos: 0, capas: 0, tramado: 0, niveles: 0, cuadros: 8, zoom: 25, inclinacion: 34, cierre: 40 }
   const INICIOS = {
+    Nenúfares: { ...PINTADO, trazo: .45, largo: 3.2, fundir: .6, vibra: .6, relieve: .4, luzColor: '#fff0c8', luzFuerza: 2.7, luzGiro: 150, ambienteColor: '#8f9ed6', ambienteFuerza: 2.3, lamparas: .6, nieblaColor: '#b4c6da', niebla: .28, nieblaAltura: 1.4, halo: .3, saturacion: 1.05, contraste: 1.05, tinteColor: '#3a2f78', tinte: .4, aguaColor: '#4c7d94', reflejo: .85, ondas: .4 },
+    'Sol naciente': { ...PINTADO, trazo: .6, largo: 3.8, fundir: .8, vibra: .45, relieve: .35, luzColor: '#ff9c62', luzFuerza: 2.3, luzGiro: 250, ambienteColor: '#7d97b8', ambienteFuerza: 2, lamparas: 1.1, nieblaColor: '#93a9bb', niebla: .75, nieblaAltura: 3.4, cierre: 28, halo: .8, saturacion: 1.05, contraste: 1.05, tinteColor: '#2b3f66', tinte: .5, aguaColor: '#6f8ea3', reflejo: .65, ondas: .8 },
+    'Última luz': { ...PINTADO, trazo: .5, largo: 2.6, fundir: .65, vibra: .8, relieve: .5, luzColor: '#ffb066', luzFuerza: 3.3, luzGiro: 60, ambienteColor: '#9181cc', ambienteFuerza: 2, lamparas: 1, nieblaColor: '#e3b5b0', niebla: .4, nieblaAltura: 2, halo: .5, saturacion: 1.1, contraste: 1.05, tinteColor: '#47296e', tinte: .5, aguaColor: '#8a7fa8', reflejo: .85, ondas: .4 },
+    'Noche pintada': { ...PINTADO, trazo: .5, largo: 3.4, fundir: .6, vibra: .55, relieve: .4, luzColor: '#8fb2ea', luzFuerza: 1.8, ambienteColor: '#4b62a0', ambienteFuerza: 1.7, lamparas: 1.7, nieblaColor: '#56789a', niebla: .5, nieblaAltura: 2, cierre: 30, halo: .9, saturacion: 1.05, contraste: 1.15, tinteColor: '#1b1c58', tinte: .5, aguaColor: '#24466e', reflejo: .85, ondas: .45 },
+    'Píxel y pincel': { ...PINTADO, alto: 270, pincel: .75, trazo: .5, largo: 2.6, fundir: .45, vibra: .5, relieve: .2, pasos: 5, contorno: .25, tramado: .3, niveles: 14, luzColor: '#ffe6b8', luzFuerza: 2.6, luzGiro: 140, ambienteColor: '#7f97cc', ambienteFuerza: 2.1, lamparas: .9, nieblaColor: '#9fb9c4', niebla: .4, halo: .4, saturacion: 1.25, tinteColor: '#2c2a6a', tinte: .4, aguaColor: '#3f7288', reflejo: .7, ondas: .5 },
     'Noche en el claro': {},
     Diorama: { alto: 360, contorno: .85, arista: .6, pasos: 3, luzColor: '#ffe2b8', luzFuerza: 3, luzGiro: 140, ambienteColor: '#8fb0c9', ambienteFuerza: 2, lamparas: .7, nieblaColor: '#a9c4bd', niebla: .28, nieblaAltura: 1.2, cierre: 30, capas: 0, halo: .3, tramado: 0, niveles: 0, saturacion: 1.25, inclinacion: 36, zoom: 23 },
     Cartucho: { alto: 180, paleta: 'Abeto', colores: colores('Abeto'), tramado: .6, pasos: 3, contorno: .75, arista: .2, luzFuerza: 2.4, ambienteFuerza: 1.9, cuadros: 6, capas: 4, zoom: 17, tinte: .1 },
@@ -80,8 +99,16 @@ globalThis.crearPixel = T => {
 
   const crearRampa = () => new T.DataTexture(new Uint8Array(256), 256, 1, T.RedFormat)
 
-  /** Prepara el dibujo de una escena. `focos` son las luces puntuales que dejan halo en la niebla. */
-  function crear(lienzo, escena, focos, rampa) {
+  const RUIDO = `
+      float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float ruido(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + 1.), f.x), f.y); }`
+  const TRAMA = `
+      float b2(vec2 a){ a = floor(a); return fract(a.x / 2. + a.y * a.y * .75); }
+      float trama(vec2 a){ return (b2(a * .25) * .0625 + b2(a * .5) * .25 + b2(a)) * 1. / 1.3125; }`
+
+  /** Prepara el dibujo de una escena. `focos` son las luces puntuales que dejan halo en la niebla.
+      `lago`, si lo hay, es { geo, y }: una lámina plana y la altura a la que está. */
+  function crear(lienzo, escena, focos, rampa, lago) {
     const n = Math.max(1, focos.length)
     const R = new T.WebGLRenderer({ canvas: lienzo, antialias: false, preserveDrawingBuffer: true })
     R.shadowMap.enabled = true; R.shadowMap.type = T.BasicShadowMap
@@ -97,8 +124,10 @@ globalThis.crearPixel = T => {
     cuadro.frustumCulled = false; pase.add(cuadro)
     const rtColor = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, minFilter: T.NearestFilter, magFilter: T.NearestFilter, depthTexture: new T.DepthTexture(4, 4, T.UnsignedIntType) })
     const rtNormal = new T.WebGLRenderTarget(4, 4, { minFilter: T.NearestFilter, magFilter: T.NearestFilter })
+    const rtMedio = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, minFilter: T.NearestFilter, magFilter: T.NearestFilter, depthBuffer: false })
+    const rtPintura = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, minFilter: T.NearestFilter, magFilter: T.NearestFilter })
     const rtFinal = new T.WebGLRenderTarget(4, 4, { minFilter: T.NearestFilter, magFilter: T.NearestFilter, depthBuffer: false })
-    const U = Object.fromEntries(['contorno', 'arista', 'niebla', 'nieblaAltura', 'cierre', 'capas', 'halo', 'tramado', 'niveles', 'saturacion', 'contraste', 'tinte'].map(k => [k, { value: 0 }]))
+    const U = Object.fromEntries(['contorno', 'arista', 'niebla', 'nieblaAltura', 'cierre', 'capas', 'halo', 'tramado', 'niveles', 'saturacion', 'contraste', 'tinte', 'pincel', 'largo', 'fundir', 'vibra', 'relieve'].map(k => [k, { value: 0 }]))
     Object.assign(U, {
       tColor: { value: rtColor.texture }, tNormal: { value: rtNormal.texture }, tHondo: { value: rtColor.depthTexture },
       res: { value: new T.Vector2() }, ancla: { value: new T.Vector2() }, inv: { value: new T.Matrix4() }, vista: { value: new T.Vector3() }, foco: { value: new T.Vector3() }, t: { value: 0 }, umbral: { value: .5 },
@@ -107,15 +136,11 @@ globalThis.crearPixel = T => {
       pal: { value: Array.from({ length: 32 }, () => new T.Vector3()) }, nPal: { value: 0 },
     })
     const matFinal = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: U, vertexShader: VS, fragmentShader: `
-      uniform sampler2D tColor, tNormal, tHondo; uniform vec2 res, ancla; uniform mat4 inv; uniform vec3 vista, foco, nieblaColor, tinteColor;
-      uniform float contorno, arista, niebla, nieblaAltura, cierre, capas, halo, tramado, niveles, saturacion, contraste, tinte, t, umbral;
-      uniform vec3 luzP[${n}], luzC[${n}], pal[32]; uniform int nPal;
+      uniform sampler2D tColor, tNormal, tHondo; uniform vec2 res, ancla; uniform mat4 inv; uniform vec3 vista, foco, nieblaColor;
+      uniform float contorno, arista, niebla, nieblaAltura, cierre, capas, halo, t, umbral;
+      uniform vec3 luzP[${n}], luzC[${n}]; ${RUIDO} ${TRAMA}
       float hondo(vec2 p){ return texture2D(tHondo, (p + .5) / res).r * 169.; }
       vec3 normal(vec2 p){ return texture2D(tNormal, (p + .5) / res).rgb * 2. - 1.; }
-      float b2(vec2 a){ a = floor(a); return fract(a.x / 2. + a.y * a.y * .75); }
-      float trama(vec2 a){ return (b2(a * .25) * .0625 + b2(a * .5) * .25 + b2(a)) * 1. / 1.3125; }
-      float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-      float ruido(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + 1.), f.x), f.y); }
       vec3 srgb(vec3 c){ return mix(c * 12.92, 1.055 * pow(max(c, 0.), vec3(1. / 2.4)) - .055, step(.0031308, c)); }
       void main(){
         vec2 p = floor(gl_FragCoord.xy);
@@ -148,7 +173,12 @@ globalThis.crearPixel = T => {
           c += luzC[i] * halo * (exp(-r * 1.1) * .55 + exp(-r * .4) * .16) * smoothstep(-1.2, .4, delante) * (.35 + niebla);
         }
 
-        c = srgb(clamp(c, 0., 1.));
+        gl_FragColor = vec4(srgb(clamp(c, 0., 1.)), 1.);
+      }` })
+    const matColor = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { ...U, tex: { value: rtMedio.texture } }, vertexShader: VS, fragmentShader: `
+      uniform sampler2D tex; uniform vec2 res, ancla; uniform vec3 tinteColor, pal[32]; uniform int nPal; uniform float tramado, niveles, saturacion, contraste, tinte; ${TRAMA}
+      void main(){
+        vec2 p = floor(gl_FragCoord.xy); vec3 c = texture2D(tex, (p + .5) / res).rgb; float tr = trama(p + ancla) + .02;
         float l = dot(c, vec3(.3, .59, .11));
         c = mix(c, tinteColor + c * .5, tinte * pow(1. - l, 3.));
         c = mix(vec3(dot(c, vec3(.3, .59, .11))), c, saturacion);
@@ -164,13 +194,108 @@ globalThis.crearPixel = T => {
     const matAmplia = new T.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: VS, uniforms: { tex: { value: rtFinal.texture }, res: { value: new T.Vector2() }, esc: { value: 1 }, resto: { value: new T.Vector2() } },
       fragmentShader: 'uniform sampler2D tex; uniform vec2 res, resto; uniform float esc; void main(){ gl_FragColor = vec4(texture2D(tex, (floor(gl_FragCoord.xy / esc + 1. + resto) + .5) / res).rgb, 1.); }' })
 
+    // Pincel: tres capas de pinceladas, de gruesas a finas. Cada una es un rectángulo que toma el color de la escena en su centro.
+    // Su sitio y su azar dependen de la celda del mundo, así que al mover la cámara viajan con el paisaje.
+    const pintura = new T.Scene()
+    const fondoPintura = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: VS, uniforms: { tex: { value: rtMedio.texture }, res: U.res }, fragmentShader: 'uniform sampler2D tex; uniform vec2 res; void main(){ gl_FragColor = vec4(texture2D(tex, gl_FragCoord.xy / res).rgb, 1.); }' }))
+    fondoPintura.frustumCulled = false; fondoPintura.renderOrder = -1; pintura.add(fondoPintura)
+    const uPincel = { ...U, tex: { value: rtMedio.texture }, origen: { value: new T.Vector2() }, aguaY: { value: lago ? lago.y : -1e4 } }
+    const capasPincel = [[1.5, 3, 0], [.85, 2.2, .07], [.42, 2.4, .16]].map(([grosor, cubre, detalle], i) => {
+      const geo = new T.InstancedBufferGeometry(), base = new T.PlaneGeometry(2, 2)
+      geo.index = base.index; geo.setAttribute('position', base.attributes.position); geo.instanceCount = 0
+      const m = new T.Mesh(geo, new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...uPincel, celda: { value: 1 }, ancho: { value: 1 }, base: { value: new T.Vector2() }, cols: { value: 1 } }, vertexShader: `
+        uniform sampler2D tex, tHondo, tNormal; uniform vec2 res, origen, base; uniform mat4 inv;
+        uniform float celda, ancho, cols, pincel, largo, fundir, vibra, aguaY;
+        varying vec2 q; varying vec3 col; varying float semilla, luzV; ${RUIDO}
+        vec3 en(vec2 p){ return texture2D(tex, (clamp(floor(p), vec2(1), res - 2.) + .5) / res).rgb; }
+        float lum(vec3 c){ return dot(c, vec3(.3, .59, .11)); }
+        void main(){
+          float id = float(gl_InstanceID); vec2 c = base + vec2(mod(id, cols), floor(id / cols));
+          vec2 k = mod(c, 911.) + ${i * 37}.; vec4 r = vec4(h(k), h(k + 17.3), h(k + 41.7), h(k + 73.1)); float r5 = h(k + 5.9), r6 = h(k + 93.7);
+          vec2 p = (c + .5 + (r.xy - .5) * 1.1) * celda - origen;
+          q = position.xy; semilla = r.z; luzV = 0.; col = vec3(0); gl_Position = vec4(2., 2., 2., 1.);
+          if (r5 > pincel * 1.02 || any(lessThan(p, vec2(-ancho * largo))) || any(greaterThan(p, res + ancho * largo))) return;
+          vec3 c0 = en(p); float w = max(1.5, ancho);
+          vec3 a = en(p + vec2(w, 0)), b = en(p - vec2(w, 0)), d = en(p + vec2(0, w)), e = en(p - vec2(0, w));
+          vec2 g = vec2(lum(a) - lum(b), lum(d) - lum(e));
+          float detalle = max(max(length(a - c0), length(b - c0)), max(length(d - c0), length(e - c0)));
+          vec2 uv = (clamp(floor(p), vec2(0), res - 1.) + .5) / res; float z = texture2D(tHondo, uv).r;
+          vec4 m = inv * vec4(uv * 2. - 1., z * 2. - 1., 1.); vec3 n = texture2D(tNormal, uv).rgb * 2. - 1.;
+          float agua = step(abs(m.y / m.w - aguaY), .03);
+          if (detalle * mix(1., .6, agua) < ${detalle.toFixed(2)} + (r6 - .5) * .1 * ${i ? '1.' : '0.'} ) return;
+          // Sigue los bordes; donde no los hay, se deja llevar por una corriente suave. En el agua, horizontal.
+          float ang = (ruido((c * celda) / (ancho * 9.) + 3.) - .5) * 3.4 + (r.w - .5) * .9, borde = atan(g.y, g.x) + 1.5708;
+          vec2 dir = mix(vec2(cos(2. * ang), sin(2. * ang)), vec2(cos(2. * borde), sin(2. * borde)), smoothstep(.03, .2, length(g)) * .85);
+          ang = mix(.5 * atan(dir.y, dir.x), (r.w - .5) * .16, agua);
+          vec2 eje = vec2(cos(ang), sin(ang)); float l = ancho * .5 * largo * (.7 + r.x * .6) * mix(1., 1.35, agua);
+          float corte = max(length(en(p + eje * l) - c0), length(en(p - eje * l) - c0));
+          l *= mix(1. - .65 * smoothstep(.08, .3, corte), 1., fundir); l = max(l, ancho * .5);
+          // Color: el del centro, contagiado por un vecino, y separado en tonos cálidos y fríos.
+          float vuelta = r6 * 6.283; vec3 vecino = en(p + vec2(cos(vuelta), sin(vuelta)) * ancho * (1. + 2.5 * r.y) * fundir);
+          col = mix(c0, vecino, fundir * r.z * .75);
+          float calor = (r.w - .5) * 2.;
+          col += vibra * (vec3(1., .15, -1.) * calor * .085 + vec3(1., -.8, .9) * (r.y - .5) * .1 + (r.x - .5) * .12) * (.45 + lum(col));
+          luzV = cos(ang);
+          vec2 s = p + eje * position.x * l + vec2(-eje.y, eje.x) * position.y * ancho * .5 * (.8 + r.y * .4);
+          gl_Position = vec4(s / res * 2. - 1., (${(.66 - i * .33).toFixed(2)} + h(k + 61.) * .32) * 2. - 1., 1.);
+        }`, fragmentShader: `
+        varying vec2 q; varying vec3 col; varying float semilla, luzV; uniform float relieve; ${RUIDO}
+        void main(){
+          float cerda = ruido(vec2(q.y * 4. + semilla * 57., q.x * 1.3 + semilla * 23.));
+          if (abs(q.y) > sqrt(max(0., 1. - pow(abs(q.x), 3.))) * (.78 + cerda * .3) || cerda < smoothstep(.3, 1.1, q.x) * .8) discard;
+          gl_FragColor = vec4(col * (1. + relieve * ((cerda - .5) * .4 + q.y * luzV * .13)), 1.);
+        }` }))
+      m.frustumCulled = false; pintura.add(m)
+      return { m, grosor, cubre }
+    })
+    function pintar(u, a, b) {
+      uPincel.origen.value.set(a, b)
+      for (const { m, grosor, cubre } of capasPincel) {
+        const v = m.material.uniforms, w = E.trazo * grosor / u, borde = w * E.largo
+        let g = w * Math.sqrt(E.largo * .8 / cubre); g = Math.max(g, Math.sqrt((ancho + borde * 2) * (alto + borde * 2) / 60000))
+        const x0 = Math.floor((a - borde) / g), y0 = Math.floor((b - borde) / g), cols = Math.ceil((ancho + borde * 2) / g) + 1, filas = Math.ceil((alto + borde * 2) / g) + 1
+        v.celda.value = g; v.ancho.value = w; v.base.value.set(x0, y0); v.cols.value = cols; m.geometry.instanceCount = cols * filas
+      }
+      R.setRenderTarget(rtPintura); R.render(pintura, camPase)
+    }
+
+    // Agua: una lámina que refleja la escena vista desde abajo, rota por ondas horizontales.
+    let agua = null, camReflejo, rtReflejo
+    const cielo = new T.Color(), uAgua = { tex: { value: null }, mat: { value: new T.Matrix4() }, der: { value: der }, aguaColor: { value: new T.Color() }, luzA: { value: new T.Color() }, reflejo: { value: 0 }, ondas: { value: 0 }, vista: { value: 1 }, t: U.t }
+    if (lago) {
+      camReflejo = new T.OrthographicCamera(-1, 1, 1, -1, 1, 260)
+      rtReflejo = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, minFilter: T.LinearFilter, magFilter: T.LinearFilter }); uAgua.tex.value = rtReflejo.texture
+      agua = new T.Mesh(lago.geo, new T.ShaderMaterial({ uniforms: uAgua, vertexShader: 'varying vec3 w; void main(){ vec4 p = modelMatrix * vec4(position, 1.); w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }', fragmentShader: `
+        varying vec3 w; uniform sampler2D tex; uniform mat4 mat; uniform vec3 der, aguaColor, luzA; uniform float reflejo, ondas, vista, t; ${RUIDO}
+        void main(){
+          vec2 q = vec2(dot(w, der), dot(w.xz, vec2(-der.z, der.x)));
+          float a = ruido(vec2(q.x * .45 + t * .25, q.y * 2.6 - t * .5)), b = ruido(vec2(q.x * .9 - t * .3, q.y * 5.5 + t * .4));
+          float o = (a - .5) * .7 + (b - .5) * .3;
+          vec4 p = mat * vec4(w, 1.); vec2 uv = p.xy / p.w * .5 + .5;
+          uv += vec2(o * .9, (b - .5) * 1.6) * ondas / vista;
+          vec3 c = mix(aguaColor, texture2D(tex, clamp(uv, .002, .998)).rgb, reflejo * (.82 + o * .5));
+          c += aguaColor * o * ondas * .5 + luzA * smoothstep(.74, .8, a * .55 + b * .45) * ondas * .35;
+          gl_FragColor = vec4(c, 1.);
+        }` }))
+      agua.position.y = lago.y; escena.add(agua)
+    }
+    function reflejar(f) {
+      const y = lago.y, p = camara.position
+      Object.assign(camReflejo, { left: camara.left, right: camara.right, top: camara.top, bottom: camara.bottom })
+      camReflejo.position.set(p.x, 2 * y - p.y, p.z); camReflejo.up.set(0, 1, 0); camReflejo.lookAt(f.x, 2 * y - f.y, f.z)
+      camReflejo.updateProjectionMatrix(); camReflejo.updateMatrixWorld()
+      uAgua.mat.value.multiplyMatrices(camReflejo.projectionMatrix, camReflejo.matrixWorldInverse); uAgua.vista.value = camara.top - camara.bottom
+      const fondo = escena.background; escena.background = cielo; agua.visible = false
+      R.setRenderTarget(rtReflejo); R.render(escena, camReflejo); agua.visible = true; escena.background = fondo
+    }
+
     function medir() {
       const pr = Math.min(devicePixelRatio || 1, 3), w = Math.max(1, Math.round(lienzo.clientWidth * pr)), hh = Math.max(1, Math.round(lienzo.clientHeight * pr))
       if (lienzo.width !== w || lienzo.height !== hh) R.setSize(w, hh, false)
       // El tamaño del píxel es siempre entero; si el hueco es pequeño se ve menos bosque, no otro píxel.
       escala = Math.max(1, Math.round(hh / E.alto))
       ancho = Math.ceil(w / escala) + 3; alto = Math.ceil(hh / escala) + 3
-      if (rtColor.width !== ancho || rtColor.height !== alto) for (const r of [rtColor, rtNormal, rtFinal]) r.setSize(ancho, alto)
+      if (rtColor.width !== ancho || rtColor.height !== alto) for (const r of [rtColor, rtNormal, rtMedio, rtPintura, rtFinal, ...(lago ? [rtReflejo] : [])]) r.setSize(ancho, alto)
       U.res.value.set(ancho, alto); matAmplia.uniforms.res.value.set(ancho, alto); matAmplia.uniforms.esc.value = escala
     }
     function aplicar(estilo) {
@@ -188,6 +313,8 @@ globalThis.crearPixel = T => {
       sol.position.set(Math.sin(a) * 34, 40, Math.cos(a) * 34)
       ambiente.color.set(E.ambienteColor); ambiente.groundColor.set(E.ambienteColor).multiplyScalar(.45); ambiente.intensity = E.ambienteFuerza
       escena.background = U.nieblaColor.value
+      cielo.set(E.nieblaColor).lerp(sol.color, .25).multiplyScalar(.78)
+      uAgua.aguaColor.value.set(E.aguaColor).lerp(U.nieblaColor.value, .15); uAgua.luzA.value.copy(sol.color).multiplyScalar(Math.min(1, E.luzFuerza / 3)); uAgua.reflejo.value = E.reflejo; uAgua.ondas.value = E.ondas
     }
 
     function dibujar(foco) {
@@ -196,7 +323,7 @@ globalThis.crearPixel = T => {
       adelante.set(-Math.sin(g) * Math.cos(inc), -Math.sin(inc), -Math.cos(g) * Math.cos(inc))
       der.set(Math.cos(g), 0, -Math.sin(g)); arr.crossVectors(der, adelante)
       const f = foco.clone(), resto = matAmplia.uniforms.resto.value.set(0, 0)
-      U.ancla.value.set(0, 0)
+      U.ancla.value.set(0, 0); const pa = Math.round(f.dot(der) / u), pb = Math.round(f.dot(arr) / u)
       if (E.estable) {
         // La cámara avanza de píxel en píxel y la fracción que falta se desplaza al ampliar.
         const a = f.dot(der) / u, b = f.dot(arr) / u, ra = a - Math.round(a), rb = b - Math.round(b)
@@ -208,11 +335,15 @@ globalThis.crearPixel = T => {
       camara.position.copy(f).addScaledVector(adelante, -80); camara.lookAt(f)
       camara.updateProjectionMatrix(); camara.updateMatrixWorld()
       U.inv.value.multiplyMatrices(camara.matrixWorld, camara.projectionMatrixInverse); U.vista.value.copy(adelante); U.foco.value.copy(foco)
+      if (lago) reflejar(f)
       R.setRenderTarget(rtColor); R.render(escena, camara)
       escena.overrideMaterial = matNormal; const fondo = escena.background; escena.background = null; R.shadowMap.autoUpdate = false
       R.setRenderTarget(rtNormal); R.render(escena, camara)
       escena.overrideMaterial = null; escena.background = fondo; R.shadowMap.autoUpdate = true
-      cuadro.material = matFinal; R.setRenderTarget(rtFinal); R.render(pase, camPase)
+      cuadro.material = matFinal; R.setRenderTarget(rtMedio); R.render(pase, camPase)
+      if (E.pincel > 0) pintar(u, pa, pb)
+      matColor.uniforms.tex.value = (E.pincel > 0 ? rtPintura : rtMedio).texture
+      cuadro.material = matColor; R.setRenderTarget(rtFinal); R.render(pase, camPase)
       cuadro.material = matAmplia; R.setRenderTarget(null); R.render(pase, camPase)
     }
 

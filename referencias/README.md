@@ -18,7 +18,9 @@ Si es un vídeo, una web o un sonido, vale con el enlace. Las imágenes son de s
 
 ## Color y luz
 
-Sin referencias todavía.
+| Imagen | Referencia | Qué interesa | Qué decide |
+|---|---|---|---|
+| Sin imagen | [Claude Monet](color-y-luz/claude-monet.md)<br>Claude Monet | Que los elementos se entremezclen como en un cuadro impresionista, unido al low poly y con algo de pixel art. | pinceladas, mezcla entre elementos, agua |
 
 ## Bosque
 

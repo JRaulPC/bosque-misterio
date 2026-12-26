@@ -107,6 +107,7 @@ function encuadrar() {
   if (!modelo || !px) return
   const e = { ...estilo, giro }
   if (!lejos) Object.assign(e, { zoom: Math.max(modelo.alto * 1.5, modelo.ancho * 1.35, .7) * acerca, cierre: 60, niebla: estilo.niebla * .35 })
+  e.trazo = Math.max(.02, estilo.trazo * e.zoom / 25)
   px.aplicar(e)
   px.U.umbral.value = Math.min(.5, e.zoom * .035)
   const c = px.sol.shadow.camera, a = Math.min(34, e.zoom * 1.3 + 2); c.left = c.bottom = -a; c.right = c.top = a; c.updateProjectionMatrix(); px.sol.shadow.normalBias = a * .0018

@@ -20,6 +20,7 @@ El mundo es el anfitrión y cada mecánica se le enchufa. Así se pueden añadir
 | Personajes y elementos | Se generan desde imágenes o descripciones: Claude escribe una receta y un constructor hace el modelo | Acordado |
 | Cámara | Isométrica y fija, con cada lugar compuesto como un cuadro | Propuesto |
 | Destino | PC primero | Propuesto |
+| Vía impresionista | Pinceladas a lo Monet sobre el low poly, con más o menos píxel | En exploración |
 | Estilo elegido | | Abierto |
 | Reparto y primeros objetos | | Abierto |
 | Primer misterio | | Abierto |
