@@ -1,0 +1,118 @@
+{
+ "version": 1,
+ "nombre": "Cirios",
+ "tipo": "elemento",
+ "descripcion": "Velas gruesas a medio gastar.",
+ "alto": 0.9,
+ "cuerpo": {
+  "movimiento": "ninguno"
+ },
+ "colores": {},
+ "piezas": [
+  {
+   "forma": "cilindro",
+   "color": "#efe2c4",
+   "pos": [
+    0,
+    0.35,
+    0
+   ],
+   "tam": [
+    0.18,
+    0.7,
+    0.18
+   ],
+   "lados": 8
+  },
+  {
+   "forma": "cilindro",
+   "color": "#e6d6b2",
+   "pos": [
+    0.22,
+    0.22,
+    0.08
+   ],
+   "tam": [
+    0.16,
+    0.44,
+    0.16
+   ],
+   "lados": 8
+  },
+  {
+   "forma": "cilindro",
+   "color": "#efe2c4",
+   "pos": [
+    -0.18,
+    0.15,
+    0.16
+   ],
+   "tam": [
+    0.18,
+    0.3,
+    0.18
+   ],
+   "lados": 8
+  },
+  {
+   "forma": "cilindro",
+   "color": "#d8c69e",
+   "pos": [
+    0.02,
+    0.03,
+    0.08
+   ],
+   "tam": [
+    0.7,
+    0.06,
+    0.6
+   ],
+   "lados": 9
+  },
+  {
+   "forma": "esfera",
+   "color": "#ffc45a",
+   "pos": [
+    0,
+    0.78,
+    0
+   ],
+   "tam": [
+    0.08,
+    0.16,
+    0.08
+   ],
+   "brilla": true
+  },
+  {
+   "forma": "esfera",
+   "color": "#ffc45a",
+   "pos": [
+    0.22,
+    0.52,
+    0.08
+   ],
+   "tam": [
+    0.07,
+    0.14,
+    0.07
+   ],
+   "brilla": true
+  },
+  {
+   "forma": "esfera",
+   "color": "#ffc45a",
+   "pos": [
+    -0.18,
+    0.38,
+    0.16
+   ],
+   "tam": [
+    0.07,
+    0.14,
+    0.07
+   ],
+   "brilla": true
+  }
+ ]
+}

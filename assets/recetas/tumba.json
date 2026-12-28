@@ -1,0 +1,90 @@
+{
+ "version": 1,
+ "nombre": "Tumba",
+ "tipo": "elemento",
+ "descripcion": "Un nombre borrado.",
+ "alto": 1.1,
+ "cuerpo": {
+  "movimiento": "ninguno"
+ },
+ "colores": {},
+ "piezas": [
+  {
+   "forma": "caja",
+   "color": "#7d8088",
+   "pos": [
+    0,
+    0.1,
+    0
+   ],
+   "tam": [
+    0.8,
+    0.2,
+    0.4
+   ]
+  },
+  {
+   "forma": "caja",
+   "color": "#94969a",
+   "pos": [
+    0,
+    0.55,
+    0
+   ],
+   "tam": [
+    0.6,
+    0.8,
+    0.18
+   ],
+   "irregular": 0.08
+  },
+  {
+   "forma": "cilindro",
+   "color": "#94969a",
+   "pos": [
+    0,
+    0.95,
+    0
+   ],
+   "tam": [
+    0.6,
+    0.18,
+    0.6
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 12
+  },
+  {
+   "forma": "caja",
+   "color": "#5d6068",
+   "pos": [
+    0,
+    0.72,
+    0.1
+   ],
+   "tam": [
+    0.08,
+    0.34,
+    0.03
+   ]
+  },
+  {
+   "forma": "caja",
+   "color": "#5d6068",
+   "pos": [
+    0,
+    0.78,
+    0.1
+   ],
+   "tam": [
+    0.24,
+    0.07,
+    0.03
+   ]
+  }
+ ]
+}

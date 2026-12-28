@@ -1,0 +1,130 @@
+{
+ "version": 1,
+ "nombre": "Arco en ruinas",
+ "tipo": "elemento",
+ "descripcion": "Fue la entrada de algo.",
+ "alto": 4,
+ "cuerpo": {
+  "movimiento": "ninguno"
+ },
+ "colores": {},
+ "piezas": [
+  {
+   "forma": "caja",
+   "color": "#7d8088",
+   "pos": [
+    1.9,
+    1.4,
+    0
+   ],
+   "tam": [
+    0.8,
+    2.8,
+    0.9
+   ],
+   "irregular": 0.1
+  },
+  {
+   "forma": "caja",
+   "color": "#7d8088",
+   "pos": [
+    -1.9,
+    1.75,
+    0
+   ],
+   "tam": [
+    0.8,
+    3.5,
+    0.9
+   ],
+   "irregular": 0.1
+  },
+  {
+   "forma": "caja",
+   "color": "#94969a",
+   "pos": [
+    1.9,
+    0.2,
+    0
+   ],
+   "tam": [
+    1.1,
+    0.4,
+    1.2
+   ]
+  },
+  {
+   "forma": "caja",
+   "color": "#94969a",
+   "pos": [
+    -1.9,
+    0.2,
+    0
+   ],
+   "tam": [
+    1.1,
+    0.4,
+    1.2
+   ]
+  },
+  {
+   "forma": "caja",
+   "color": "#94969a",
+   "pos": [
+    -1.35,
+    3.55,
+    0
+   ],
+   "tam": [
+    1.5,
+    0.6,
+    0.95
+   ],
+   "giro": [
+    0,
+    0,
+    14
+   ],
+   "irregular": 0.1
+  },
+  {
+   "forma": "caja",
+   "color": "#7d8088",
+   "pos": [
+    2.6,
+    0.3,
+    0.8
+   ],
+   "tam": [
+    0.7,
+    0.6,
+    0.6
+   ],
+   "giro": [
+    0,
+    30,
+    10
+   ],
+   "irregular": 0.2
+  },
+  {
+   "forma": "caja",
+   "color": "#94969a",
+   "pos": [
+    1.9,
+    2.95,
+    0
+   ],
+   "tam": [
+    1.05,
+    0.35,
+    1.1
+   ],
+   "giro": [
+    0,
+    0,
+    -6
+   ]
+  }
+ ]
+}
