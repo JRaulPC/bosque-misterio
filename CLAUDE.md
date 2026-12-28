@@ -5,6 +5,7 @@
 - **Referencias:** lo que haya en `referencias/entrada` está por clasificar. Mira cada imagen, muévela a su categoría con un nombre descriptivo, escribe al lado su ficha `.md` (modelo: `referencias/atmosfera/twin-peaks.md`) y ejecuta `node herramientas/banco.mjs`. El autor y lo que interesa los dice la persona: si faltan, pregunta, no los inventes.
 - **Godot 4.8:** `nucleo/` es lo común y `mundo/` las escenas. `Pintor` dibuja cualquier escena con un estilo; los sombreadores de `nucleo/sombreadores` repiten los de `taller/pixel.js`, así que un cambio de aspecto se hace en los dos.
 - **Probador:** `nucleo/probador.gd` cambia de estilo y de personaje al jugar desde el editor, leyendo `estilos/` y `assets/modelos`. Quien lleve `quieto` y `caminar` sirve de protagonista.
+- **Mapas:** el terreno es un dato, `mundo/mapas/*.res` (`nucleo/mapa.gd`: altura, suelo, plantas y paso, en casillas de 1 m). `Terreno` lo dibuja; quien necesite el suelo pregunta a `Terreno.mapa`. No metas formas de un lugar en el código.
 - **Grupos de Godot:** `destacado` (personaje y pistas), `solido` (corta el paso), `pasarela` (se camina por encima), `agua`.
 - **Color en Godot:** en Compatibility, `ALBEDO` y `EMISSION` van en sRGB y `FOG` en lineal. Usa `SALIDA` y `SALIDA_SRGB` de `color.gdshaderinc`.
 - **Laboratorio:** `taller/laboratorio.html`, sin compilar. El dibujo pixelado y la lista de ajustes `GRUPOS` están en `taller/pixel.js`, que también usa el generador. Si añades o renombras uno, actualiza `estilos/README.md` y no rompas los JSON guardados.

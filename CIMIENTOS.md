@@ -21,6 +21,11 @@ El mundo es el anfitrión y cada mecánica se le enchufa. Así se pueden añadir
 | Zoom | Quien juega acerca y aleja la cámara, entre un mínimo y un máximo | Acordado |
 | Ángulo de cámara | Isométrico y fijo, con cada lugar compuesto como un cuadro | Propuesto |
 | Destino | PC primero | Propuesto |
+| Herramientas de mapas | Dentro de Godot, como plugin: un generador que rellena el mapa y un editor para retocarlo | Acordado |
+| Editor de objetos | En la web, ampliando el generador de assets | Acordado |
+| Cómo se pide un mapa | Con ajustes en un panel de Godot, o describiéndoselo a Claude, que rellena esos mismos ajustes | Acordado |
+| Mapa como dato | El suelo deja de ser una fórmula en el código: cada mapa guarda el suyo | Acordado |
+| Qué guarda un mapa | Lo de [Mapas](#mapas) | Acordado |
 | Vía impresionista | Pinceladas a lo Monet sobre el low poly, con más o menos píxel | Acordado |
 | Personaje y pistas | Más nítidos que el resto, para que se lean y guíen la mirada | Acordado |
 | Estilo de partida | [Noche pintada](estilos/noche-pintada.json) | Acordado |
@@ -45,9 +50,28 @@ El mundo es el anfitrión y cada mecánica se le enchufa. Así se pueden añadir
 
 Algo pasa a ser módulo común cuando lo necesitan dos sitios. Hasta entonces vive donde se usa.
 
+## Mapas
+
+Un mapa son dos archivos: la **escena**, con las piezas colocadas, y su **terreno**, una cuadrícula de 1 m que se pinta.
+
+| Capa del terreno | Qué guarda cada casilla |
+|---|---|
+| Altura | Metros, en las esquinas de la casilla |
+| Suelo | Hierba, prado, tierra, orilla o fondo. El camino es tierra. Hay agua donde es fondo y queda por debajo del nivel: así salen lagos, ríos y charcas, y puede haber hondonadas secas |
+| Plantas | Qué se siembra: bosque, claro, orilla, agua o nada |
+| Paso | Si se puede caminar o no |
+
+Además, cada terreno lleva su tamaño, su nivel del agua y su semilla.
+
+- Las casas, luces y pistas siguen en la escena, como nodos de Godot.
+- Las plantas guardan su sitio en la escena: no se mueven hasta que se vuelve a sembrar.
+- Un solo nivel de agua por mapa. Lagos a distinta altura, cascadas y cuevas: todavía no.
+- El claro ya está en este formato: `mundo/mapas/claro.res`. Lo lee `nucleo/mapa.gd`.
+
 ## Orden
 
 1. **Referencias y estilo.** Hecho: Noche pintada. El banco sigue creciendo.
 2. **Un claro del bosque en Godot** con ese estilo: cámara, píxel, niebla, luz y caminar. Montado; falta probarlo y afinarlo.
-3. **Un misterio pequeño** con un diálogo y un puzzle 2D, para probar el enchufe.
-4. **Ampliar el mundo.**
+3. **Herramientas de mapas:** el mapa como dato, el generador y el editor, por ese orden.
+4. **Un misterio pequeño** con un diálogo y un puzzle 2D, para probar el enchufe.
+5. **Ampliar el mundo.**

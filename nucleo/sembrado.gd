@@ -2,14 +2,14 @@
 class_name Sembrado
 extends Node3D
 ## Reparte muchas copias de uno o varios modelos por una zona, siempre igual para la misma semilla.
-## Deja libres el camino, el lago y lo que esté en el grupo "solido".
+## La zona la dice la capa de plantas del mapa. Deja libre lo que esté en el grupo "solido".
 
 enum Zona { BOSQUE, CLARO, ORILLA, AGUA }
 
 @export var modelos: Array[PackedScene]
 @export var cantidad := 50
 @export var zona := Zona.BOSQUE
-## Distancia mínima y máxima al centro. En ORILLA, 1 es el borde del lago.
+## Distancia mínima y máxima al centro. No cuenta en ORILLA ni en AGUA.
 @export var entre := Vector2(8, 40)
 @export var escala := Vector2(0.8, 1.3)
 ## Metros libres alrededor de cada copia.
@@ -20,74 +20,116 @@ enum Zona { BOSQUE, CLARO, ORILLA, AGUA }
 ## Los troncos cortan el paso.
 @export var choca := false
 @export var semilla := 1
+## Dónde ha quedado cada copia: x, z, giro y escala, seguidos.
+@export_storage var puestos := PackedFloat32Array()
 @export_tool_button("Volver a sembrar") var rehacer := sembrar
 
 
 func _ready() -> void:
 	set_meta("mece", mece)
 	add_to_group("sembrado")
-	sembrar()
+	if puestos.is_empty():
+		sembrar()
+	else:
+		plantar()
 
 
+## Busca sitio para cada copia y lo guarda en la escena.
 func sembrar() -> void:
+	var suelo: Terreno = get_tree().get_first_node_in_group("terreno")
+	if not suelo or not suelo.mapa or modelos.is_empty():
+		return
+	var mapa := suelo.mapa
+	var azar := RandomNumberGenerator.new()
+	azar.seed = semilla
+	var solidos := get_tree().get_nodes_in_group("solido")
+	var vecinos: Array[Vector2] = []
+	if separacion > 0.0:
+		for s: Sembrado in get_tree().get_nodes_in_group("sembrado"):
+			if s != self and s.separacion > 0.0:
+				vecinos.append_array(s.sitios())
+	var casillas := _casillas(mapa)
+	var corros: Array[Vector2] = []
+	puestos = PackedFloat32Array()
+	if not casillas.is_empty():
+		if zona == Zona.AGUA:
+			for i in 5:
+				corros.append(_dentro(mapa, casillas, azar))
+		for intento in cantidad * 30:
+			if puestos.size() >= cantidad * 4:
+				break
+			var p := _dentro(mapa, casillas, azar)
+			if zona == Zona.AGUA: # en corros
+				p = corros[azar.randi() % 5] + Vector2.from_angle(azar.randf() * TAU) * sqrt(azar.randf()) * 2.6
+			if not _libre(p, mapa, solidos) or (separacion > 0.0 and vecinos.any(func(v: Vector2) -> bool: return v.distance_to(p) < separacion)):
+				continue
+			vecinos.append(p)
+			puestos.append_array([p.x, p.y, azar.randf() * TAU, azar.randf_range(escala.x, escala.y)])
+	plantar()
+
+
+## Pone las copias en los sitios guardados, apoyadas en el suelo.
+func plantar() -> void:
 	for h in get_children(true):
 		if h.has_meta("sembrado"):
 			remove_child(h)
 			h.queue_free()
 	var suelo: Terreno = get_tree().get_first_node_in_group("terreno")
-	if not suelo or modelos.is_empty():
+	if not suelo or not suelo.mapa or modelos.is_empty():
 		return
-	var azar := RandomNumberGenerator.new()
-	azar.seed = semilla
-	var solidos := get_tree().get_nodes_in_group("solido")
-	var vecinos: Array[Vector2] = []
-	for s in get_tree().get_nodes_in_group("sembrado"):
-		if s != self and separacion > 0.0:
-			vecinos.append_array(s.get_meta("puestos", []))
-	var puestos: Array[Vector2] = []
 	var por: Array = modelos.map(func(_m: PackedScene) -> Array: return [])
-	for intento in cantidad * 30:
-		if puestos.size() >= cantidad:
-			break
-		var p := _candidato(suelo, azar)
-		if not _libre(p, suelo, solidos) or (separacion > 0.0 and (puestos + vecinos).any(func(v: Vector2) -> bool: return v.distance_to(p) < separacion)):
-			continue
-		var y := suelo.nivel_agua + 0.03 if zona == Zona.AGUA else suelo.altura(p.x, p.y) - hundir
-		var base := Basis(Vector3.UP, azar.randf() * TAU).scaled(Vector3.ONE * azar.randf_range(escala.x, escala.y))
-		por[puestos.size() % modelos.size()].append(Transform3D(base, Vector3(p.x, y, p.y)))
-		puestos.append(p)
-	set_meta("puestos", puestos if separacion > 0.0 else [] as Array[Vector2])
+	for i in floori(puestos.size() / 4.0):
+		var x := puestos[i * 4]
+		var z := puestos[i * 4 + 1]
+		var y := suelo.mapa.nivel_agua + 0.03 if zona == Zona.AGUA else suelo.mapa.altura(x, z) - hundir
+		var base := Basis(Vector3.UP, puestos[i * 4 + 2]).scaled(Vector3.ONE * puestos[i * 4 + 3])
+		por[i % modelos.size()].append(Transform3D(base, Vector3(x, y, z)))
 	for i in modelos.size():
 		_plantar(modelos[i], por[i])
 	if choca and not Engine.is_editor_hint():
-		_troncos(puestos)
+		_troncos(sitios())
 
 
-func _candidato(suelo: Terreno, azar: RandomNumberGenerator) -> Vector2:
-	var a := azar.randf() * TAU
+func sitios() -> Array[Vector2]:
+	var lista: Array[Vector2] = []
+	for i in floori(puestos.size() / 4.0):
+		lista.append(Vector2(puestos[i * 4], puestos[i * 4 + 1]))
+	return lista
+
+
+func _sirve(planta: int) -> bool:
 	match zona:
-		Zona.ORILLA:
-			return suelo.lago_centro + Vector2.from_angle(a) * suelo.lago_radios * azar.randf_range(entre.x, entre.y)
-		Zona.AGUA: # en corros
-			var corro := Vector2.from_angle(azar.randi() % 5 * 1.257 + 0.4) * suelo.lago_radios * 0.52
-			return suelo.lago_centro + corro + Vector2.from_angle(a) * sqrt(azar.randf()) * Vector2(3.0, 2.2)
-	return Vector2.from_angle(a) * sqrt(azar.randf_range(entre.x * entre.x, entre.y * entre.y))
+		Zona.BOSQUE: return planta == Mapa.Planta.BOSQUE
+		Zona.CLARO: return planta == Mapa.Planta.CLARO or planta == Mapa.Planta.BOSQUE
+		Zona.ORILLA: return planta == Mapa.Planta.ORILLA
+	return planta == Mapa.Planta.AGUA
 
 
-func _libre(p: Vector2, suelo: Terreno, solidos: Array[Node]) -> bool:
-	var e := suelo.lago(p.x, p.y)
-	if zona == Zona.AGUA:
-		return e < 0.86
-	if zona == Zona.ORILLA:
-		if e < entre.x or e > entre.y or (choca and p.x + p.y > 8.0):
+func _casillas(mapa: Mapa) -> PackedInt32Array:
+	var lista := PackedInt32Array()
+	for c in mapa.plantas.size():
+		if not _sirve(mapa.plantas[c]):
+			continue
+		var d := (mapa.esquina(c) + Vector2.ONE * 0.5).length()
+		if zona == Zona.ORILLA or zona == Zona.AGUA or (d >= entre.x and d <= entre.y):
+			lista.append(c)
+	return lista
+
+
+func _dentro(mapa: Mapa, casillas: PackedInt32Array, azar: RandomNumberGenerator) -> Vector2:
+	return mapa.esquina(casillas[azar.randi() % casillas.size()]) + Vector2(azar.randf(), azar.randf())
+
+
+func _libre(p: Vector2, mapa: Mapa, solidos: Array[Node]) -> bool:
+	if not _sirve(mapa.planta_en(p.x, p.y)):
+		return false
+	if choca:
+		if mapa.hay_agua(p.x, p.y):
 			return false
-	elif e < (1.18 if zona == Zona.BOSQUE else 1.08):
-		return false
-	if absf(p.y - suelo.camino(p.x)) < (2.6 if zona == Zona.BOSQUE else 1.7):
-		return false
-	# Los árboles no se ponen entre la cámara y el claro.
-	if zona == Zona.BOSQUE and p.x + p.y > 5.0 and absf(p.x - p.y) < 27.0:
-		return false
+		# Los árboles no tapan el agua: la cámara mira desde +x +z.
+		for d: float in [1.5, 3.0, 4.5]:
+			if zona == Zona.ORILLA and mapa.hay_agua(p.x - d, p.y - d):
+				return false
 	for s: Node3D in solidos:
 		if Vector2(s.global_position.x, s.global_position.z).distance_to(p) < (s.get_meta("radio", 2.9) as float):
 			return false
@@ -115,13 +157,13 @@ func _plantar(modelo: PackedScene, sitios: Array) -> void:
 	muestra.free()
 
 
-func _troncos(puestos: Array[Vector2]) -> void:
+func _troncos(lista: Array[Vector2]) -> void:
 	var cuerpo := StaticBody3D.new()
 	cuerpo.set_meta("sembrado", true)
 	var forma := CylinderShape3D.new()
 	forma.radius = 0.35
 	forma.height = 8.0
-	for p in puestos:
+	for p in lista:
 		var c := CollisionShape3D.new()
 		c.shape = forma
 		c.position = Vector3(p.x, 0, p.y)

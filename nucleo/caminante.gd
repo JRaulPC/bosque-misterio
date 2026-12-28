@@ -1,12 +1,10 @@
 class_name Caminante
 extends CharacterBody3D
 ## Personaje que se maneja: flechas, WASD o mando. Mayúsculas para ir deprisa.
-## Va pegado al suelo, choca con lo que esté en el grupo "solido" y no entra en el agua.
+## Va pegado al suelo, choca con lo que esté en el grupo "solido" y no entra en el agua ni donde el mapa no deja pasar.
 
 @export var paso := 2.4
 @export var deprisa := 4.6
-## Hasta dónde puede alejarse del centro.
-@export var limite := 24.0
 ## Nodo con el modelo y sus animaciones "quieto" y "caminar".
 @export var modelo: Node3D
 
@@ -51,7 +49,7 @@ func _physics_process(delta: float) -> void:
 ## `mando` es la dirección en pantalla: x a la derecha, y hacia abajo.
 func mover(mando: Vector2, corre: bool, delta: float) -> void:
 	var derecha := _pintor.derecha if _pintor else Vector3.RIGHT
-	var rumbo := derecha * mando.x + derecha.cross(Vector3.DOWN) * mando.y
+	var rumbo := derecha * mando.x + derecha.cross(Vector3.UP) * mando.y
 	velocity = rumbo * (deprisa if corre else paso)
 	# Si el paso siguiente no se puede pisar, se resbala por el eje que sí.
 	if not _pisable(global_position + velocity * delta * 3.0):
@@ -83,16 +81,22 @@ func _process(_delta: float) -> void:
 	_tiempo = _pintor.tiempo
 
 
-func _altura(p: Vector3) -> float:
+## Altura de la pasarela que haya en ese punto, o NAN.
+func _pasarela(p: Vector3) -> float:
 	for t: Array in _pasarelas:
 		var l: Vector3 = (t[0] as Transform3D) * p
 		if (t[1] as AABB).has_point(Vector3(l.x, (t[1] as AABB).get_center().y, l.z)):
 			return t[2]
-	return _suelo.altura(p.x, p.z) + 0.05
+	return NAN
+
+
+func _altura(p: Vector3) -> float:
+	var y := _pasarela(p)
+	return _suelo.mapa.altura(p.x, p.z) + 0.05 if is_nan(y) else y
 
 
 func _pisable(p: Vector3) -> bool:
-	return _altura(p) > _suelo.nivel_agua + 0.08 and Vector2(p.x, p.z).length() < limite
+	return not is_nan(_pasarela(p)) or _suelo.mapa.se_pasa(p.x, p.z)
 
 
 ## Da cuerpo a las cosas colocadas a mano a partir del tamaño de su modelo.
