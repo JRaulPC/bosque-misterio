@@ -1,0 +1,23 @@
+{
+  "tamano": 30.0,
+  "semilla": 4993.0,
+  "relieve": 0.5,
+  "agua": "lago",
+  "agua_tamano": 0.5,
+  "caminos": 1.0,
+  "curvas": 0.5,
+  "casas": 8.0,
+  "reparto": "camino",
+  "luces": 3.0,
+  "bosque": 0.5,
+  "claro": 12.0,
+  "arboles": [
+    "frondosos",
+    "chopos",
+    "pinos",
+    "secos"
+  ],
+  "flores": 0.5,
+  "setas": 0.5,
+  "piedras": 0.5
+}
