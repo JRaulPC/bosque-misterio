@@ -5,6 +5,8 @@ extends Node3D
 ## La zona la dice la capa de plantas del mapa. Deja libre lo que esté en el grupo "solido".
 
 enum Zona { BOSQUE, CLARO, ORILLA, AGUA }
+## Metros de lado de cada parcela. Las copias van en una malla por parcela, para no dibujar las que no se ven.
+const PARCELA := 40.0
 
 @export var modelos: Array[PackedScene]
 @export var cantidad := 50
@@ -93,7 +95,11 @@ func plantar() -> void:
 		var base := Basis(Vector3.UP, puestos[i * 4 + 2]).scaled(Vector3.ONE * puestos[i * 4 + 3])
 		por[i % modelos.size()].append(Transform3D(base, Vector3(x, y, z)))
 	for i in modelos.size():
-		_plantar(modelos[i], por[i])
+		var parcelas := {}
+		for t: Transform3D in por[i]:
+			parcelas.get_or_add(Vector2i((Vector2(t.origin.x, t.origin.z) / PARCELA).floor()), []).append(t)
+		for sitios_parcela: Array in parcelas.values():
+			_plantar(modelos[i], sitios_parcela)
 	if choca and not Engine.is_editor_hint():
 		_troncos(sitios())
 
