@@ -12,9 +12,57 @@ uniform float mece; // cuánto lo mueve el viento
 uniform float viento;
 
 varying vec3 w;
+varying vec3 local; // punto y cara en el objeto, para que la textura no resbale
+varying vec3 cara;
+
+// Metros de cada píxel de textura. Grandes a propósito: el aerógrafo se come lo fino.
+const float TEXEL = 0.17;
+
+// Cuánto aclara u oscurece cada material en un píxel de su textura. 1 = el color tal cual.
+float textura(int m, vec2 p) {
+	float azar = h(p);
+	if (m == 1 || m == 2 || m == 7) { // sillería, ladrillo y pizarra: hiladas a matajunta
+		vec2 pieza = m == 1 ? vec2(5.0, 3.0) : (m == 2 ? vec2(4.0, 2.0) : vec2(3.0, 3.0));
+		float fila = floor(p.y / pieza.y);
+		float x = p.x + floor(h(vec2(fila, 7.0)) * pieza.x);
+		float tono = h(vec2(floor(x / pieza.x), fila));
+		bool junta = mod(p.y, pieza.y) < 1.0 || mod(x, pieza.x) < 1.0;
+		if (junta) { return m == 2 ? 1.55 : 0.55; }
+		return 0.75 + 0.5 * tono + (azar - 0.5) * 0.15;
+	}
+	if (m == 3) { // tablas
+		float tabla = floor(p.x / 3.0);
+		if (mod(p.x, 3.0) < 1.0) { return 0.55; }
+		return 0.8 + 0.4 * h(vec2(tabla, 3.0)) - 0.3 * step(0.93, h(vec2(p.x, floor(p.y / 2.0))));
+	}
+	if (m == 4) { // troncos: luz arriba, sombra abajo
+		float k = mod(p.y, 3.0);
+		return (k < 1.0 ? 0.5 : (k < 2.0 ? 0.95 : 1.3)) + 0.2 * (h(vec2(floor(p.x / 4.0), floor(p.y / 3.0))) - 0.5);
+	}
+	if (m == 5) { // cal, con desconchones
+		return h(floor(p / 4.0) + 11.0) > 0.86 && azar > 0.3 ? 0.78 : 0.94 + 0.12 * azar;
+	}
+	if (m == 6) { // teja: canales y solapes
+		float fila = floor(p.y / 3.0);
+		if (mod(p.y, 3.0) < 1.0) { return 0.55; }
+		return (mod(p.x + fila, 2.0) < 1.0 ? 1.25 : 0.85) + 0.25 * (h(vec2(floor(p.x / 2.0), fila)) - 0.5);
+	}
+	// paja: mechones verticales
+	float mechon = floor((p.y + floor(h(vec2(p.x, 5.0)) * 5.0)) / 5.0);
+	return 0.65 + 0.7 * h(vec2(p.x, mechon));
+}
+
+vec3 con_textura(vec3 c, float alfa) {
+	vec3 n = normalize(cara);
+	vec3 u = abs(n.y) > 0.99 ? vec3(1.0, 0.0, 0.0) : normalize(cross(vec3(0.0, 1.0, 0.0), n));
+	vec2 p = vec2(dot(local, u), dot(local, cross(n, u)));
+	return c * textura(int(alfa * 16.0 + 0.5), floor(p / TEXEL));
+}
 
 void vertex() {
 	vec3 o = MODEL_MATRIX[3].xyz;
+	local = VERTEX;
+	cara = NORMAL;
 	w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	if (mece > 0.0) {
 		float f = o.x * 0.35 + o.z * 0.2, k = (sin(t * 1.4 + f) + sin(t * 2.3 + f * 1.7) * 0.5) * mece * viento;
@@ -28,12 +76,13 @@ void fragment() {
 	ROUGHNESS = 1.0;
 	if ((CAMERA_VISIBLE_LAYERS & CAM_DATOS) != 0u) {
 		ALBEDO = vec3(0.0);
-		EMISSION = SALIDA_SRGB(datos(marca, -VERTEX.z));
+		// 0.2 = con textura: el aerógrafo la puede respetar.
+		EMISSION = SALIDA_SRGB(datos(COLOR.a < 0.99 ? max(marca, 0.2) : marca, -VERTEX.z));
 	} else if ((CAMERA_VISIBLE_LAYERS & CAM_NORMAL) != 0u) {
 		ALBEDO = vec3(0.0);
 		EMISSION = SALIDA_SRGB(NORMAL * 0.5 + 0.5);
 	} else {
-		vec3 c = COLOR.rgb;
+		vec3 c = COLOR.a < 0.99 ? con_textura(COLOR.rgb, COLOR.a) : COLOR.rgb;
 		ALBEDO = brilla > 0.5 ? vec3(0.0) : SALIDA(c);
 		vec3 luz = brilla > 0.5 ? c : c * ambiente_color * ambiente * mix(0.45, 1.0, n.y * 0.5 + 0.5) / PI;
 		if ((CAMERA_VISIBLE_LAYERS & CAM_REFLEJO) == 0u) {

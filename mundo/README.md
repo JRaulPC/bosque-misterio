@@ -9,7 +9,7 @@
 
 Se camina con las flechas, WASD o un mando. Con Mayúsculas se va deprisa.
 
-La cámara se acerca y se aleja con la rueda, dos dedos o un pellizco en el panel táctil, **+** y **−**, o los botones superiores del mando. Los límites están en **Pintor > Zoom**: metros de alto que se ven, de 8 a 28. El estilo decide con cuánto se empieza.
+La cámara se acerca y se aleja con la rueda, dos dedos o un pellizco en el panel táctil, **+** y **−**, o los botones superiores del mando. Los límites están en **Pintor > Zoom**: metros de alto que se ven, de 4 a 28. El estilo decide con cuánto se empieza.
 
 ## Crear un mapa
 
@@ -27,7 +27,8 @@ Para borrar un mapa, borra su `.tscn` en `mundo/`, y su `.res` y su `.json` en `
 
 Abre `mundo/claro.tscn`. En el editor se ve sin pintar; la pintura aparece al jugar.
 
-- **Casas y objetos:** arrastra un modelo de `assets/modelos` a la escena, dentro de `Pueblo`. Para que corte el paso, añádelo al grupo `solido` (pestaña **Nodo > Grupos**).
+- **Casas:** añade un nodo `Casa` dentro de `Pueblo` y elige **Tipo** (piedra, entramado, troncos, encalada, torre, paja, granero u hórreo), **Semilla** y **Habitada**. Trae su propio cuerpo: no lo metas en `solido`. La puerta mira a +z y el suelo bajo ella conviene que sea llano.
+- **Objetos:** arrastra un modelo de `assets/modelos` a la escena, dentro de `Pueblo`. Para que corte el paso, añádelo al grupo `solido` (pestaña **Nodo > Grupos**).
 - **Pistas:** ponlas dentro de `Pistas` y en el grupo `destacado`, para que se vean nítidas.
 - **Luces:** duplica una de `Luces`. Hay sitio para ocho con halo a la vez.
 - **Plantas:** cada nodo de `Plantas` siembra una clase de planta. Cambia la cantidad o la semilla y pulsa **Volver a sembrar**: busca sitios nuevos según la capa de plantas del mapa. Hazlo también si mueves una casa. Si no lo pulsas, cada planta se queda donde está.

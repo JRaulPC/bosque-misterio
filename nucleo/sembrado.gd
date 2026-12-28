@@ -40,8 +40,8 @@ func sembrar() -> void:
 	if not suelo or not suelo.mapa or modelos.is_empty():
 		return
 	var ocupado: Array[Vector3] = []
-	for s: Node3D in get_tree().get_nodes_in_group("solido"):
-		ocupado.append(Vector3(s.global_position.x, s.global_position.z, s.get_meta("radio", 2.9)))
+	for s: Node3D in get_tree().get_nodes_in_group("solido") + get_tree().get_nodes_in_group("casa"):
+		ocupado.append(Vector3(s.global_position.x, s.global_position.z, s.get_meta("radio", 4.6 if s is Casa else 2.9)))
 	var vecinos: Array[Vector2] = []
 	for s: Sembrado in get_tree().get_nodes_in_group("sembrado"):
 		if s != self and s.separacion > 0.0:
