@@ -11,6 +11,18 @@ Se camina con las flechas, WASD o un mando. Con Mayúsculas se va deprisa.
 
 La cámara se acerca y se aleja con la rueda, dos dedos o un pellizco en el panel táctil, **+** y **−**, o los botones superiores del mando. Los límites están en **Pintor > Zoom**: metros de alto que se ven, de 8 a 28. El estilo decide con cuánto se empieza.
 
+## Crear un mapa
+
+En el panel **Mapa**, a la derecha del editor (si no lo ves: **Proyecto > Configuración del proyecto > Plugins** y activa **Mapas**):
+
+1. Mueve los ajustes o pulsa **Otra semilla** y mira la vista previa. Blanco es donde empiezas, amarillo las casas con luz, y por lo oscuro no se camina.
+2. Ponle nombre y pulsa **Crear mapa**. Se abre la escena nueva; nunca pisa otra.
+3. Pulsa **F6** para probarla. **F5** abre siempre el claro.
+
+Con los mismos ajustes sale siempre el mismo mapa. También puedes describirle el lugar a Claude.
+
+Para borrar un mapa, borra su `.tscn` en `mundo/`, y su `.res` y su `.json` en `mundo/mapas/`.
+
 ## Colocar cosas
 
 Abre `mundo/claro.tscn`. En el editor se ve sin pintar; la pintura aparece al jugar.

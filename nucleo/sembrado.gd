@@ -39,33 +39,41 @@ func sembrar() -> void:
 	var suelo: Terreno = get_tree().get_first_node_in_group("terreno")
 	if not suelo or not suelo.mapa or modelos.is_empty():
 		return
-	var mapa := suelo.mapa
+	var ocupado: Array[Vector3] = []
+	for s: Node3D in get_tree().get_nodes_in_group("solido"):
+		ocupado.append(Vector3(s.global_position.x, s.global_position.z, s.get_meta("radio", 2.9)))
+	var vecinos: Array[Vector2] = []
+	for s: Sembrado in get_tree().get_nodes_in_group("sembrado"):
+		if s != self and s.separacion > 0.0:
+			vecinos.append_array(s.sitios())
+	puestos = buscar(suelo.mapa, ocupado, vecinos)
+	plantar()
+
+
+## Sitios para las copias, como en `puestos`. `ocupado` son círculos (x, z, radio) y `vecinos`, otros troncos.
+func buscar(mapa: Mapa, ocupado: Array[Vector3], vecinos: Array[Vector2]) -> PackedFloat32Array:
 	var azar := RandomNumberGenerator.new()
 	azar.seed = semilla
-	var solidos := get_tree().get_nodes_in_group("solido")
-	var vecinos: Array[Vector2] = []
-	if separacion > 0.0:
-		for s: Sembrado in get_tree().get_nodes_in_group("sembrado"):
-			if s != self and s.separacion > 0.0:
-				vecinos.append_array(s.sitios())
-	var casillas := _casillas(mapa)
+	var lista := casillas(mapa)
+	var cerca := vecinos.duplicate()
 	var corros: Array[Vector2] = []
-	puestos = PackedFloat32Array()
-	if not casillas.is_empty():
-		if zona == Zona.AGUA:
-			for i in 5:
-				corros.append(_dentro(mapa, casillas, azar))
-		for intento in cantidad * 30:
-			if puestos.size() >= cantidad * 4:
-				break
-			var p := _dentro(mapa, casillas, azar)
-			if zona == Zona.AGUA: # en corros
-				p = corros[azar.randi() % 5] + Vector2.from_angle(azar.randf() * TAU) * sqrt(azar.randf()) * 2.6
-			if not _libre(p, mapa, solidos) or (separacion > 0.0 and vecinos.any(func(v: Vector2) -> bool: return v.distance_to(p) < separacion)):
-				continue
-			vecinos.append(p)
-			puestos.append_array([p.x, p.y, azar.randf() * TAU, azar.randf_range(escala.x, escala.y)])
-	plantar()
+	var sitio := PackedFloat32Array()
+	if lista.is_empty():
+		return sitio
+	if zona == Zona.AGUA:
+		for i in maxi(5, floori(lista.size() / 25.0)):
+			corros.append(_dentro(mapa, lista, azar))
+	for intento in cantidad * 30:
+		if sitio.size() >= cantidad * 4:
+			break
+		var p := _dentro(mapa, lista, azar)
+		if zona == Zona.AGUA: # en corros
+			p = corros[azar.randi() % corros.size()] + Vector2.from_angle(azar.randf() * TAU) * sqrt(azar.randf()) * 2.6
+		if not _libre(p, mapa, ocupado) or (separacion > 0.0 and cerca.any(func(v: Vector2) -> bool: return v.distance_to(p) < separacion)):
+			continue
+		cerca.append(p)
+		sitio.append_array([snappedf(p.x, 0.001), snappedf(p.y, 0.001), snappedf(azar.randf() * TAU, 0.001), snappedf(azar.randf_range(escala.x, escala.y), 0.001)])
+	return sitio
 
 
 ## Pone las copias en los sitios guardados, apoyadas en el suelo.
@@ -105,7 +113,8 @@ func _sirve(planta: int) -> bool:
 	return planta == Mapa.Planta.AGUA
 
 
-func _casillas(mapa: Mapa) -> PackedInt32Array:
+## Casillas del mapa donde puede crecer.
+func casillas(mapa: Mapa) -> PackedInt32Array:
 	var lista := PackedInt32Array()
 	for c in mapa.plantas.size():
 		if not _sirve(mapa.plantas[c]):
@@ -116,11 +125,11 @@ func _casillas(mapa: Mapa) -> PackedInt32Array:
 	return lista
 
 
-func _dentro(mapa: Mapa, casillas: PackedInt32Array, azar: RandomNumberGenerator) -> Vector2:
-	return mapa.esquina(casillas[azar.randi() % casillas.size()]) + Vector2(azar.randf(), azar.randf())
+func _dentro(mapa: Mapa, lista: PackedInt32Array, azar: RandomNumberGenerator) -> Vector2:
+	return mapa.esquina(lista[azar.randi() % lista.size()]) + Vector2(azar.randf(), azar.randf())
 
 
-func _libre(p: Vector2, mapa: Mapa, solidos: Array[Node]) -> bool:
+func _libre(p: Vector2, mapa: Mapa, ocupado: Array[Vector3]) -> bool:
 	if not _sirve(mapa.planta_en(p.x, p.y)):
 		return false
 	if choca:
@@ -130,8 +139,8 @@ func _libre(p: Vector2, mapa: Mapa, solidos: Array[Node]) -> bool:
 		for d: float in [1.5, 3.0, 4.5]:
 			if zona == Zona.ORILLA and mapa.hay_agua(p.x - d, p.y - d):
 				return false
-	for s: Node3D in solidos:
-		if Vector2(s.global_position.x, s.global_position.z).distance_to(p) < (s.get_meta("radio", 2.9) as float):
+	for o in ocupado:
+		if p.distance_to(Vector2(o.x, o.y)) < o.z:
 			return false
 	return true
 

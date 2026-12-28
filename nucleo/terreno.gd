@@ -31,6 +31,14 @@ func _validate_property(propiedad: Dictionary) -> void:
 		propiedad.usage &= ~PROPERTY_USAGE_STORAGE
 
 
+## Lo mismo con la lámina de agua, que es otro nodo: se quita justo mientras se guarda.
+func _notification(que: int) -> void:
+	if que == NOTIFICATION_EDITOR_PRE_SAVE and agua:
+		agua.mesh = null
+	elif que == NOTIFICATION_EDITOR_POST_SAVE and agua and mapa:
+		_agua()
+
+
 func _rehacer() -> void:
 	construir()
 	get_tree().call_group("sembrado", "plantar")

@@ -67,6 +67,7 @@ Además, cada terreno lleva su tamaño, su nivel del agua y su semilla.
 - Las plantas guardan su sitio en la escena: no se mueven hasta que se vuelve a sembrar.
 - Un solo nivel de agua por mapa. Lagos a distinta altura, cascadas y cuevas: todavía no.
 - El claro ya está en este formato: `mundo/mapas/claro.res`. Lo lee `nucleo/mapa.gd`.
+- El generador (`addons/mapas/`) crea siempre archivos nuevos: la escena, su terreno y un `.json` con los ajustes. Las pistas no las pone: dependen de la historia.
 
 ## Orden
 
