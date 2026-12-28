@@ -20,7 +20,7 @@
   </div>
 </div>
 <aside>
-  <h1>Laboratorio de píxel</h1>
+  <h1>Laboratorio de estilo</h1>
   <p>Parte de un estilo, muévelo a tu gusto y guarda lo que te convenza.</p>
   <div class="fila" id="inicios"></div>
   <h2>Ajustes</h2>
@@ -51,7 +51,7 @@ let guardado = window.claude?.hot?.data?.estilo ?? leeLocal('pixel-actual')
 if (guardado && !('pincel' in guardado)) { // venía de antes del pincel: se conserva como variante
   variantes.push({ nombre: 'Lo último que tenías', estilo: sanear(guardado), foto: '' }); guardaLocal('pixel-variantes', variantes); guardado = null
 }
-let E = sanear(guardado ?? { ...BASE, ...INICIOS.Nenúfares })
+let E = sanear(guardado ?? { ...BASE, ...INICIOS.Aerógrafo })
 window.claude?.hot?.snapshot?.(() => ({ estilo: E }))
 
 // ───────── El claro del bosque

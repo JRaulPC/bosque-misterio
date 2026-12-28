@@ -2,7 +2,7 @@ class_name Pintor
 extends Node
 ## Dibuja la escena con un estilo del laboratorio.
 ##
-## La escena se dibuja a baja resolución, se repinta con pinceladas y se amplía a la ventana.
+## La escena se dibuja, se repinta con pinceladas o con aerógrafo, según el estilo, y se lleva a la ventana.
 ## En el editor todo se ve sin pintar, para poder colocar las cosas con comodidad.
 ## Grupos que entiende: "destacado" (personaje y pistas, más nítidos), "agua" y "foco" (luces con halo).
 
@@ -15,14 +15,14 @@ const MUNDO := (1 << 17) - 1
 const PINCELADAS := [[1.5, 3.0, 0.0], [0.85, 2.2, 0.07], [0.42, 2.4, 0.16], [0.2, 1.7, 0.0]]
 const MAX_PINCELADAS := 60000
 
-@export_file("*.json") var archivo_estilo := "res://estilos/noche-pintada.json"
+@export_file("*.json") var archivo_estilo := "res://estilos/aerografo.json"
 ## A quién sigue la cámara.
 @export var seguir: Node3D
 ## Punto que se mira si no se sigue a nadie.
 @export var foco := Vector3(-1.5, 0, 3)
 @export_group("Zoom")
 ## Lo más cerca: metros de alto que se ven.
-@export_range(4.0, 60.0, 0.5) var metros_min := 8.0
+@export_range(4.0, 60.0, 0.5) var metros_min := 4.0
 ## Lo más lejos: metros de alto que se ven.
 @export_range(4.0, 60.0, 0.5) var metros_max := 28.0
 
@@ -41,6 +41,7 @@ var _normales: SubViewport
 var _linea: SubViewport
 var _reflejo: SubViewport
 var _pintura: SubViewport
+var _aero: SubViewport
 var _camaras: Array[Camera3D] = []
 var _sol: DirectionalLight3D
 var _agua: MeshInstance3D
@@ -48,6 +49,7 @@ var _materiales: Dictionary = {}
 var _mat_agua := ShaderMaterial.new()
 var _mat_linea := ShaderMaterial.new()
 var _mat_lienzo := ShaderMaterial.new()
+var _mat_aero := ShaderMaterial.new()
 var _capas: Array[MultiMeshInstance3D] = []
 var _focos: Array[OmniLight3D] = []
 var _res := Vector2i.ZERO
@@ -64,7 +66,9 @@ func _ready() -> void:
 	get_viewport().disable_3d = true
 
 	# Cada vista cuelga de la que la usa, para que Godot las dibuje en orden.
-	_pintura = _vista(null, self)
+	_aero = _vista(null, self)
+	_aero.disable_3d = true
+	_pintura = _vista(null, _aero)
 	_linea = _vista(null, _pintura)
 	_linea.disable_3d = true
 	_datos = _vista(mundo, _linea)
@@ -190,6 +194,13 @@ func aplicar() -> void:
 		m.set_shader_parameter("nitidez", _nitidez())
 		capa.visible = e.pincel > 0.0
 	_mat_lienzo.set_shader_parameter("nitidez", _nitidez())
+	_mat_lienzo.set_shader_parameter("aero", e.aero)
+	_mat_aero.set_shader_parameter("nitidez", _nitidez())
+	_mat_aero.set_shader_parameter("aero", e.aero)
+	_mat_aero.set_shader_parameter("grano", e.grano)
+	# Sin aerógrafo, el lienzo toma la pintura directamente.
+	_aero.render_target_update_mode = SubViewport.UPDATE_ALWAYS if e.aero > 0.0 else SubViewport.UPDATE_DISABLED
+	_mat_lienzo.set_shader_parameter("cuadro", (_aero if e.aero > 0.0 else _pintura).get_texture())
 	for k in ["tramado", "niveles", "saturacion", "contraste", "tinte"]:
 		_mat_lienzo.set_shader_parameter(k, e[k])
 	_mat_lienzo.set_shader_parameter("tinte_color", _crudo(e.tinteColor))
@@ -216,7 +227,9 @@ func _process(delta: float) -> void:
 
 	var inc := deg_to_rad(estilo.inclinacion)
 	var giro := deg_to_rad(estilo.giro)
-	var u: float = metros / estilo.alto # metros por píxel
+	# Desde 1080 líneas ya no hay píxel gordo: el lienzo es la ventana y se ven los metros justos.
+	var lineas: float = estilo.alto if estilo.alto < 1080.0 else pantalla.y / escala
+	var u: float = metros / lineas # metros por píxel
 	var adelante := Vector3(-sin(giro) * cos(inc), -sin(inc), -cos(giro) * cos(inc))
 	derecha = Vector3(cos(giro), 0, -sin(giro))
 	var arriba := derecha.cross(adelante)
@@ -246,6 +259,12 @@ func _process(delta: float) -> void:
 	_mat_lienzo.set_shader_parameter("ancla", ancla)
 	_mat_lienzo.set_shader_parameter("escala", escala)
 	_mat_lienzo.set_shader_parameter("pantalla", pantalla)
+	# El difuminado crece y mengua con el zoom: de cerca se tiene que ver la cara.
+	var cerca: float = metros / estilo.zoom
+	_mat_aero.set_shader_parameter("origen", origen)
+	_mat_aero.set_shader_parameter("pm", 1.0 / u)
+	_mat_aero.set_shader_parameter("difuso", estilo.difuso * cerca)
+	_mat_aero.set_shader_parameter("estela", estilo.estela * cerca)
 	_pintar(origen, u)
 
 
@@ -307,10 +326,11 @@ func _medir(res: Vector2i) -> void:
 	if res == _res:
 		return
 	_res = res
-	for v: SubViewport in [_mundo, _datos, _normales, _reflejo, _linea, _pintura]:
+	for v: SubViewport in [_mundo, _datos, _normales, _reflejo, _linea, _pintura, _aero]:
 		v.size = res
 	_mat_lienzo.set_shader_parameter("res", Vector2(res))
 	_mat_linea.set_shader_parameter("res", Vector2(res))
+	_mat_aero.set_shader_parameter("res", Vector2(res))
 	for capa in _capas:
 		capa.material_override.set_shader_parameter("res", Vector2(res))
 	(_pintura.get_node("Fondo") as MeshInstance3D).scale.x = float(res.x) / res.y
@@ -394,7 +414,13 @@ func _montar_lienzo() -> void:
 		_pintura.add_child(nodo)
 		_capas.append(nodo)
 	_mat_lienzo.shader = preload("res://nucleo/sombreadores/lienzo.gdshader")
-	_mat_lienzo.set_shader_parameter("cuadro", _pintura.get_texture())
+	_mat_aero.shader = preload("res://nucleo/sombreadores/aerografo.gdshader")
+	_mat_aero.set_shader_parameter("cuadro", _pintura.get_texture())
+	_mat_aero.set_shader_parameter("datos", _datos.get_texture())
+	var pulveriza := ColorRect.new()
+	pulveriza.material = _mat_aero
+	pulveriza.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_aero.add_child(pulveriza)
 	_mat_lienzo.set_shader_parameter("datos", _datos.get_texture())
 	_mat_agua.set_shader_parameter("reflejo_tex", _reflejo.get_texture())
 	var capa := CanvasLayer.new()
@@ -420,7 +446,7 @@ func _material(destacado: bool, mece: float, brilla: bool) -> ShaderMaterial:
 
 
 func _nitidez() -> float:
-	return estilo.nitidez if estilo.pincel > 0.0 else 0.0
+	return estilo.nitidez if estilo.pincel > 0.0 or estilo.aero > 0.0 else 0.0
 
 
 func _color(clave: String) -> Color:

@@ -1,18 +1,18 @@
 // Recetas de muestra, en el mismo formato que devuelve Claude.
 globalThis.EJEMPLOS = [
   { nombre: 'Marga, la guarda', tipo: 'personaje', descripcion: 'Guardabosques veterana. Conoce todos los senderos menos uno.', alto: 1.66,
-    cuerpo: { cabeza: 1.2, ancho: 1.15, barriga: .2, piernas: .95, encorvado: .1, pelo: 'coleta', flequillo: false, barba: 'ninguna', sombrero: 'ala', gafas: false, arriba: 'chaqueta', abajo: 'pantalon', calzado: 'botas' },
-    colores: { piel: '#c98f6b', pelo: '#a9a49a', arriba: '#4c6b45', interior: '#e6d3a4', abajo: '#6b5a41', calzado: '#3b2820', sombrero: '#8a6a3f' },
+    cuerpo: { cabeza: 1.5, ancho: 1.35, barriga: .3, piernas: .75, encorvado: 0, pelo: 'coleta', flequillo: false, barba: 'ninguna', sombrero: 'ala', gafas: false, arriba: 'chaqueta', abajo: 'pantalon', calzado: 'botas', gesto: 'amable', cinturon: true, nariz: 1.15, cejas: 'pobladas' },
+    colores: { ojos: '#2f4a35', piel: '#c98f6b', pelo: '#a9a49a', arriba: '#4c6b45', interior: '#e6d3a4', abajo: '#6b5a41', calzado: '#3b2820', sombrero: '#8a6a3f' },
     piezas: [
       { en: 'manoD', forma: 'cilindro', color: '#2f2f33', pos: [0, -.13, .03], tam: [.12, .03, .12], lados: 6 }, { en: 'manoD', forma: 'cilindro', color: '#ffd37a', pos: [0, -.22, .03], tam: [.11, .16, .11], lados: 6, brilla: true }, { en: 'manoD', forma: 'cilindro', color: '#2f2f33', pos: [0, -.31, .03], tam: [.14, .04, .14], lados: 6 }, { en: 'manoD', forma: 'caja', color: '#2f2f33', pos: [0, -.06, .03], tam: [.02, .13, .02] },
-      { en: 'pecho', forma: 'caja', color: '#ffcf4d', pos: [.09, .02, .0], tam: [.05, .06, .03] }, { en: 'espalda', forma: 'caja', color: '#8c4a35', pos: [0, -.06, -.08], tam: [.26, .32, .16], punta: .85 }, { en: 'espalda', forma: 'cilindro', color: '#d9c79a', pos: [0, .14, -.09], tam: [.11, .34, .11], giro: [0, 0, 90], lados: 7 }],
+      { en: 'pecho', forma: 'esfera', color: '#ffcf4d', pos: [.1, .02, 0], tam: [.085, .095, .05] }, { en: 'espalda', forma: 'caja', color: '#8c4a35', pos: [0, -.06, -.08], tam: [.26, .32, .16], punta: .85 }, { en: 'espalda', forma: 'cilindro', color: '#d9c79a', pos: [0, .14, -.09], tam: [.11, .34, .11], giro: [0, 0, 90], lados: 7 }],
     luz: { color: '#ffc36b', pos: [0, -.22, .1], fuerza: 1, en: 'manoD' } },
   { nombre: 'Tobías del impermeable', tipo: 'personaje', descripcion: 'Un niño que siempre llega antes que la lluvia. Nadie sabe de qué casa es.', alto: 1.2,
-    cuerpo: { cabeza: 1.65, ancho: 1, barriga: .1, piernas: .8, encorvado: 0, pelo: 'corto', flequillo: true, barba: 'ninguna', sombrero: 'capucha', gafas: false, arriba: 'abrigo', abajo: 'pantalon', calzado: 'botas' },
+    cuerpo: { cabeza: 1.65, ancho: 1, barriga: .1, piernas: .8, encorvado: 0, pelo: 'corto', flequillo: true, barba: 'ninguna', sombrero: 'capucha', gafas: false, arriba: 'abrigo', abajo: 'pantalon', calzado: 'botas', gesto: 'triste', ojos: 1.2, nariz: .7 },
     colores: { piel: '#e8bb97', pelo: '#5a3a2a', arriba: '#e5b332', interior: '#c9563c', abajo: '#39455c', calzado: '#b5402f', sombrero: '#e5b332' },
     piezas: [{ en: 'manoI', forma: 'caja', color: '#c9c2b0', pos: [0, -.16, .02], tam: [.22, .2, .12] }, { en: 'manoI', forma: 'caja', color: '#3a3a42', pos: [0, -.15, .085], tam: [.12, .1, .02] }, { en: 'manoI', forma: 'cilindro', color: '#8f8a80', pos: [.09, .06, 0], tam: [.015, .3, .015], lados: 4 }] },
   { nombre: 'Doctor Senda', tipo: 'personaje', descripcion: 'Alto, encorvado y demasiado amable. Colecciona relojes parados.', alto: 1.95,
-    cuerpo: { cabeza: 1, ancho: .8, barriga: 0, piernas: 1.2, encorvado: .55, pelo: 'calvo', flequillo: false, barba: 'larga', sombrero: 'ninguno', gafas: true, arriba: 'abrigo', abajo: 'pantalon', calzado: 'zapatos' },
+    cuerpo: { cabeza: 1, ancho: .8, barriga: 0, piernas: 1.2, encorvado: .55, pelo: 'calvo', flequillo: false, barba: 'larga', sombrero: 'ninguno', gafas: true, arriba: 'abrigo', abajo: 'pantalon', calzado: 'zapatos', gesto: 'picaro', nariz: 1.6, cejas: 'pobladas' },
     colores: { piel: '#d8b59c', pelo: '#d9d4c8', arriba: '#4a2f4f', interior: '#e8dcc0', abajo: '#2b2633', calzado: '#1e1a20', sombrero: '#222222' },
     piezas: [{ en: 'manoD', forma: 'cilindro', color: '#6b4630', pos: [0, -.36, .06], tam: [.035, .8, .035], lados: 5 }, { en: 'manoD', forma: 'esfera', color: '#d9b45a', pos: [0, .06, .06], tam: [.09, .09, .09] }, { en: 'pecho', forma: 'cilindro', color: '#e6bf5b', pos: [.07, -.06, .01], tam: [.08, .02, .08], giro: [90, 0, 0] }] },
   { nombre: 'Ciervo pálido', tipo: 'animal', descripcion: 'Aparece cuando alguien miente. Las puntas de las astas alumbran.', alto: 1.25,

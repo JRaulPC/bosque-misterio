@@ -16,6 +16,12 @@ globalThis.crearPixel = T => {
       ['relieve', 'Relieve de la pintura', 'n', [0, 1, .05], .35],
       ['nitidez', 'Nitidez del personaje y las pistas', 'n', [0, 1, .05], .8, 'Trazo fino y contorno para lo importante. 0 = se funde con el cuadro.'],
     ]],
+    ['Aerógrafo', [
+      ['aero', 'Cantidad de aerógrafo', 'n', [0, 1, .05], 0, '0 = sin aerógrafo. Difumina los bordes como pintura pulverizada.'],
+      ['difuso', 'Difuminado, en metros', 'n', [.02, 1, .02], .3],
+      ['estela', 'Estela, en metros', 'n', [0, 4, .1], 1.2, 'El personaje y las pistas se deshacen hacia arriba.'],
+      ['grano', 'Grano y tela', 'n', [0, 1, .05], .5],
+    ]],
     ['Agua', [
       ['aguaColor', 'Color', 'color', 0, '#2f5a68'],
       ['reflejo', 'Reflejo', 'n', [0, 1, .05], .65],
@@ -73,6 +79,7 @@ globalThis.crearPixel = T => {
     'Última luz': { ...PINTADO, trazo: .5, largo: 2.6, fundir: .65, vibra: .8, relieve: .5, luzColor: '#ffb066', luzFuerza: 3.3, luzGiro: 60, ambienteColor: '#9181cc', ambienteFuerza: 2, lamparas: 1, nieblaColor: '#e3b5b0', niebla: .4, nieblaAltura: 2, halo: .5, saturacion: 1.1, contraste: 1.05, tinteColor: '#47296e', tinte: .5, aguaColor: '#8a7fa8', reflejo: .85, ondas: .4 },
     'Noche pintada': { ...PINTADO, trazo: .5, largo: 3.4, fundir: .6, vibra: .55, relieve: .4, luzColor: '#8fb2ea', luzFuerza: 1.8, ambienteColor: '#4b62a0', ambienteFuerza: 1.7, lamparas: 1.7, nieblaColor: '#56789a', niebla: .5, nieblaAltura: 2, cierre: 30, halo: .9, saturacion: 1.05, contraste: 1.15, tinteColor: '#1b1c58', tinte: .5, aguaColor: '#24466e', reflejo: .85, ondas: .45 },
     'Píxel y pincel': { ...PINTADO, alto: 270, pincel: .75, trazo: .5, largo: 2.6, fundir: .45, vibra: .5, relieve: .2, pasos: 5, contorno: .25, tramado: .3, niveles: 14, luzColor: '#ffe6b8', luzFuerza: 2.6, luzGiro: 140, ambienteColor: '#7f97cc', ambienteFuerza: 2.1, lamparas: .9, nieblaColor: '#9fb9c4', niebla: .4, halo: .4, saturacion: 1.25, tinteColor: '#2c2a6a', tinte: .4, aguaColor: '#3f7288', reflejo: .7, ondas: .5 },
+    Aerógrafo: { ...PINTADO, alto: 1080, pincel: 0, aero: 1, difuso: .36, estela: 2.4, grano: .6, nitidez: .7, cuadros: 0, luzColor: '#efe9a0', luzFuerza: 2.9, luzGiro: 140, ambienteColor: '#9a96d8', ambienteFuerza: 1.3, lamparas: .6, nieblaColor: '#1c2229', niebla: .4, nieblaAltura: 1.5, cierre: 21, halo: .5, saturacion: .75, contraste: 1.4, tinteColor: '#141a26', tinte: .6, aguaColor: '#8f92d6', reflejo: .3, ondas: .25 },
     'Noche en el claro': {},
     Diorama: { alto: 360, contorno: .85, arista: .6, pasos: 3, luzColor: '#ffe2b8', luzFuerza: 3, luzGiro: 140, ambienteColor: '#8fb0c9', ambienteFuerza: 2, lamparas: .7, nieblaColor: '#a9c4bd', niebla: .28, nieblaAltura: 1.2, cierre: 30, capas: 0, halo: .3, tramado: 0, niveles: 0, saturacion: 1.25, inclinacion: 36, zoom: 23 },
     Cartucho: { alto: 180, paleta: 'Abeto', colores: colores('Abeto'), tramado: .6, pasos: 3, contorno: .75, arista: .2, luzFuerza: 2.4, ambienteFuerza: 1.9, cuadros: 6, capas: 4, zoom: 17, tinte: .1 },
@@ -124,7 +131,7 @@ globalThis.crearPixel = T => {
     let E = BASE, escala = 1, ancho = 1, alto = 1
     const matNormal = new T.MeshNormalMaterial()
     // Lo destacado se dibuja otra vez sobre las normales, solo en el canal alfa.
-    const matMarca = new T.ShaderMaterial({ vertexShader: 'void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'void main(){ gl_FragColor = vec4(0., 0., 0., .5); }',
+    const matMarca = new T.ShaderMaterial({ vertexShader: '#include <common>\n#include <skinning_pars_vertex>\nvoid main(){\n#include <skinbase_vertex>\n#include <begin_vertex>\n#include <skinning_vertex>\n#include <project_vertex>\n}', fragmentShader: 'void main(){ gl_FragColor = vec4(0., 0., 0., .5); }',
       blending: T.CustomBlending, blendSrc: T.ZeroFactor, blendDst: T.OneFactor, blendSrcAlpha: T.OneFactor, blendDstAlpha: T.ZeroFactor, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })
     const MARCA = 'float marca(vec2 p){ return step(abs(texture2D(tNormal, (floor(p) + .5) / res).a - .5), .1); }'
     const VS = 'void main(){ gl_Position = vec4(position.xy, 0., 1.); }'
@@ -134,8 +141,9 @@ globalThis.crearPixel = T => {
     const rtNormal = new T.WebGLRenderTarget(4, 4, { minFilter: T.NearestFilter, magFilter: T.NearestFilter })
     const rtMedio = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, minFilter: T.NearestFilter, magFilter: T.NearestFilter, depthBuffer: false })
     const rtPintura = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, minFilter: T.NearestFilter, magFilter: T.NearestFilter })
+    const rtAero = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, minFilter: T.NearestFilter, magFilter: T.NearestFilter, depthBuffer: false })
     const rtFinal = new T.WebGLRenderTarget(4, 4, { minFilter: T.NearestFilter, magFilter: T.NearestFilter, depthBuffer: false })
-    const U = Object.fromEntries(['contorno', 'arista', 'niebla', 'nieblaAltura', 'cierre', 'capas', 'halo', 'tramado', 'niveles', 'saturacion', 'contraste', 'tinte', 'pincel', 'largo', 'fundir', 'vibra', 'relieve', 'nitidez'].map(k => [k, { value: 0 }]))
+    const U = Object.fromEntries(['contorno', 'arista', 'niebla', 'nieblaAltura', 'cierre', 'capas', 'halo', 'tramado', 'niveles', 'saturacion', 'contraste', 'tinte', 'pincel', 'largo', 'fundir', 'vibra', 'relieve', 'nitidez', 'aero', 'difuso', 'estela', 'grano'].map(k => [k, { value: 0 }]))
     Object.assign(U, {
       tColor: { value: rtColor.texture }, tNormal: { value: rtNormal.texture }, tHondo: { value: rtColor.depthTexture },
       res: { value: new T.Vector2() }, ancla: { value: new T.Vector2() }, inv: { value: new T.Matrix4() }, vista: { value: new T.Vector3() }, foco: { value: new T.Vector3() }, t: { value: 0 }, umbral: { value: .5 },
@@ -184,13 +192,13 @@ globalThis.crearPixel = T => {
         gl_FragColor = vec4(srgb(clamp(c, 0., 1.)), 1.);
       }` })
     const matColor = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { ...U, tex: { value: rtMedio.texture } }, vertexShader: VS, fragmentShader: `
-      uniform sampler2D tex, tNormal, tHondo; uniform vec2 res, ancla; uniform vec3 tinteColor, pal[32]; uniform int nPal; uniform float tramado, niveles, saturacion, contraste, tinte, nitidez; ${TRAMA} ${MARCA}
+      uniform sampler2D tex, tNormal, tHondo; uniform vec2 res, ancla; uniform vec3 tinteColor, pal[32]; uniform int nPal; uniform float tramado, niveles, saturacion, contraste, tinte, nitidez, aero; ${TRAMA} ${MARCA}
       void main(){
         vec2 p = floor(gl_FragCoord.xy); vec3 c = texture2D(tex, (p + .5) / res).rgb; float tr = trama(p + ancla) + .02;
         if (nitidez > 0. && marca(p) < .5) { // contorno por fuera, salvo donde algo lo tapa
           float z = texture2D(tHondo, (p + .5) / res).r, k = 0.;
           for (int i = 0; i < 4; i++) { vec2 o = p + (i == 0 ? vec2(1, 0) : i == 1 ? vec2(-1, 0) : i == 2 ? vec2(0, 1) : vec2(0, -1)); k = max(k, marca(o) * step(texture2D(tHondo, (o + .5) / res).r, z)); }
-          c = mix(c, c * .2 + tinteColor * .12, k * nitidez * .9);
+          c = mix(c, c * .2 + tinteColor * .12, k * nitidez * .9 * (1. - aero));
         }
         float l = dot(c, vec3(.3, .59, .11));
         c = mix(c, tinteColor + c * .5, tinte * pow(1. - l, 3.));
@@ -202,6 +210,38 @@ globalThis.crearPixel = T => {
           for (int i = 0; i < 32; i++) { if (i >= nPal) break; vec3 v = (c - pal[i]) * vec3(.55, .77, .4); float k = dot(v, v); if (k < mejor) { mejor = k; e = pal[i]; } }
           c = e;
         } else if (niveles > 1.) c = floor(c * (niveles - 1.) + mix(.5, tr, tramado)) / (niveles - 1.);
+        gl_FragColor = vec4(c, 1.);
+      }` })
+    // Aerógrafo: cada píxel mezcla puntos al azar de su alrededor, así el borde se deshace en grano y no en un desenfoque liso.
+    // El azar va anclado al mundo, como las pinceladas. `pm` son los píxeles que ocupa un metro.
+    const uAero = { ...U, tex: { value: null }, origen: { value: new T.Vector2() }, pm: { value: 1 } }
+    const matAero = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: uAero, vertexShader: VS, fragmentShader: `
+      uniform sampler2D tex, tNormal; uniform vec2 res, origen; uniform float pm, aero, difuso, estela, grano, nitidez; ${RUIDO} ${MARCA}
+      vec3 en(vec2 p){ return texture2D(tex, (clamp(floor(p), vec2(1), res - 2.) + .5) / res).rgb; }
+      float lum(vec3 c){ return dot(c, vec3(.3, .59, .11)); }
+      void main(){
+        vec2 p = floor(gl_FragCoord.xy), k = mod(p + origen, 911.), w = (p + origen) / pm;
+        float a0 = h(k), a1 = h(k + 31.7), a2 = h(k + 73.1), propio = 0.;
+        // Lo destacado se nota poco a poco, para que su silueta no quede recortada.
+        for (int i = 0; i < 12; i++) { float g = float(i) * 2.39996 + a0 * 6.283; propio += marca(p + vec2(cos(g), sin(g)) * sqrt((float(i) + a1) / 12.) * aero * difuso * pm * .4) / 12.; }
+        // Bordes que se pierden y se encuentran: el radio cambia de una zona a otra.
+        float r = aero * difuso * pm * (.5 + ruido(w * .45)) * (1. - .75 * nitidez * propio), s = 0.; vec3 c = vec3(0);
+        for (int i = 0; i < 40; i++) {
+          float f = (float(i) + a1) / 40., g = float(i) * 2.39996 + a0 * 6.283, v = exp(-f * 2.5);
+          c += en(p + vec2(cos(g) * .85, sin(g) * 1.2) * sqrt(f) * r) * v; s += v;
+        }
+        c /= s;
+        // Estela: lo destacado tira de su color hacia arriba, en franjas de distinta altura.
+        if (estela > 0. && propio < 1.) {
+          float L = estela * pm * (.35 + .9 * ruido(vec2(w.x * 2.4 / max(difuso, .02), 3.))), fuerza = 0., n = 0.; vec3 e = vec3(0);
+          for (int i = 0; i < 28; i++) {
+            float d = (float(i) + a2) / 28.; vec2 q = p + vec2((a0 - .5) * difuso * .5 * pm, -d * L);
+            if (q.y > 0. && marca(q) > .5) { vec3 x = en(q); float v = (1. - d) * (.15 + lum(x)); e += x * v; n += v; fuerza = max(fuerza, 1. - d); }
+          }
+          if (n > 0.) { e /= n; c = mix(c, max(c, e * 1.15), fuerza * aero * (1. - propio)); }
+        }
+        float tela = ruido(vec2(k.x * .8, k.y * .22)) + ruido(vec2(k.x * .22, k.y * .8)) - 1.;
+        c += grano * aero * ((a2 - .5) * .1 + tela * .07) * (.35 + lum(c));
         gl_FragColor = vec4(c, 1.);
       }` })
     const matAmplia = new T.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: VS, uniforms: { tex: { value: rtFinal.texture }, res: { value: new T.Vector2() }, esc: { value: 1 }, resto: { value: new T.Vector2() } },
@@ -312,13 +352,13 @@ globalThis.crearPixel = T => {
       // El tamaño del píxel es siempre entero; si el hueco es pequeño se ve menos bosque, no otro píxel.
       escala = Math.max(1, Math.round(hh / E.alto))
       ancho = Math.ceil(w / escala) + 3; alto = Math.ceil(hh / escala) + 3
-      if (rtColor.width !== ancho || rtColor.height !== alto) for (const r of [rtColor, rtNormal, rtMedio, rtPintura, rtFinal, ...(lago ? [rtReflejo] : [])]) r.setSize(ancho, alto)
+      if (rtColor.width !== ancho || rtColor.height !== alto) for (const r of [rtColor, rtNormal, rtMedio, rtPintura, rtAero, rtFinal, ...(lago ? [rtReflejo] : [])]) r.setSize(ancho, alto)
       U.res.value.set(ancho, alto); matAmplia.uniforms.res.value.set(ancho, alto); matAmplia.uniforms.esc.value = escala
     }
     function aplicar(estilo) {
       E = estilo
       for (const k in U) if (typeof E[k] === 'number') U[k].value = E[k]
-      U.nitidez.value = E.pincel > 0 ? E.nitidez : 0
+      U.nitidez.value = E.pincel > 0 || E.aero > 0 ? E.nitidez : 0
       U.nieblaColor.value.set(E.nieblaColor)
       const crudo = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16) / 255)
       U.tinteColor.value.setRGB(...crudo(E.tinteColor), T.LinearSRGBColorSpace)
@@ -361,7 +401,12 @@ globalThis.crearPixel = T => {
       escena.overrideMaterial = null; escena.background = fondo; R.shadowMap.autoUpdate = true
       cuadro.material = matFinal; R.setRenderTarget(rtMedio); R.render(pase, camPase)
       if (E.pincel > 0) pintar(u, pa, pb)
-      matColor.uniforms.tex.value = (E.pincel > 0 ? rtPintura : rtMedio).texture
+      let dibujo = E.pincel > 0 ? rtPintura : rtMedio
+      if (E.aero > 0) {
+        uAero.tex.value = dibujo.texture; uAero.origen.value.set(pa, pb); uAero.pm.value = 1 / u
+        cuadro.material = matAero; R.setRenderTarget(rtAero); R.render(pase, camPase); dibujo = rtAero
+      }
+      matColor.uniforms.tex.value = dibujo.texture
       cuadro.material = matColor; R.setRenderTarget(rtFinal); R.render(pase, camPase)
       cuadro.material = matAmplia; R.setRenderTarget(null); R.render(pase, camPase)
     }

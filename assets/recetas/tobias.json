@@ -16,7 +16,10 @@
   "gafas": false,
   "arriba": "abrigo",
   "abajo": "pantalon",
-  "calzado": "botas"
+  "calzado": "botas",
+  "gesto": "triste",
+  "ojos": 1.2,
+  "nariz": 0.7
  },
  "colores": {
   "piel": "#e8bb97",

@@ -1,6 +1,6 @@
 # Bosque misterio
 
-Nombre provisional. Un mundo de misterios en 3D pixelado e isométrico.
+Nombre provisional. Un mundo de misterios en 3D isométrico, pintado con aerógrafo.
 
 - **[CIMIENTOS.md](CIMIENTOS.md)**: qué construimos, qué está decidido y en qué orden.
 - **[referencias/](referencias/README.md)**: banco de referencias visuales.

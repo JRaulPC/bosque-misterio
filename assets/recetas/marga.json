@@ -5,11 +5,11 @@
  "descripcion": "Guardabosques veterana. Conoce todos los senderos menos uno.",
  "alto": 1.66,
  "cuerpo": {
-  "cabeza": 1.2,
-  "ancho": 1.15,
-  "barriga": 0.2,
-  "piernas": 0.95,
-  "encorvado": 0.1,
+  "cabeza": 1.5,
+  "ancho": 1.35,
+  "barriga": 0.3,
+  "piernas": 0.75,
+  "encorvado": 0,
   "pelo": "coleta",
   "flequillo": false,
   "barba": "ninguna",
@@ -17,7 +17,11 @@
   "gafas": false,
   "arriba": "chaqueta",
   "abajo": "pantalon",
-  "calzado": "botas"
+  "calzado": "botas",
+  "gesto": "amable",
+  "cinturon": true,
+  "nariz": 1.15,
+  "cejas": "pobladas"
  },
  "colores": {
   "piel": "#c98f6b",
@@ -26,7 +30,8 @@
   "interior": "#e6d3a4",
   "abajo": "#6b5a41",
   "calzado": "#3b2820",
-  "sombrero": "#8a6a3f"
+  "sombrero": "#8a6a3f",
+  "ojos": "#2f4a35"
  },
  "piezas": [
   {
@@ -114,17 +119,17 @@
    "en": "manoD"
   },
   {
-   "forma": "caja",
+   "forma": "esfera",
    "color": "#ffcf4d",
    "pos": [
-    0.09,
+    0.1,
     0.02,
-    0
+    0.0
    ],
    "tam": [
-    0.05,
-    0.06,
-    0.03
+    0.085,
+    0.095,
+    0.05
    ],
    "giro": [
     0,

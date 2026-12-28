@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Cambia de estilo y de personaje con el juego en marcha, con lo que haya en las carpetas del proyecto.
 ## Solo existe al jugar desde el editor: en el juego exportado se quita solo.
 ##
-## Q / E estilo · Z / C personaje · V pega un estilo copiado del laboratorio · H esconde el panel
+## Q / E estilo · Z / C personaje · T / G gesto · V pega un estilo copiado del laboratorio · H esconde el panel
 
 const ESTILOS := "res://estilos"
 const MODELOS := "res://assets/modelos"
@@ -18,6 +18,8 @@ var _caminan := {}
 var _panel: PanelContainer
 var _texto_estilo: Label
 var _texto_personaje: Label
+var _texto_gesto: Label
+var _gesto := ""
 var _aviso: Label
 
 
@@ -38,6 +40,8 @@ func _unhandled_key_input(evento: InputEvent) -> void:
 		KEY_E: cambiar_estilo(1)
 		KEY_Z: cambiar_personaje(-1)
 		KEY_C: cambiar_personaje(1)
+		KEY_T: cambiar_gesto(-1)
+		KEY_G: cambiar_gesto(1)
 		KEY_V: pegar(DisplayServer.clipboard_get())
 		KEY_H: _panel.visible = not _panel.visible
 
@@ -56,6 +60,15 @@ func cambiar_personaje(paso: int) -> void:
 		return
 	_personaje = _vecino(lista, _personaje, paso)
 	caminante.cambiar_modelo((load(_personaje) as PackedScene).instantiate())
+	_gesto = ""
+	_mostrar()
+
+
+func cambiar_gesto(paso: int) -> void:
+	var lista: Array[String] = [""]
+	lista.append_array(caminante.gestos())
+	_gesto = _vecino(lista, _gesto, paso)
+	caminante.gesto(_gesto)
 	_mostrar()
 
 
@@ -125,6 +138,7 @@ func _mostrar(aviso := "") -> void:
 	var receta := "%s/%s.json" % [RECETAS, _personaje.get_file().get_basename()]
 	_texto_personaje.text = Estilo.nombre(receta if FileAccess.file_exists(receta) else _personaje)
 	_texto_personaje.tooltip_text = _personaje
+	_texto_gesto.text = _gesto.capitalize() if _gesto != "" else "Ninguno"
 	_aviso.text = aviso
 	_aviso.visible = aviso != ""
 
@@ -147,6 +161,7 @@ func _montar() -> void:
 	_panel.add_child(filas)
 	_texto_estilo = _fila(filas, "Estilo", "Q", "E", cambiar_estilo, k)
 	_texto_personaje = _fila(filas, "Personaje", "Z", "C", cambiar_personaje, k)
+	_texto_gesto = _fila(filas, "Gesto", "T", "G", cambiar_gesto, k)
 	var ayuda := Label.new()
 	ayuda.text = "Rueda o + / − acerca y aleja\nV pega un estilo del laboratorio · H esconde esto"
 	ayuda.modulate.a = 0.7

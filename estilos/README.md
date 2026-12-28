@@ -8,6 +8,7 @@ Es el contrato entre el laboratorio y el juego: Godot lee estos mismos valores, 
 |---|---|
 | `pincel`, `trazo`, `largo`, `fundir`, `vibra`, `relieve` | Pinceladas: cantidad, tamaño en metros, forma, mezcla entre elementos, colores sueltos y relieve. Con `pincel` 0 no hay |
 | `nitidez` | Cuánto respeta la pintura al personaje y a las pistas: trazo fino, contorno y menos niebla |
+| `aero`, `difuso`, `estela`, `grano` | Aerógrafo: cantidad, difuminado y estela en metros, y grano de tela. Con `aero` 0 no hay. En el juego, el difuminado y la estela se ajustan al zoom |
 | `aguaColor`, `reflejo`, `ondas` | Agua |
 | `alto`, `estable`, `cuadros` | Resolución vertical, estabilización y ritmo de la animación |
 | `zoom`, `inclinacion`, `giro` | Encuadre: metros visibles y grados |

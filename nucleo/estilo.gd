@@ -3,6 +3,7 @@ class_name Estilo
 
 const BASE := {
 	"pincel": 0.0, "trazo": 0.45, "largo": 3.0, "fundir": 0.5, "vibra": 0.4, "relieve": 0.35, "nitidez": 0.8,
+	"aero": 0.0, "difuso": 0.3, "estela": 1.2, "grano": 0.5,
 	"aguaColor": "#2f5a68", "reflejo": 0.65, "ondas": 0.5,
 	"alto": 270.0, "estable": true, "cuadros": 10.0, "zoom": 19.0, "inclinacion": 32.0, "giro": 45.0, "pasos": 4.0, "contorno": 0.0, "arista": 0.0,
 	"luzColor": "#9db8e8", "luzFuerza": 1.7, "luzGiro": 100.0, "ambienteColor": "#4a6a86", "ambienteFuerza": 1.5, "lamparas": 1.3,

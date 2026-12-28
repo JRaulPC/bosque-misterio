@@ -21,6 +21,7 @@ Si es un vídeo, una web o un sonido, vale con el enlace. Las imágenes son de s
 | Imagen | Referencia | Qué interesa | Qué decide |
 |---|---|---|---|
 | Sin imagen | [Claude Monet](color-y-luz/claude-monet.md)<br>Claude Monet | Que los elementos se entremezclen como en un cuadro impresionista, unido al low poly y con algo de pixel art. | pinceladas, mezcla entre elementos, agua |
+| <img src="color-y-luz/aerografo-vaca-y-figura.png" width="220" alt=""> | [Vaca y figura al aerógrafo](color-y-luz/aerografo-vaca-y-figura.md)<br>Anónimo | Que parezca pintado con aerógrafo. Raúl quiere este estilo para el juego en general. | estilo general del juego, bordes, grano, color |
 
 ## Bosque
 

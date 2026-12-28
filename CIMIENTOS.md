@@ -4,7 +4,7 @@ Qué estamos construyendo y qué está decidido. Se cambia aquí antes que en el
 
 ## La idea
 
-Un mundo 3D pixelado e isométrico: un bosque con niebla y un punto onírico donde se resuelven misterios. Al investigar y al tocar el entorno se abren jugabilidades distintas: puzzles en 2D, puzzles en 3D, diálogos y menús.
+Un mundo 3D isométrico, pintado con aerógrafo: un bosque con niebla y un punto onírico donde se resuelven misterios. Al investigar y al tocar el entorno se abren jugabilidades distintas: puzzles en 2D, puzzles en 3D, diálogos y menús.
 
 El mundo es el anfitrión y cada mecánica se le enchufa. Así se pueden añadir ideas nuevas sin rehacer lo anterior.
 
@@ -15,7 +15,8 @@ El mundo es el anfitrión y cada mecánica se le enchufa. Así se pueden añadir
 | Motor | Godot | Acordado |
 | Trabajo | Todo lo posible desde el navegador y GitHub; el repo se baja para abrirlo en Godot | Acordado |
 | Tono | Bosque misterioso, niebla, onírico. Lugar, personajes e historia propios | Acordado |
-| Imagen | Low poly en 3D dibujado a baja resolución y ampliado | Acordado |
+| Imagen | 3D pintado con aerógrafo, a resolución completa. El píxel se abandona | Acordado |
+| Aspecto de los personajes | De plastilina: una sola masa redondeada, sin polígonos a la vista ni piezas sueltas. Con detalle, cara expresiva y repertorio de gestos | Acordado |
 | Estilo | Se busca en el laboratorio y se guarda en `estilos/` | Acordado |
 | Personajes y elementos | Se generan desde imágenes o descripciones: Claude escribe una receta y un constructor hace el modelo | Acordado |
 | Zoom | Quien juega acerca y aleja la cámara, entre un mínimo y un máximo | Acordado |
@@ -26,9 +27,10 @@ El mundo es el anfitrión y cada mecánica se le enchufa. Así se pueden añadir
 | Cómo se pide un mapa | Con ajustes en un panel de Godot, o describiéndoselo a Claude, que rellena esos mismos ajustes | Acordado |
 | Mapa como dato | El suelo deja de ser una fórmula en el código: cada mapa guarda el suyo | Acordado |
 | Qué guarda un mapa | Lo de [Mapas](#mapas) | Acordado |
-| Vía impresionista | Pinceladas a lo Monet sobre el low poly, con más o menos píxel | Acordado |
+| Casas | Construidas en Godot por tipo y semilla (`nucleo/casa.gd`), con texturas pixeladas y más nítidas que el resto del decorado. Lo demás sigue en aerógrafo | Acordado |
 | Personaje y pistas | Más nítidos que el resto, para que se lean y guíen la mirada | Acordado |
-| Estilo de partida | [Noche pintada](estilos/noche-pintada.json) | Acordado |
+| Estilo general | Pintado con aerógrafo: bordes difuminados, grano de tela y formas menos poligonales, en personajes y mundo. Sustituye a Noche pintada; los objetos se definen después | Acordado |
+| Ajustes del aerógrafo | [Aerógrafo](estilos/aerografo.json), con estela en el personaje y las pistas | Propuesto |
 | Modo de dibujo de Godot | Compatibility: funciona en más ordenadores y deja abierta la versión web | Propuesto |
 | Protagonista | Marga, la guarda del generador, de forma provisional | Abierto |
 | Reparto y primeros objetos | | Abierto |
@@ -71,8 +73,8 @@ Además, cada terreno lleva su tamaño, su nivel del agua y su semilla.
 
 ## Orden
 
-1. **Referencias y estilo.** Hecho: Noche pintada. El banco sigue creciendo.
-2. **Un claro del bosque en Godot** con ese estilo: cámara, píxel, niebla, luz y caminar. Montado; falta probarlo y afinarlo.
+1. **Referencias y estilo.** Hecho: aerógrafo, en el taller y en Godot. El banco sigue creciendo.
+2. **Un claro del bosque en Godot** con ese estilo: cámara, aerógrafo, niebla, luz y caminar. Montado; falta probarlo y afinarlo.
 3. **Herramientas de mapas:** el mapa como dato, el generador y el editor, por ese orden.
 4. **Un misterio pequeño** con un diálogo y un puzzle 2D, para probar el enchufe.
 5. **Ampliar el mundo.**

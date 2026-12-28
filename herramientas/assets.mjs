@@ -5,6 +5,8 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as T from 'three'
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js'
+import '../taller/plastilina.js'
+import '../taller/persona.js'
 import '../taller/asset.js'
 
 // GLTFExporter espera la API de archivos del navegador.

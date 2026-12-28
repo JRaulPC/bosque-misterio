@@ -5,7 +5,7 @@ extends CharacterBody3D
 
 @export var paso := 2.4
 @export var deprisa := 4.6
-## Nodo con el modelo y sus animaciones "quieto" y "caminar".
+## Nodo con el modelo y sus animaciones "quieto" y "caminar". Si además tiene "correr", la usa al ir deprisa.
 @export var modelo: Node3D
 
 var _suelo: Terreno
@@ -13,6 +13,7 @@ var _pintor: Pintor
 var _anima: AnimationPlayer
 var _pasarelas: Array = []
 var _tiempo := 0.0
+var _gesto := ""
 
 
 func _ready() -> void:
@@ -37,7 +38,25 @@ func cambiar_modelo(nuevo: Node3D) -> void:
 func _animar() -> void:
 	_anima = modelo.find_child("AnimationPlayer", true, false)
 	_anima.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	# Lo que una animación no mueve vuelve a su sitio: sin esto quedarían restos del gesto anterior.
+	_anima.deterministic = true
+	_anima.animation_finished.connect(func(_nombre: StringName) -> void: _gesto = "")
+	_gesto = ""
 	_anima.play("quieto")
+
+
+## Los gestos que sabe hacer este modelo, además de estar quieto, caminar y correr.
+func gestos() -> Array[String]:
+	var lista: Array[String] = []
+	for a in _anima.get_animation_list():
+		if a not in ["quieto", "caminar", "correr", "RESET"]:
+			lista.append(a)
+	return lista
+
+
+## Hace un gesto. Los de una vez vuelven solos a "quieto"; los demás siguen hasta que camine o se pida "".
+func gesto(nombre: String) -> void:
+	_gesto = nombre if _anima.has_animation(nombre) else ""
 
 
 func _physics_process(delta: float) -> void:
@@ -66,10 +85,13 @@ func mover(mando: Vector2, corre: bool, delta: float) -> void:
 	var anda := recorrido > 0.2 * delta and mando.length() > 0.05
 	if anda:
 		modelo.rotation.y = lerp_angle(modelo.rotation.y, atan2(rumbo.x, rumbo.z), 1.0 - exp(-12.0 * delta))
-	var anim := "caminar" if anda else "quieto"
+	var corriendo := anda and corre and _anima.has_animation("correr")
+	if anda:
+		_gesto = ""
+	var anim := "correr" if corriendo else "caminar" if anda else _gesto if _gesto != "" else "quieto"
 	if _anima.current_animation != anim:
-		_anima.play(anim, 0.15)
-	_anima.speed_scale = 1.45 if anda and corre else 1.0
+		_anima.play(anim, 0.15 if anda else 0.25)
+	_anima.speed_scale = 1.45 if anda and corre and not corriendo else 1.0
 
 
 func _process(_delta: float) -> void:
