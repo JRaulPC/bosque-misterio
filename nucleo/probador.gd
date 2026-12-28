@@ -148,7 +148,7 @@ func _montar() -> void:
 	_texto_estilo = _fila(filas, "Estilo", "Q", "E", cambiar_estilo, k)
 	_texto_personaje = _fila(filas, "Personaje", "Z", "C", cambiar_personaje, k)
 	var ayuda := Label.new()
-	ayuda.text = "V pega un estilo del laboratorio · H esconde esto"
+	ayuda.text = "Rueda o + / − acerca y aleja\nV pega un estilo del laboratorio · H esconde esto"
 	ayuda.modulate.a = 0.7
 	filas.add_child(ayuda)
 	_aviso = Label.new()

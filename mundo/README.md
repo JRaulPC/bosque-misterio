@@ -9,6 +9,8 @@
 
 Se camina con las flechas, WASD o un mando. Con Mayúsculas se va deprisa.
 
+La cámara se acerca y se aleja con la rueda, dos dedos o un pellizco en el panel táctil, **+** y **−**, o los botones superiores del mando. Los límites están en **Pintor > Zoom**: metros de alto que se ven, de 8 a 28. El estilo decide con cuánto se empieza.
+
 ## Colocar cosas
 
 Abre `mundo/claro.tscn`. En el editor se ve sin pintar; la pintura aparece al jugar.

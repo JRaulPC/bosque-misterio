@@ -18,7 +18,8 @@ El mundo es el anfitrión y cada mecánica se le enchufa. Así se pueden añadir
 | Imagen | Low poly en 3D dibujado a baja resolución y ampliado | Acordado |
 | Estilo | Se busca en el laboratorio y se guarda en `estilos/` | Acordado |
 | Personajes y elementos | Se generan desde imágenes o descripciones: Claude escribe una receta y un constructor hace el modelo | Acordado |
-| Cámara | Isométrica y fija, con cada lugar compuesto como un cuadro | Propuesto |
+| Zoom | Quien juega acerca y aleja la cámara, entre un mínimo y un máximo | Acordado |
+| Ángulo de cámara | Isométrico y fijo, con cada lugar compuesto como un cuadro | Propuesto |
 | Destino | PC primero | Propuesto |
 | Vía impresionista | Pinceladas a lo Monet sobre el low poly, con más o menos píxel | Acordado |
 | Personaje y pistas | Más nítidos que el resto, para que se lean y guíen la mirada | Acordado |

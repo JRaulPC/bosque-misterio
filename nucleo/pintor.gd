@@ -20,12 +20,20 @@ const MAX_PINCELADAS := 60000
 @export var seguir: Node3D
 ## Punto que se mira si no se sigue a nadie.
 @export var foco := Vector3(-1.5, 0, 3)
+@export_group("Zoom")
+## Lo más cerca: metros de alto que se ven.
+@export_range(4.0, 60.0, 0.5) var metros_min := 8.0
+## Lo más lejos: metros de alto que se ven.
+@export_range(4.0, 60.0, 0.5) var metros_max := 28.0
 
 var estilo: Dictionary
 var derecha := Vector3.RIGHT
 ## Tiempo a saltos, según los cuadros por segundo del estilo. Lo usan las animaciones.
 var tiempo := 0.0
+## Metros de alto que se ven ahora. Empieza en el zoom del estilo.
+var metros := 0.0
 
+var _metros_meta := 0.0
 var _reloj := 0.0
 var _mundo: SubViewport
 var _datos: SubViewport
@@ -48,6 +56,8 @@ var _res := Vector2i.ZERO
 func _ready() -> void:
 	add_to_group("pintor")
 	estilo = Estilo.leer(archivo_estilo)
+	metros = clampf(estilo.zoom, metros_min, metros_max)
+	_metros_meta = metros
 	if seguir:
 		foco = seguir.global_position
 	var mundo := get_viewport().find_world_3d()
@@ -80,9 +90,37 @@ func _ready() -> void:
 
 ## Cambia de estilo con el juego en marcha.
 func cargar(ruta: String) -> void:
+	var antes: float = estilo.zoom
 	archivo_estilo = ruta
 	estilo = Estilo.leer(ruta)
+	# Cada estilo trae su encuadre; se respeta lo que se haya acercado o alejado.
+	acercar(antes / estilo.zoom)
 	aplicar()
+
+
+## Acerca (más de 1) o aleja (menos de 1), sin pasar de los límites.
+func acercar(factor: float) -> void:
+	_metros_meta = clampf(_metros_meta / factor, metros_min, metros_max)
+
+
+## Rueda, panel táctil (dos dedos o pellizco), teclas + y −, y botones superiores del mando.
+func _unhandled_input(evento: InputEvent) -> void:
+	if evento is InputEventMagnifyGesture:
+		acercar(maxf(evento.factor, 0.1))
+	elif evento is InputEventPanGesture:
+		acercar(exp(-evento.delta.y * 0.04))
+	elif evento is InputEventMouseButton and evento.pressed:
+		match evento.button_index:
+			MOUSE_BUTTON_WHEEL_UP: acercar(1.1)
+			MOUSE_BUTTON_WHEEL_DOWN: acercar(1.0 / 1.1)
+	elif evento is InputEventKey and evento.pressed:
+		match evento.keycode:
+			KEY_PLUS, KEY_EQUAL, KEY_KP_ADD: acercar(1.1)
+			KEY_MINUS, KEY_KP_SUBTRACT: acercar(1.0 / 1.1)
+	elif evento is InputEventJoypadButton and evento.pressed:
+		match evento.button_index:
+			JOY_BUTTON_RIGHT_SHOULDER: acercar(1.25)
+			JOY_BUTTON_LEFT_SHOULDER: acercar(1.0 / 1.25)
 
 
 ## Pone los materiales del mundo a un nodo y a todo lo que cuelga de él.
@@ -168,6 +206,9 @@ func _process(delta: float) -> void:
 	tiempo = floorf(_reloj * estilo.cuadros) / estilo.cuadros if estilo.cuadros > 0 else _reloj
 	if seguir:
 		foco = foco.lerp(seguir.global_position, 1.0 - exp(-3.0 * delta))
+	metros = lerpf(metros, _metros_meta, 1.0 - exp(-10.0 * delta))
+	if absf(metros - _metros_meta) < 0.01:
+		metros = _metros_meta
 	var pantalla := Vector2(get_viewport().get_visible_rect().size)
 	# El tamaño del píxel es siempre entero; si el hueco es pequeño se ve menos mundo, no otro píxel.
 	var escala := maxf(1.0, roundf(pantalla.y / estilo.alto))
@@ -175,7 +216,7 @@ func _process(delta: float) -> void:
 
 	var inc := deg_to_rad(estilo.inclinacion)
 	var giro := deg_to_rad(estilo.giro)
-	var u: float = estilo.zoom / estilo.alto # metros por píxel
+	var u: float = metros / estilo.alto # metros por píxel
 	var adelante := Vector3(-sin(giro) * cos(inc), -sin(inc), -cos(giro) * cos(inc))
 	derecha = Vector3(cos(giro), 0, -sin(giro))
 	var arriba := derecha.cross(adelante)
