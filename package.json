@@ -5,7 +5,8 @@
   "scripts": {
     "postinstall": "node --input-type=commonjs -e \"require('fs').writeFileSync('node_modules/.gdignore', '')\"",
     "assets": "node herramientas/assets.mjs",
-    "banco": "node herramientas/banco.mjs"
+    "banco": "node herramientas/banco.mjs",
+    "juego": "node herramientas/juego.mjs"
   },
   "devDependencies": { "three": "0.180.0" }
 }
