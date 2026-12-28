@@ -22,6 +22,8 @@ El mundo es el anfitrión y cada mecánica se le enchufa. Así se pueden añadir
 | Zoom | Quien juega acerca y aleja la cámara, entre un mínimo y un máximo | Acordado |
 | Ángulo de cámara | Isométrico y fijo, con cada lugar compuesto como un cuadro | Propuesto |
 | Destino | PC primero | Propuesto |
+| Interacciones que no pausan | Botón sobre la cosa al acercarse y, al usarlo, una viñeta abajo a la derecha: el personaje ampliado y el texto sobre un rectángulo amarillo, con opacidad degradada y grano sutiles. Lo primero es que se lea al 100 % | Acordado |
+| Letra de la viñeta y tecla | Fraunces, y F o el botón A del mando | Propuesto |
 | Herramientas de mapas | Dentro de Godot, como plugin: un generador que rellena el mapa y un editor para retocarlo | Acordado |
 | Editor de objetos | En la web, ampliando el generador de assets | Acordado |
 | Cómo se pide un mapa | Con ajustes en un panel de Godot, o describiéndoselo a Claude, que rellena esos mismos ajustes | Acordado |

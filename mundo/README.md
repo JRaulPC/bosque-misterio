@@ -30,6 +30,7 @@ Abre `mundo/claro.tscn`. En el editor se ve sin pintar; la pintura aparece al ju
 - **Casas:** añade un nodo `Casa` dentro de `Pueblo` y elige **Tipo** (piedra, entramado, troncos, encalada, torre, paja, granero u hórreo), **Semilla** y **Habitada**. Trae su propio cuerpo: no lo metas en `solido`. La puerta mira a +z y el suelo bajo ella conviene que sea llano.
 - **Objetos:** arrastra un modelo de `assets/modelos` a la escena, dentro de `Pueblo`. Para que corte el paso, añádelo al grupo `solido` (pestaña **Nodo > Grupos**).
 - **Pistas:** ponlas dentro de `Pistas` y en el grupo `destacado`, para que se vean nítidas.
+- **Texto al mirar algo:** añade dentro de la cosa un nodo `Investigable` y escribe sus **Lineas**, una por pantalla. **Alcance** es a cuántos metros sale el botón y **Altura**, dónde. Ejemplo: `Pistas/Cabina` en `mundo/pueblo.tscn`. La escena necesita los nodos `Interactor` y `Vineta`: los mapas nuevos ya los traen.
 - **Luces:** duplica una de `Luces`. Hay sitio para ocho con halo a la vez.
 - **Plantas:** cada nodo de `Plantas` siembra una clase de planta. Cambia la cantidad o la semilla y pulsa **Volver a sembrar**: busca sitios nuevos según la capa de plantas del mapa. Hazlo también si mueves una casa. Si no lo pulsas, cada planta se queda donde está.
 - **Suelo, camino y agua:** están en el mapa, `mundo/mapas/claro.res`. Todavía no se pueden pintar: falta el editor de mapas. En `Terreno`, **Rehacer** vuelve a dibujar el mapa y apoya las plantas en él.

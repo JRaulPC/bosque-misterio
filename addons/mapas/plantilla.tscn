@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://nucleo/interactor.gd" id="interactor"]
+[ext_resource type="Script" path="res://nucleo/vineta.gd" id="vineta"]
 [ext_resource type="Script" path="res://nucleo/terreno.gd" id="1"]
 [ext_resource type="Script" path="res://nucleo/caminante.gd" id="2"]
 [ext_resource type="PackedScene" path="res://assets/modelos/marga.glb" id="3"]
@@ -48,3 +50,10 @@ seguir = NodePath("../Caminante")
 script = ExtResource("5")
 pintor = NodePath("../Pintor")
 caminante = NodePath("../Caminante")
+
+[node name="Interactor" type="CanvasLayer" parent="." node_paths=PackedStringArray("caminante")]
+script = ExtResource("interactor")
+caminante = NodePath("../Caminante")
+
+[node name="Vineta" type="CanvasLayer" parent="."]
+script = ExtResource("vineta")
