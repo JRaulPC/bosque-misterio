@@ -7,7 +7,10 @@
 <meta name="claude:search" content="Laboratorio para perfilar un estilo de 3D pixelado e isométrico y pinceladas impresionistas sobre un pueblo en el bosque, con niebla y un lago. Se ajustan pincel, agua, resolución, contornos, luz, niebla, tramado y paleta con controles, se saca una paleta de una imagen, se guardan variantes y se copia el estilo como JSON.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@600&display=swap">
 <link rel="stylesheet" href="taller.css">
+<style>.dentro .suelta-sola{display:none}</style>
 <script src="pixel.js"></script>
+<script src="linea.js"></script>
+<script src="puente.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}</script>
 </head>
 <body>
@@ -21,16 +24,16 @@
 </div>
 <aside>
   <h1>Laboratorio de estilo</h1>
-  <p>Parte de un estilo, muévelo a tu gusto y guarda lo que te convenza.</p>
-  <div class="fila" id="inicios"></div>
+  <div class="suelta-sola"><p>Parte de un estilo, muévelo a tu gusto y guarda lo que te convenza.</p>
+  <div class="fila" id="inicios"></div></div>
   <h2>Ajustes</h2>
   <div id="controles"></div>
-  <div class="fila" style="margin-top:14px"><button id="deshacer">Deshacer</button><button id="azar">Sorpréndeme</button></div>
-  <h2>Tus variantes</h2>
+  <div class="fila" style="margin-top:14px"><button id="deshacer" class="suelta-sola">Deshacer</button><button id="azar">Sorpréndeme</button></div>
+  <div class="suelta-sola"><h2>Tus variantes</h2>
   <p>Se guardan en este navegador. Con las teclas 1 a 9 saltas de una a otra para compararlas.</p>
   <input type="text" id="nombre" placeholder="Nombre de la variante" aria-label="Nombre de la variante" maxlength="40">
   <div class="fila" style="margin-top:8px"><button id="guardar" class="fuerte">Guardar variante</button></div>
-  <div id="variantes"></div>
+  <div id="variantes"></div></div>
   <h2>Llevar el estilo al juego</h2>
   <p>Copia el estilo y pégamelo en el chat, o guárdalo en la carpeta estilos del repo.</p>
   <div class="fila"><button id="copiar" class="fuerte">Copiar estilo</button><button id="aplicar">Aplicar lo pegado</button></div>
@@ -43,7 +46,7 @@ const $ = id => document.getElementById(id)
 
 // ───────── Ajustes: una sola lista de la que salen los controles, el JSON y las comprobaciones
 const Px = crearPixel(T), { PALETAS, GRUPOS, LISTA, BASE, INICIOS, colores, sanear } = Px
-const guardaLocal = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
+const guardaLocal = (k, v) => { if (DENTRO) return; try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
 const leeLocal = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }
 
 let variantes = (leeLocal('pixel-variantes') ?? []).filter?.(v => v?.estilo) ?? []
@@ -227,7 +230,7 @@ let px
 function aplicar() {
   px?.aplicar(E)
   $('texto').value = JSON.stringify(E, null, 1)
-  guardaLocal('pixel-actual', E)
+  guardaLocal('pixel-actual', E); puente.mirar()
 }
 
 const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -365,22 +368,38 @@ $('azar').onclick = () => {
   n.paleta = ['Libre', ...Object.keys(PALETAS)][Math.floor(r() * 4)]; n.colores = []
   cargar(n)
 }
+const MOVS = { quieto: 'Quieta', seguir: 'Seguir', paneo: 'Paneo' }
 const marcaMov = () => document.querySelectorAll('[data-mov]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mov === mov)))
-document.querySelectorAll('[data-mov]').forEach(b => { b.onclick = () => { mov = b.dataset.mov; marcaMov() } })
+document.querySelectorAll('[data-mov]').forEach(b => { b.onclick = () => { mov = b.dataset.mov; marcaMov(); puente.mirar() } })
 $('ocultar').onclick = () => { $('ocultar').textContent = document.body.classList.toggle('solo') ? 'Mostrar panel' : 'Ocultar panel' }
-addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !/range|checkbox/.test(e.target.type) || e.ctrlKey || e.metaKey || e.altKey) return; const v = variantes[+e.key - 1]; if (v) cargar(v.estilo) })
+addEventListener('keydown', e => { if (DENTRO || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !/range|checkbox/.test(e.target.type) || e.ctrlKey || e.metaKey || e.altKey) return; const v = variantes[+e.key - 1]; if (v) cargar(v.estilo) })
 let arrastre = null
 lienzo.addEventListener('pointerdown', e => { arrastre = e.clientX; try { lienzo.setPointerCapture(e.pointerId) } catch {} })
 lienzo.addEventListener('pointermove', e => { if (arrastre === null) return; const d = Math.round((e.clientX - arrastre) * .5); if (d) { arrastre = e.clientX; pon('giro', (E.giro - d + 360) % 360) } })
 for (const n of ['pointerup', 'pointercancel']) lienzo.addEventListener(n, () => { arrastre = null })
 lienzo.addEventListener('wheel', e => { e.preventDefault(); pon('zoom', Math.min(40, Math.max(9, E.zoom + Math.sign(e.deltaY) * .5))) }, { passive: false })
 
+// ───────── Conexión con la aplicación (index.html)
+const puente = crearPuente({
+  params: () => [...LISTA.map(([k, n, t, o]) => [`e.${k}`, n, t, o]), ['p.mov', 'Cámara', 'lista', MOVS]],
+  estado: () => ({ ...Linea.prefijar('e', E), 'p.mov': mov }),
+  poner(v, ligero) {
+    E = sanear({ ...E, ...Linea.quitar('e', v) }); mov = v['p.mov'] ?? mov
+    if (ligero) px?.aplicar(E); else aplicar()
+    sincronizar(); marcaMov()
+  },
+  pintar(t) { if (t !== null) { const dt = Math.max(0, Math.min(.1, t - reloj)); reloj = t - dt; animar(dt) } dibujar() },
+  lienzo: () => lienzo, salida: lado => [lado || 640, Math.round((lado || 640) * 9 / 16)],
+  preparar(lado) { const [w, h] = this.salida(lado), pr = Math.min(devicePixelRatio || 1, 3); Object.assign(lienzo.style, { width: `${w / pr}px`, height: `${h / pr}px` }) },
+  terminar() { lienzo.style.width = lienzo.style.height = '' },
+})
 crear(); sincronizar(); pintarVariantes(); marcaMov()
 try {
   const forma = new T.Shape(Array.from({ length: 48 }, (_, i) => { const a = i / 48 * 6.283; return new T.Vector2(Math.cos(a) * 13, Math.sin(a) * 7.6) }))
   px = Px.crear(lienzo, escena, focos, rampa, { geo: new T.ShapeGeometry(forma).rotateX(-Math.PI / 2).translate(0, 0, 13.5), y: AGUA })
   aplicar()
-  px.R.setAnimationLoop(a => { const dt = Math.min(.1, (a - antes) / 1000 || 0); antes = a; animar(dt); dibujar() })
+  px.R.setAnimationLoop(a => { const dt = Math.min(.1, (a - antes) / 1000 || 0); antes = a; if (puente.manda || !puente.activa) return; animar(dt); dibujar() })
+  puente.listo(Object.fromEntries(Object.entries(INICIOS).map(([n, e]) => [n, Linea.prefijar('e', sanear({ ...BASE, ...e }))])))
 } catch (err) { console.error(err); $('dato').textContent = 'Este navegador tiene WebGL desactivado: actívalo en sus ajustes para ver el bosque.' }
 </script>
 </body>

@@ -1,7 +1,7 @@
 class_name Vineta
 extends CanvasLayer
-## Viñeta de las interacciones que no pausan el juego: abajo a la derecha, un busto en vivo del personaje
-## y su texto sobre un rectángulo amarillo. No lee teclas ni pausa nada: quien la use llama a `avanzar()`.
+## Viñeta de las interacciones que no pausan el juego: abajo a la derecha, la imagen del personaje
+## con el ánimo de cada línea (o un busto en vivo si no tiene imágenes) y su texto sobre un rectángulo amarillo. No lee teclas ni pausa nada: quien la use llama a `avanzar()`.
 ## Se construye por código; basta un nodo en la escena.
 
 signal cerrada
@@ -46,6 +46,12 @@ var _camara: Camera3D
 var _copia: Node3D
 var _anima: AnimationPlayer
 var _lineas := PackedStringArray()
+## El ánimo de cada línea; vacío es neutro.
+var _animos := PackedStringArray()
+## De qué modelo se está hablando: junto a él están sus imágenes.
+var _ruta := ""
+## Las imágenes de esta conversación, ya preparadas para verse pequeñas.
+var _imagenes := {}
 var _indice := 0
 var _abierta := false
 var _escribiendo := false
@@ -68,12 +74,21 @@ func _ready() -> void:
 
 
 ## Abre la viñeta con este personaje y estas líneas, o sustituye lo que hubiera.
+## Una línea puede empezar por su ánimo entre corchetes, que elige la imagen: «[triste] No vuelvas.»
 func decir(modelo: Node3D, nombre: String, lineas: PackedStringArray) -> void:
 	if lineas.is_empty():
 		cerrar()
 		return
-	_lineas = lineas
+	_lineas = PackedStringArray()
+	_animos = PackedStringArray()
+	var con_animo := RegEx.create_from_string("^\\[([a-z0-9-]+)\\]\\s*")
+	for linea in lineas:
+		var m := con_animo.search(linea)
+		_animos.append(m.get_string(1) if m else "")
+		_lineas.append(linea.substr(m.get_end()) if m else linea)
 	_indice = 0
+	_ruta = modelo.scene_file_path if modelo else ""
+	_imagenes.clear()
 	_nombre.text = nombre.to_upper() if nombre != "" else ""
 	_poner_modelo(modelo)
 	var estaba := _abierta
@@ -130,6 +145,7 @@ func _mostrar_linea() -> void:
 	_escribiendo = true
 	_marca.visible = _indice + 1 < _lineas.size()
 	_hablar("hablar")
+	_poner_imagen(_animos[_indice])
 	_colocar()
 
 
@@ -146,7 +162,6 @@ func _hablar(animacion: String) -> void:
 func _entrar() -> void:
 	_raiz.position = Vector2(0, 18) * _escala
 	_raiz.modulate.a = 0.0
-	_vista.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_mover(Vector2.ZERO, 1.0, ENTRADA)
 
 
@@ -188,6 +203,7 @@ func _montar() -> void:
 	_imagen.material = ShaderMaterial.new()
 	(_imagen.material as ShaderMaterial).shader = preload("res://nucleo/sombreadores/retrato.gdshader")
 	_imagen.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_imagen.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_raiz.add_child(_imagen)
 	_nombre = _etiqueta()
 	_marca = _etiqueta()
@@ -240,12 +256,30 @@ func _luz(color: Color, fuerza: float, giro: Vector3) -> void:
 
 # ---------- Retrato ----------
 
+## La imagen de ese ánimo; si el personaje no tiene ninguna, el busto en vivo.
+func _poner_imagen(animo: String) -> void:
+	if not _imagenes.has(animo):
+		var original := Personaje.imagen_habla(_ruta, animo)
+		if original:
+			# Se ve mucho más pequeña de lo que es: sin mipmaps saldría dentada.
+			var img := original.get_image()
+			if img.is_compressed():
+				img.decompress()
+			img.generate_mipmaps()
+			_imagenes[animo] = ImageTexture.create_from_image(img)
+		else:
+			_imagenes[animo] = null
+	var suya: Texture2D = _imagenes[animo]
+	_imagen.texture = suya if suya else _vista.get_texture()
+	_vista.render_target_update_mode = SubViewport.UPDATE_DISABLED if suya else SubViewport.UPDATE_ALWAYS
+
+
 func _poner_modelo(modelo: Node3D) -> void:
 	_quitar_copia()
 	if not modelo:
 		return
 	# Una copia limpia: los materiales del mundo dependen de sus cámaras y su niebla, y aquí no sirven.
-	_copia = (load(modelo.scene_file_path) as PackedScene).instantiate() if modelo.scene_file_path != "" else modelo.duplicate()
+	_copia = (load(Personaje.ruta_habla(modelo.scene_file_path)) as PackedScene).instantiate() if modelo.scene_file_path != "" else modelo.duplicate()
 	for m: MeshInstance3D in _copia.find_children("*", "MeshInstance3D", true, false):
 		var original := m.mesh.surface_get_material(0)
 		var mat := ShaderMaterial.new()
@@ -342,8 +376,16 @@ func _colocar() -> void:
 	_placa.size = placa
 	_placa.position = abajo_derecha - placa
 	(_placa.material as ShaderMaterial).set_shader_parameter("celda", maxf(1.0, roundf(k)))
-	_imagen.size = retrato
-	_imagen.position = Vector2(_placa.position.x + hueco - retrato.x, abajo_derecha.y - retrato.y).round()
+	# Una imagen propia conserva su proporción: cabe en el sitio del retrato, centrada y apoyada abajo.
+	var cabe := retrato
+	var aumento := 1.0
+	if _imagen.texture is ImageTexture:
+		var tam := _imagen.texture.get_size()
+		aumento = maxf(tam.x / retrato.x, tam.y / retrato.y)
+		cabe = (tam / aumento).round()
+	(_imagen.material as ShaderMaterial).set_shader_parameter("radio", 1.4 * aumento)
+	_imagen.size = cabe
+	_imagen.position = Vector2(_placa.position.x + hueco - (retrato.x + cabe.x) / 2.0, abajo_derecha.y - cabe.y).round()
 	_vista.size = Vector2i(retrato)
 	var x := _placa.position.x + hueco
 	_nombre.position = Vector2(x, _placa.position.y + relleno.y)

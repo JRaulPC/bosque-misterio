@@ -1,0 +1,11 @@
+# nucleo: lo común del juego
+
+- **Probador:** `nucleo/probador.gd` cambia de estilo y de personaje al jugar desde el editor, leyendo `estilos/` y `assets/modelos`. Quien lleve `quieto` y `caminar` sirve de protagonista.
+- **Mapas:** el terreno es un dato, `mundo/mapas/*.res` (`nucleo/mapa.gd`: altura, suelo, plantas y paso, en casillas de 1 m). `Terreno` lo dibuja; quien necesite el suelo pregunta a `Terreno.mapa`. No metas formas de un lugar en el código.
+- **Interacción sin pausa:** cuelga un nodo con `nucleo/investigable.gd` de la cosa y escribe sus `lineas`. `Interactor` pone el botón y `Vineta` enseña el texto con `decir(modelo, nombre, lineas)`; los dos van en la escena, y la plantilla de mapas ya los trae. Las teclas del probador (Q E Z C T G V H), P (primera persona) y Esc (saltar cutscene) están cogidas. La tinta sobre la viñeta no baja de 7:1 de contraste.
+- **Cámara:** quien la quiere llama a `Pintor.tomar(yo)` y, al acabar, a `soltar(yo)`: si manda otro, `tomar` da falso. Para buscar el Pintor, la Viñeta o el terreno de una escena usa `Vista.primero/grupo` (el mismo viewport), no el grupo del árbol: un recuadro tiene su propio mundo.
+- **Cutscenes:** `nucleo/cinematica.gd` ejecuta una lista de `Plano` (`nucleo/plano.gd`, recursos editables en el inspector: isométrico, libre u ojos, texto, gesto, caminar y `medios`). Un `Medio` (`nucleo/medio.gd`) es una imagen o un vídeo `.ogv` a pantalla completa o en un sitio; los dibuja `nucleo/medios.gd`. Guía: `cutscenes/README.md`. Se lanza con `empezar()`, `al_usar` o `al_acercarse`; Esc o B mantenidos la saltan. Ejemplo: `mundo/prueba-camara.tscn`.
+- **Recuadro:** `nucleo/recuadro.gd` enseña en una esquina otra escena (`mostrar_escena`) u otro punto del mismo mundo (`mostrar_punto`), con `mover_vista` para acercar y girar; no pausa ni captura el ratón.
+- **Primera persona:** `nucleo/primera_persona.gd`, un nodo en la escena (ya está en `claro` y en la plantilla de mapas); P o R3 entran y salen. Usa `Pintor.tomar`: una cutscene la saca y la devuelve al acabar.
+- **Color en Godot:** en Compatibility, `ALBEDO` y `EMISSION` van en sRGB y `FOG` en lineal. Usa `SALIDA` y `SALIDA_SRGB` de `color.gdshaderinc`.
+- **Aerógrafo:** `nucleo/sombreadores/aerografo.gdshader` repite el de `taller/pixel.js`: un cambio va en los dos.

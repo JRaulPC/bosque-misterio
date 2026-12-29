@@ -37,7 +37,7 @@
 [ext_resource type="PackedScene" uid="uid://cf8b8uft8giy2" path="res://assets/modelos/nenufar-crema.glb" id="35_jgasp"]
 [ext_resource type="PackedScene" uid="uid://cfndtfs0kvih7" path="res://assets/modelos/nenufar-claro.glb" id="36_qy28i"]
 [ext_resource type="Script" uid="uid://dovrjdmh48d3i" path="res://nucleo/caminante.gd" id="37_h50da"]
-[ext_resource type="PackedScene" uid="uid://cjqkt5fx15sq5" path="res://assets/modelos/marga.glb" id="38_dowfu"]
+[ext_resource type="PackedScene" uid="uid://cjqkt5fx15sq5" path="res://personajes/marga/modelo.glb" id="38_dowfu"]
 [ext_resource type="Script" uid="uid://r46msb0qump8" path="res://nucleo/pintor.gd" id="39_ydmwl"]
 [ext_resource type="Script" uid="uid://8byfnl5t03u4" path="res://nucleo/probador.gd" id="40_3fy10"]
 

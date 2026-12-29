@@ -5,6 +5,7 @@ extends Node3D
 
 ## Lo que dice el botón.
 @export var accion := "Mirar"
+## Una línea puede empezar por el ánimo con que se dice: «[asustado] Ha sonado.»
 @export_multiline var lineas := PackedStringArray()
 ## Distancia máxima a la que se puede usar, en metros y en planta (x, z).
 @export_range(0.5, 12.0, 0.1) var alcance := 2.6

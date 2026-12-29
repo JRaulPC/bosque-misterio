@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://casg6ikumyx3p"
-path="res://.godot/imported/ciervo-palido.glb-20f874bda394c6aa6c09459a93876d1a.scn"
+path="res://.godot/imported/modelo.glb-642d94603ac914f800846b750084040e.scn"
 
 [deps]
 
-source_file="res://assets/modelos/ciervo-palido.glb"
-dest_files=["res://.godot/imported/ciervo-palido.glb-20f874bda394c6aa6c09459a93876d1a.scn"]
+source_file="res://personajes/ciervo-palido/modelo.glb"
+dest_files=["res://.godot/imported/modelo.glb-642d94603ac914f800846b750084040e.scn"]
 
 [params]
 

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://d113255cbh3bt"
-path="res://.godot/imported/doctor-senda.glb-79ff79cde2c2596eb90e5212a0800e14.scn"
+uid="uid://cy7yu0g35j1um"
+path="res://.godot/imported/modelo.glb-635e67fd0fe8c4dcac65e0d1bbdb7491.scn"
 
 [deps]
 
-source_file="res://assets/modelos/doctor-senda.glb"
-dest_files=["res://.godot/imported/doctor-senda.glb-79ff79cde2c2596eb90e5212a0800e14.scn"]
+source_file="res://personajes/la-callada-del-norte/modelo.glb"
+dest_files=["res://.godot/imported/modelo.glb-635e67fd0fe8c4dcac65e0d1bbdb7491.scn"]
 
 [params]
 

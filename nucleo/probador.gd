@@ -7,7 +7,6 @@ extends CanvasLayer
 
 const ESTILOS := "res://estilos"
 const MODELOS := "res://assets/modelos"
-const RECETAS := "res://assets/recetas"
 
 @export var pintor: Pintor
 @export var caminante: Caminante
@@ -104,7 +103,10 @@ func estilos() -> Array[String]:
 
 ## Los modelos que saben estar quietos y caminar.
 func personajes() -> Array[String]:
-	return _archivos(MODELOS, "glb").filter(_camina)
+	var lista := _archivos(MODELOS, "glb")
+	for id in Personaje.todos():
+		lista.append(Personaje.ruta_modelo(id))
+	return lista.filter(_camina)
 
 
 func _camina(ruta: String) -> bool:
@@ -135,8 +137,8 @@ func _vecino(lista: Array[String], actual: String, paso: int) -> String:
 func _mostrar(aviso := "") -> void:
 	_texto_estilo.text = Estilo.nombre(pintor.archivo_estilo)
 	_texto_estilo.tooltip_text = pintor.archivo_estilo
-	var receta := "%s/%s.json" % [RECETAS, _personaje.get_file().get_basename()]
-	_texto_personaje.text = Estilo.nombre(receta if FileAccess.file_exists(receta) else _personaje)
+	var quien := Personaje.leer(_personaje.get_base_dir().get_file())
+	_texto_personaje.text = quien.nombre if quien else Estilo.nombre(_personaje)
 	_texto_personaje.tooltip_text = _personaje
 	_texto_gesto.text = _gesto.capitalize() if _gesto != "" else "Ninguno"
 	_aviso.text = aviso

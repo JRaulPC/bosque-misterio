@@ -1,0 +1,9 @@
+{
+ "version": 1,
+ "nombre": "Zorro de la linde",
+ "tipo": "animal",
+ "descripcion": "Sigue a quien se pierde, siempre a la misma distancia.",
+ "voz": "",
+ "rasgos": [],
+ "antiguos": []
+}

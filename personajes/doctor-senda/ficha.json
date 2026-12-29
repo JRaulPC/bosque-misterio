@@ -1,0 +1,9 @@
+{
+ "version": 1,
+ "nombre": "Doctor Senda",
+ "tipo": "personaje",
+ "descripcion": "Alto, encorvado y demasiado amable. Colecciona relojes parados.",
+ "voz": "",
+ "rasgos": [],
+ "antiguos": []
+}

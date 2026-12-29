@@ -5,7 +5,7 @@
  "alto": 1.95,
  "cuerpo": {
   "cabeza": 1,
-  "ancho": 0.8,
+  "ancho": 0.95,
   "barriga": 0,
   "piernas": 1.2,
   "encorvado": 0.55,
@@ -19,7 +19,17 @@
   "calzado": "zapatos",
   "gesto": "picaro",
   "nariz": 1.6,
-  "cejas": "pobladas"
+  "cejas": "pobladas",
+  "acabado": "humano",
+  "sexo": 1,
+  "edad": 70,
+  "musculo": 0.35,
+  "peso": 0.3,
+  "rostro": "alargado",
+  "mandibula": 0,
+  "pomulos": 0.5,
+  "labios": -0.4,
+  "perfil": 0.6
  },
  "colores": {
   "piel": "#d8b59c",

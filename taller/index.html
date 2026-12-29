@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taller de Bosque misterio</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@600&display=swap">
+<link rel="stylesheet" href="taller.css">
+<style>
+body#taller{display:grid;grid-template:auto minmax(0,1fr) auto/264px minmax(0,1fr)}
+#taller button,#taller select,#taller input:not([type=checkbox]){min-height:36px;padding:5px 11px}
+#taller button:disabled{opacity:.45;cursor:default}
+#cabeza{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;background:var(--fondo);border-bottom:2px solid var(--linea)}
+#cabeza h1{font-size:24px;margin:0 14px 0 0}
+#aviso{margin:0 0 0 auto;min-height:0;display:flex;gap:8px;align-items:center;font-size:15px}
+#lado{overflow-y:auto;background:var(--fondo);padding:12px 12px 24px;border-right:2px solid var(--linea)}
+#lado h2{font-size:16px;margin:0}
+#lado section{display:grid;gap:8px;padding-bottom:16px;margin-bottom:14px;border-bottom:2px solid var(--linea)}
+#lado section:last-child{border:0}
+.titulo{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#lado p,#lado small{margin:0;font-size:14px;color:var(--suave)}
+#elementos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:300px;overflow-y:auto}
+#taller #elementos button{padding:0;overflow:hidden;text-align:left;display:grid}
+#elementos img,#elementos i{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:var(--hondo)}
+#elementos span{padding:3px 7px 5px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ediciones{display:grid;gap:2px;max-height:300px;overflow-y:auto}
+.ed{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px}
+#taller .ed button{min-height:30px;padding:3px 8px;font-size:14px;border-color:transparent;text-align:left;background:none;color:var(--tinta)}
+#taller .ed button:hover{border-color:var(--suave)}
+#taller .ed button:first-child[aria-current=true]{background:var(--tinta);color:var(--hondo)}
+.ed small{display:block;font-size:12px!important}
+.ed [aria-current=true] small{color:inherit!important}
+#marcos{position:relative}
+#marcos iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}
+#marcos iframe.ve{visibility:visible}
+#tapa{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:var(--hondo)}
+#tapa progress{width:280px;accent-color:var(--rojo)}
+#linea{grid-column:1/-1;background:var(--fondo);border-top:2px solid var(--linea);padding:8px 14px 10px;--ancho:176px}
+#mandos{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px}
+#mandos input[type=number]{width:72px}
+#mandos label{display:inline-flex;gap:6px;align-items:center}
+#mandos .fin{margin-left:auto}
+#hora{font-variant-numeric:tabular-nums;min-width:104px}
+#taller #vivo[aria-pressed=true]{background:var(--rojo);border-color:var(--rojo);color:#fff}
+#pistas{position:relative;margin-top:8px;max-height:25vh;overflow-y:auto;overflow-x:hidden;user-select:none}
+.pista{display:grid;grid-template-columns:var(--ancho) minmax(0,1fr);align-items:center;min-height:28px}
+.pista>span{display:flex;align-items:center;gap:4px;font-size:14px;padding-right:12px}
+.pista>span b{flex:1;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#taller .pista>span button{min-height:24px;padding:0 7px;border-color:transparent;background:none}
+.carril{position:relative;height:24px;margin:0 10px;background:var(--hondo);cursor:pointer;touch-action:none}
+.regla .carril{background:none;border-bottom:2px solid var(--linea);font-size:12px;color:var(--suave)}
+.regla{position:sticky;top:0;background:var(--fondo);z-index:2}
+.regla i{position:absolute;bottom:0;border-left:1px solid var(--linea);padding-left:3px;font-style:normal;height:100%}
+#taller .punto{position:absolute;top:50%;width:14px;height:14px;min-height:0;padding:0;margin:-7px 0 0 -7px;transform:rotate(45deg);background:var(--tinta);border:2px solid var(--hondo);border-radius:2px;cursor:ew-resize;touch-action:none}
+#taller .punto[aria-pressed=true]{background:var(--rojo);border-color:var(--tinta)}
+#aguja{position:absolute;top:0;bottom:0;left:calc(var(--ancho) + 10px);right:10px;pointer-events:none;z-index:3}
+#aguja i{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--rojo)}
+#ayuda{margin:6px 0 0;font-size:14px}
+body.gente #lado,body.gente #linea,body.gente #deshacer,body.gente #rehacer{display:none}
+body.gente #marcos{grid-column:1/-1}
+#gente{position:absolute;inset:0;display:grid;grid-template-columns:232px minmax(0,1fr);background:var(--hondo);z-index:1}
+#gente nav{overflow-y:auto;background:var(--fondo);border-right:2px solid var(--linea);padding:12px;display:grid;gap:6px;align-content:start}
+#taller #gente nav>button{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;padding:4px;text-align:left}
+#gente nav img,#gente nav i{width:52px;height:52px;object-fit:cover;display:block;background:var(--hondo)}
+#gente nav form{margin-top:10px}
+#gente .ficha{overflow-y:auto;padding:20px 24px 60px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 36px;align-content:start;max-width:1240px}
+#gente section{display:grid;gap:10px;align-content:start}
+#gente .ancho{grid-column:1/-1}
+#gente h2{margin:0;font-size:18px}#gente h3{margin:8px 0 0;font-size:16px}
+#gente small{color:var(--suave);font-size:14px}#gente p{margin:0}
+#taller #gente textarea{height:auto;min-height:40px;padding:7px 10px;font:inherit;resize:none;overflow:hidden}
+#taller #gente textarea.grande{font:600 30px/1.1 "Pixelify Sans",system-ui,sans-serif;border-color:transparent;background:none;padding-left:0}
+#gente .linea{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:start}
+#gente .frase{grid-template-columns:112px 124px minmax(0,1fr) auto}#gente .frase select{width:100%;min-width:0}
+#gente .modelos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#gente .modelo{display:grid;gap:7px;align-content:start}
+#gente .modelo img,#gente .modelo i{width:100%;aspect-ratio:1;object-fit:cover;background:var(--fondo);display:block}
+#gente .refs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+#gente .refs:empty{display:none}
+#gente .hablar{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}#gente .hablar figure{align-content:start}#gente .hablar img,#gente .hablar i{width:100%;aspect-ratio:286/320;object-fit:contain;display:block;background:var(--fondo)}#gente .hablar b::first-letter{text-transform:uppercase}
+#fondo{width:min(900px,92vw);max-height:92vh;padding:20px;background:var(--fondo);color:var(--tinta);border:2px solid var(--linea);border-radius:4px}#fondo::backdrop{background:#000a}
+#fondo h2{margin:0 0 14px}#fondo small{display:block;margin:12px 0;color:var(--suave)}#fondo .dos{display:grid;grid-template-columns:1fr 1fr;gap:16px}#fondo figure{margin:0}
+#fondo img{width:100%;height:min(460px,56vh);object-fit:contain;display:block;background:repeating-conic-gradient(#8a8a8a 0 25%,#b5b5b5 0 50%) 0 0/20px 20px}
+#gente figure{margin:0;display:grid;gap:5px;font-size:14px}#gente figure img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+#gente .solo{grid-column:1/-1;padding:32px;display:grid;gap:14px;justify-items:start;align-content:start;max-width:62ch}
+#gente nav+.solo{grid-column:auto}
+#gente[hidden]{display:none}
+@media(max-width:1000px){#gente .ficha{grid-template-columns:minmax(0,1fr)}}
+body.suelta #marcos{outline:4px dashed var(--rojo);outline-offset:-4px}
+</style>
+<script src="linea.js"></script>
+<script src="conexion.js"></script>
+</head>
+<body id="taller">
+<header id="cabeza">
+  <h1>Taller</h1>
+  <span class="fila" id="pestanas" role="group" aria-label="Herramienta"></span>
+  <button id="deshacer">Deshacer</button><button id="rehacer">Rehacer</button>
+  <p id="aviso" role="status"></p>
+  <button id="conectar" class="fuerte" hidden>Conectar con Claude</button>
+  <button id="copia">Copia de seguridad</button>
+  <label class="archivo" style="min-height:36px;padding:5px 11px">Abrir archivo<input type="file" id="abrir" accept=".json,image/*" multiple></label>
+</header>
+<nav id="lado" aria-label="Elementos, estilos y ediciones">
+  <section>
+    <div class="titulo"><h2>Elementos</h2><button id="anadir">Añadir</button></div>
+    <div id="elementos"></div>
+    <div id="suyo" style="display:grid;gap:8px">
+      <input type="text" id="nombre" aria-label="Nombre del elemento" maxlength="60">
+      <div class="fila"><button id="duplicar">Duplicar</button><button id="quitar">Quitar</button><button id="aImagen">Usar como imagen</button></div>
+      <div id="vinculo" style="display:grid;gap:8px"><p id="deQuien"></p><div class="fila"><button id="aPersonaje" class="fuerte">Hacer personaje</button><button id="verPersonaje">Ver personaje</button></div></div>
+    </div>
+  </section>
+  <section id="deEstilo">
+    <h2>Estilo</h2>
+    <select id="estilo" aria-label="Estilo del elemento"></select>
+    <p id="cambios"></p>
+    <div class="fila"><button id="alEstilo">Guardar en el estilo</button><button id="estiloNuevo">Guardar como nuevo</button><button id="sinCambios">Quitar cambios</button></div>
+    <div id="deEstiloPropio" class="fila"><button id="renombrarEstilo">Renombrar</button><button id="estiloAntes">Versión anterior</button><button id="quitarEstilo">Quitar estilo</button></div>
+    <form id="pideNombre" class="fila" hidden><input type="text" id="nombreEstilo" aria-label="Nombre del estilo" maxlength="40" placeholder="Nombre del estilo"><button class="fuerte">Guardar</button><button type="button" id="dejarlo">Cancelar</button></form>
+  </section>
+  <section id="deEdiciones">
+    <h2>Ediciones</h2>
+    <p>Cada cambio se guarda con todos sus parámetros. Pulsa uno para volver a él; con ☆ no se borra nunca.</p>
+    <div id="ediciones"></div>
+  </section>
+</nav>
+<main id="marcos"><div id="gente" hidden></div><div id="tapa" hidden><p id="tapaTexto"></p><progress id="avance" max="1" value="0"></progress><button id="cancelar">Cancelar</button></div></main>
+<section id="linea" aria-label="Línea de tiempo">
+  <div id="mandos">
+    <button id="play" class="fuerte">Reproducir</button><button id="inicio">Al principio</button>
+    <button id="vivo" aria-pressed="false" title="Se reproduce y va grabando lo que muevas">● Grabar en vivo</button>
+    <button id="auto" aria-pressed="false" title="Cada ajuste que muevas deja un punto donde está la aguja">Poner puntos al mover</button>
+    <output id="hora"></output>
+    <span id="delPunto" class="fila" hidden><label>Hasta el siguiente <select id="curva"></select></label><button id="quitarPunto">Quitar punto</button></span>
+    <span class="fila fin">
+      <label>Duración <input type="number" id="dur" min="0.5" max="60" step="0.5"> s</label>
+      <label>Cuadros/s <select id="fps"><option>8</option><option>12</option><option>15</option><option>24</option><option>30</option><option>60</option></select></label>
+      <label><input type="checkbox" id="bucle"> Bucle</label>
+      <select id="formato" aria-label="Formato"><option value="video">Vídeo</option><option value="png">PNG sueltos, en zip</option></select>
+      <select id="tamano" aria-label="Tamaño"><option value="0">Tamaño real</option><option value="1280" selected>Hasta 1280</option><option value="1920">Hasta 1920</option></select>
+      <button id="exportar" class="fuerte">Exportar</button>
+    </span>
+  </div>
+  <div id="pistas"></div>
+  <p id="ayuda"></p>
+</section>
+<script src="app.js"></script>
+<script src="personajes.js"></script>
+<script>empezar()</script>
+</body>
+</html>

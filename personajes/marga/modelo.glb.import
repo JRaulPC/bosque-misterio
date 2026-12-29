@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://btvaa3n0yi6tj"
-path="res://.godot/imported/tobias.glb-b317b984910ab1487766d4783fc8923f.scn"
+uid="uid://cjqkt5fx15sq5"
+path="res://.godot/imported/modelo.glb-aa413380c0cc8f448fd478be6b16ad0d.scn"
 
 [deps]
 
-source_file="res://assets/modelos/tobias.glb"
-dest_files=["res://.godot/imported/tobias.glb-b317b984910ab1487766d4783fc8923f.scn"]
+source_file="res://personajes/marga/modelo.glb"
+dest_files=["res://.godot/imported/modelo.glb-aa413380c0cc8f448fd478be6b16ad0d.scn"]
 
 [params]
 

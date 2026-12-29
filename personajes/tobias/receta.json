@@ -19,7 +19,17 @@
   "calzado": "botas",
   "gesto": "triste",
   "ojos": 1.2,
-  "nariz": 0.7
+  "nariz": 0.7,
+  "acabado": "humano",
+  "sexo": 1,
+  "edad": 11,
+  "musculo": 0.4,
+  "peso": 0.45,
+  "rostro": "redondo",
+  "mandibula": -0.3,
+  "pomulos": 0,
+  "labios": 0.1,
+  "perfil": -0.4
  },
  "colores": {
   "piel": "#e8bb97",

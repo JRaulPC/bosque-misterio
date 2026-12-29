@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://d3merifwl7s3q"
-path="res://.godot/imported/zorro.glb-43a7f5445978f608a2749987d279f4b5.scn"
+path="res://.godot/imported/modelo.glb-e663868141d3ae90abeecf5b0a275a45.scn"
 
 [deps]
 
-source_file="res://assets/modelos/zorro.glb"
-dest_files=["res://.godot/imported/zorro.glb-43a7f5445978f608a2749987d279f4b5.scn"]
+source_file="res://personajes/zorro/modelo.glb"
+dest_files=["res://.godot/imported/modelo.glb-e663868141d3ae90abeecf5b0a275a45.scn"]
 
 [params]
 

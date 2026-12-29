@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cjqkt5fx15sq5"
-path="res://.godot/imported/marga.glb-f8fd8a52c80683f757a8cd979a63b850.scn"
+uid="uid://dvcfuqgirixvx"
+path="res://.godot/imported/habla.glb-40576c7764d87ed6f804a8f4a003e3d5.scn"
 
 [deps]
 
-source_file="res://assets/modelos/marga.glb"
-dest_files=["res://.godot/imported/marga.glb-f8fd8a52c80683f757a8cd979a63b850.scn"]
+source_file="res://personajes/la-callada-del-norte/habla.glb"
+dest_files=["res://.godot/imported/habla.glb-40576c7764d87ed6f804a8f4a003e3d5.scn"]
 
 [params]
 

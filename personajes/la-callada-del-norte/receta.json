@@ -1,0 +1,260 @@
+{
+ "version": 1,
+ "nombre": "La Callada del Norte",
+ "tipo": "personaje",
+ "descripcion": "Chica enigmática y sobria, siempre de negro, con melena larga, fina y lisa, flequillo recto, mirada fría y afilada y un pitillo encendido que nunca suelta, del que sube un hilo de humo continuo; personaje original inspirado solo en la idea de una mujer moderna, seria y misteriosa del norte que habla con pausas eternas.",
+ "alto": 1.72,
+ "cuerpo": {
+  "cabeza": 1.15,
+  "ancho": 1,
+  "barriga": 0,
+  "piernas": 1.12,
+  "encorvado": 0.05,
+  "pelo": "largo",
+  "flequillo": true,
+  "barba": "ninguna",
+  "sombrero": "ninguno",
+  "gafas": false,
+  "gesto": "serio",
+  "ojos": 0.85,
+  "nariz": 0.9,
+  "cejas": "finas",
+  "arriba": "chaqueta",
+  "abajo": "pantalon",
+  "calzado": "botas",
+  "cinturon": false,
+  "acabado": "humano",
+  "sexo": 0,
+  "edad": 30,
+  "musculo": 0.5,
+  "peso": 0.35,
+  "rostro": "diamante",
+  "mandibula": -0.1,
+  "pomulos": 0.6,
+  "labios": 0.1,
+  "perfil": 0.1
+ },
+ "colores": {
+  "piel": "#e6d2c4",
+  "pelo": "#1c1a1d",
+  "arriba": "#18171b",
+  "interior": "#2a282e",
+  "abajo": "#2e2c33",
+  "calzado": "#0e0d10",
+  "sombrero": "#18171b",
+  "ojos": "#7f9bb0"
+ },
+ "piezas": [
+  {
+   "forma": "torno",
+   "color": "#232126",
+   "pos": [
+    0,
+    0.03,
+    0
+   ],
+   "tam": [
+    0.2,
+    0.1,
+    0.2
+   ],
+   "giro": [
+    0,
+    0,
+    0
+   ],
+   "en": "cuello",
+   "perfil": [
+    [
+     1,
+     0
+    ],
+    [
+     0.9,
+     0.5
+    ],
+    [
+     0.85,
+     1
+    ]
+   ]
+  },
+  {
+   "forma": "esfera",
+   "color": "#c9ccd2",
+   "pos": [
+    0,
+    0.01,
+    0.12
+   ],
+   "tam": [
+    0.025,
+    0.025,
+    0.025
+   ],
+   "giro": [
+    0,
+    0,
+    0
+   ],
+   "en": "pecho",
+   "brilla": true
+  },
+  {
+   "forma": "cilindro",
+   "color": "#ece8e0",
+   "pos": [
+    0,
+    -0.03,
+    0.06
+   ],
+   "tam": [
+    0.018,
+    0.1,
+    0.018
+   ],
+   "giro": [
+    80,
+    0,
+    0
+   ],
+   "en": "manoI"
+  },
+  {
+   "forma": "esfera",
+   "color": "#ff7a2e",
+   "pos": [
+    0,
+    -0.02,
+    0.115
+   ],
+   "tam": [
+    0.026,
+    0.026,
+    0.026
+   ],
+   "giro": [
+    0,
+    0,
+    0
+   ],
+   "en": "manoI",
+   "brilla": true
+  },
+  {
+   "forma": "esfera",
+   "color": "#b4b4bc",
+   "pos": [
+    0,
+    0.03,
+    0.115
+   ],
+   "tam": [
+    0.035,
+    0.08,
+    0.035
+   ],
+   "giro": [
+    0,
+    0,
+    0
+   ],
+   "en": "manoI",
+   "irregular": 0.4
+  },
+  {
+   "forma": "esfera",
+   "color": "#acacb4",
+   "pos": [
+    0.01,
+    0.11,
+    0.11
+   ],
+   "tam": [
+    0.05,
+    0.1,
+    0.05
+   ],
+   "giro": [
+    0,
+    0,
+    0
+   ],
+   "en": "manoI",
+   "irregular": 0.6
+  },
+  {
+   "forma": "esfera",
+   "color": "#a3a3ab",
+   "pos": [
+    0.025,
+    0.21,
+    0.1
+   ],
+   "tam": [
+    0.08,
+    0.12,
+    0.07
+   ],
+   "giro": [
+    0,
+    0,
+    0
+   ],
+   "en": "manoI",
+   "irregular": 0.7
+  },
+  {
+   "forma": "esfera",
+   "color": "#9a9aa3",
+   "pos": [
+    0.01,
+    0.33,
+    0.1
+   ],
+   "tam": [
+    0.11,
+    0.14,
+    0.1
+   ],
+   "giro": [
+    0,
+    0,
+    0
+   ],
+   "en": "manoI",
+   "irregular": 0.8
+  },
+  {
+   "forma": "esfera",
+   "color": "#a3a3ab",
+   "pos": [
+    0.01,
+    -0.08,
+    0.19
+   ],
+   "tam": [
+    0.08,
+    0.06,
+    0.07
+   ],
+   "giro": [
+    0,
+    0,
+    0
+   ],
+   "en": "cara",
+   "irregular": 0.7
+  }
+ ],
+ "luz": {
+  "color": "#ff9a4a",
+  "pos": [
+   0,
+   -0.02,
+   0.12
+  ],
+  "fuerza": 0.3,
+  "en": "manoI"
+ }
+}

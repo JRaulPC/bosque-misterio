@@ -1,0 +1,9 @@
+{
+ "version": 1,
+ "nombre": "Marga, la guarda",
+ "tipo": "personaje",
+ "descripcion": "Guardabosques veterana. Conoce todos los senderos menos uno.",
+ "voz": "",
+ "rasgos": [],
+ "antiguos": []
+}
