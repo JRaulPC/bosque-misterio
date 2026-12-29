@@ -18,6 +18,7 @@
 - **Laboratorio:** `taller/laboratorio.html`, sin compilar. El dibujo pixelado y la lista de ajustes `GRUPOS` están en `taller/pixel.js`, que también usa el generador. Si añades o renombras uno, actualiza `estilos/README.md` y no rompas los JSON guardados.
 - **Nitidez:** el personaje y todo lo que se pueda investigar se marcan con `Px.destacar(malla)`; el decorado, no.
 - **Generador:** `taller/generador.html` es la página y `taller/asset.js` define la receta, el constructor, las animaciones y lo que se le pide a Claude. Las recetas guardadas tienen que seguir funcionando: añade opciones, no las renombres.
+- **Imágenes tramadas:** `taller/tramado.html` es la página y `taller/tramado.js`, el filtro y sus ajustes (`GRUPOS`, `INICIOS`), sin nada del navegador. Añade ajustes, no los renombres: hay variantes guardadas.
 - **Plastilina:** `taller/plastilina.js` funde las piezas de cada personaje en una sola malla con huesos. Solo se aplica a `personaje`; animales y elementos siguen por piezas. Orden de carga: `plastilina.js`, `persona.js`, `asset.js`.
 - **Personas:** `taller/persona.js` tiene el esqueleto, la ropa, la cara (`GESTOS`) y las animaciones (`ANIMACIONES` y `POSES`). En el juego, `Caminante.gesto(nombre)` hace un gesto y `gestos()` los lista.
 - **Aerógrafo:** `nucleo/sombreadores/aerografo.gdshader` repite el de `taller/pixel.js`: un cambio va en los dos.

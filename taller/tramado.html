@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generador de imágenes tramadas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@600&display=swap">
+<link rel="stylesheet" href="taller.css">
+<style>
+#vista{display:grid;grid-template-rows:minmax(0,1fr) auto}
+#marco{position:relative;overflow:hidden}
+#lienzo{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:auto;height:auto;touch-action:none}
+#vacio{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center}
+#vacio p{max-width:38ch}
+#barra{position:static;padding:10px 16px}
+#tira{display:flex;gap:8px;overflow-x:auto;padding:10px 16px 14px;background:var(--fondo)}
+#tira button{flex:none;padding:0;width:84px;height:64px;overflow:hidden}
+#tira img{width:100%;height:100%;object-fit:cover;display:block}
+#tira button[aria-pressed=true]{border-color:var(--rojo);outline:2px solid var(--rojo)}
+#vista.suelta{outline:4px dashed var(--rojo);outline-offset:-8px}
+aside textarea{margin-top:8px}
+@media(max-width:760px){#tira button{width:60px;height:46px}#tira,#barra{padding:6px 8px}}
+</style>
+<script src="tramado.js"></script>
+</head>
+<body>
+<div id="vista">
+  <div id="marco">
+    <canvas id="lienzo" role="img" aria-label="Imagen tramada. Arrastra para mover el encuadre y usa la rueda para acercar." hidden></canvas>
+    <p id="dato" hidden></p>
+    <div id="vacio">
+      <p>Arrastra aquí tus imágenes, pégalas con ⌘V o elígelas. No salen de este ordenador.</p>
+      <label class="archivo">Elegir imágenes<input type="file" class="elegir" accept="image/*" multiple></label>
+    </div>
+  </div>
+  <div>
+    <div id="barra">
+      <label class="archivo">Añadir imágenes<input type="file" class="elegir" accept="image/*" multiple></label>
+      <button id="comparar" aria-pressed="false">Ver original</button>
+      <button id="centrar">Centrar encuadre</button>
+      <button id="quitar">Quitar imagen</button>
+    </div>
+    <div id="tira" aria-label="Tus imágenes"></div>
+  </div>
+</div>
+<aside>
+  <h1>Imágenes tramadas</h1>
+  <p>Añade fotos o capturas, parte de un estilo y muévelo a tu gusto. El estilo vale para todas las imágenes.</p>
+  <div class="fila" id="inicios"></div>
+  <h2>Solo esta imagen</h2>
+  <div id="propios"></div>
+  <h2>Estilo</h2>
+  <div id="controles"></div>
+  <div class="fila" style="margin-top:14px"><button id="deshacer">Deshacer</button><button id="azar">Sorpréndeme</button></div>
+  <h2>Descargar</h2>
+  <div class="c"><label for="escala">Tamaño del PNG</label><select id="escala"><option value="1">×1, para el juego</option><option value="2">×2</option><option value="3" selected>×3</option><option value="4">×4</option></select></div>
+  <div class="fila"><button id="bajar" class="fuerte">Descargar esta</button><button id="bajarTodas">Descargar todas</button></div>
+  <p id="aviso" role="status"></p>
+  <h2>Tus variantes</h2>
+  <p>Se guardan en este navegador. Con las teclas 1 a 9 saltas de una a otra para compararlas.</p>
+  <input type="text" id="nombre" placeholder="Nombre de la variante" aria-label="Nombre de la variante" maxlength="40">
+  <div class="fila" style="margin-top:8px"><button id="guardar" class="fuerte">Guardar variante</button></div>
+  <div id="variantes"></div>
+  <h2>Llevar el estilo al chat</h2>
+  <p>Copia el estilo y pégaselo a Claude, o pega aquí uno que te haya dado.</p>
+  <div class="fila"><button id="copiar">Copiar estilo</button><button id="aplicar">Aplicar lo pegado</button></div>
+  <textarea id="texto" aria-label="Estilo en JSON" spellcheck="false"></textarea>
+</aside>
+<script>
+const $ = id => document.getElementById(id)
+const { GRUPOS, LISTA, BASE, INICIOS, sanear, medidas, tramar } = crearTramado()
+const guardaLocal = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch { return false } }
+const leeLocal = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }
+const avisa = t => { $('aviso').textContent = t }
+const limitar = (v, a, b) => Math.min(b, Math.max(a, v))
+const nuevo = (tag, props = {}, ...hijos) => { const n = Object.assign(document.createElement(tag), props); n.append(...hijos); return n }
+
+let E = sanear(leeLocal('tramado-actual') ?? { ...BASE, ...INICIOS['Blanco y negro'] })
+const guardadas = leeLocal('tramado-variantes')
+let variantes = Array.isArray(guardadas) ? guardadas.filter(v => v?.estilo).map(v => ({ ...v, estilo: sanear(v.estilo) })) : []
+let imagenes = [], actual = null, original = false
+
+// ───────── Las imágenes se quedan guardadas en el navegador (IndexedDB)
+const base = new Promise(ok => {
+  try {
+    const p = indexedDB.open('tramado', 1)
+    p.onupgradeneeded = () => p.result.createObjectStore('imagenes', { keyPath: 'id' })
+    p.onsuccess = () => ok(p.result); p.onerror = () => ok(null)
+  } catch { ok(null) }
+})
+async function almacen(modo, hacer) {
+  const b = await base; if (!b) return null
+  return new Promise(ok => {
+    try { const t = b.transaction('imagenes', modo), r = hacer(t.objectStore('imagenes')); t.oncomplete = () => ok(r.result ?? true); t.onerror = t.onabort = () => ok(null) } catch { ok(null) }
+  })
+}
+const ficha = ({ id, nombre, blob, zoom, x, y, luz }) => ({ id, nombre, blob, zoom, x, y, luz })
+const guardaImagen = i => almacen('readwrite', s => s.put(ficha(i)))
+
+/** Abre la imagen y la deja en un lienzo de 2400 px como mucho. */
+async function abrir(f) {
+  const url = URL.createObjectURL(f.blob), img = new Image()
+  try {
+    img.src = url; await img.decode()
+    const w = img.naturalWidth || 1000, h = img.naturalHeight || 1000, k = Math.min(1, 2400 / Math.max(w, h))
+    const l = nuevo('canvas', { width: Math.max(1, Math.round(w * k)), height: Math.max(1, Math.round(h * k)) }), c = l.getContext('2d')
+    c.fillStyle = '#fff'; c.fillRect(0, 0, l.width, l.height); c.imageSmoothingQuality = 'high'; c.drawImage(img, 0, 0, l.width, l.height)
+    const m = nuevo('canvas', { width: 168, height: 128 }), q = Math.max(168 / l.width, 128 / l.height)
+    m.getContext('2d').drawImage(l, (168 - l.width * q) / 2, (128 - l.height * q) / 2, l.width * q, l.height * q)
+    return { ...f, lienzo: l, mini: m.toDataURL('image/jpeg', .8) }
+  } finally { URL.revokeObjectURL(url) }
+}
+async function anadir(archivos) {
+  const fallos = []; let bien = 0, sinGuardar = false
+  for (const a of archivos) {
+    try {
+      const i = await abrir({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, nombre: (a.name || 'pegada').replace(/\.[^.]+$/, ''), blob: a, zoom: 1, x: .5, y: .5, luz: 0 })
+      imagenes.push(i); actual = i; bien++
+      if (!await guardaImagen(i)) sinGuardar = true
+    } catch { fallos.push(a.name || 'la imagen pegada') }
+  }
+  elegida()
+  avisa([bien && (bien === 1 ? 'Imagen añadida.' : `${bien} imágenes añadidas.`), fallos.length && `No se ha podido abrir: ${fallos.join(', ')}. Prueba con JPG, PNG o WebP.`, sinGuardar && 'El navegador no deja guardarlas: se perderán al cerrar la página.'].filter(Boolean).join(' '))
+}
+
+// ───────── Dibujo
+/** Recorta el encuadre de la imagen y lo reduce por mitades, para no perder detalle. */
+function reducir(i, w, h) {
+  const { width: W, height: H } = i.lienzo, k = Math.min(W / w, H / h) / i.zoom, a = w * k, b = h * k
+  let n = 1; while (w * n * 2 <= a && h * n * 2 <= b) n *= 2
+  let l = nuevo('canvas', { width: w * n, height: h * n }), c = l.getContext('2d', { willReadFrequently: true })
+  c.imageSmoothingQuality = 'high'; c.drawImage(i.lienzo, (W - a) * i.x, (H - b) * i.y, a, b, 0, 0, l.width, l.height)
+  while (n > 1) {
+    n /= 2; const m = nuevo('canvas', { width: w * n, height: h * n }), d = m.getContext('2d', { willReadFrequently: true })
+    d.drawImage(l, 0, 0, m.width, m.height); l = m; c = d
+  }
+  return c.getImageData(0, 0, w, h)
+}
+function hacer(i, e = E) {
+  const [w, h] = medidas(e, i.lienzo.width, i.lienzo.height), d = reducir(i, w, h)
+  return new ImageData(tramar(d.data, w, h, e, i.luz), w, h)
+}
+const lienzo = $('lienzo'), ctx = lienzo.getContext('2d')
+function ajustarTamano() { // siempre por un número entero de píxeles: si no, la trama hace aguas
+  const m = $('marco'), p = devicePixelRatio || 1
+  const [w, h] = actual ? medidas(E, actual.lienzo.width, actual.lienzo.height) : [1, 1]
+  const k = Math.max(1, Math.floor(Math.min((m.clientWidth - 24) * p / w, (m.clientHeight - 24) * p / h)))
+  lienzo.style.width = `${w * k / p}px`; lienzo.style.height = `${h * k / p}px`
+}
+let pedido = 0
+const dibujar = () => { pedido ||= requestAnimationFrame(() => { pedido = 0; pintar() }) }
+function pintar() {
+  const hay = !!actual
+  lienzo.hidden = $('dato').hidden = !hay; $('vacio').hidden = hay
+  for (const b of ['comparar', 'centrar', 'quitar', 'bajar', 'bajarTodas']) $(b).disabled = !hay
+  if (!hay) return
+  const [w, h] = medidas(E, actual.lienzo.width, actual.lienzo.height)
+  if (original) {
+    const k = Math.max(1, Math.floor(1600 / Math.max(w, h))); lienzo.width = w * k; lienzo.height = h * k
+    ctx.putImageData(reducir(actual, w * k, h * k), 0, 0)
+  } else { const r = hacer(actual); lienzo.width = w; lienzo.height = h; ctx.putImageData(r, 0, 0) }
+  ajustarTamano()
+  $('dato').textContent = `${actual.nombre} · ${w} × ${h} puntos`
+}
+
+// ───────── Imagen elegida
+function elegida() {
+  $('tira').replaceChildren(...imagenes.map(i => {
+    const b = nuevo('button', { title: i.nombre, onclick: () => { actual = i; elegida() } }, nuevo('img', { src: i.mini, alt: i.nombre }))
+    b.setAttribute('aria-pressed', i === actual); return b
+  }))
+  $('tira').hidden = !imagenes.length
+  $('tira').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  if (actual) guardaLocal('tramado-elegida', actual.id)
+  ponerPropios(); dibujar()
+}
+let espera = 0
+function cambiaImagen(c) {
+  Object.assign(actual, c); const i = actual
+  clearTimeout(espera); espera = setTimeout(() => { if (imagenes.includes(i)) guardaImagen(i) }, 300)
+  ponerPropios(); dibujar()
+}
+const PROPIOS = [['zoom', 'Acercar', 'n', [1, 8, .05], 1], ['luz', 'Brillo de esta imagen', 'n', [-1, 1, .02], 0]]
+const ponerPropios = () => PROPIOS.forEach(c => { const f = campos[`p-${c[0]}`]; f.nodo.disabled = !actual; f.poner(actual ? actual[c[0]] : c[4]) })
+
+// ───────── Controles
+const campos = {}
+function control([k, nombre, tipo, r, , nota], pre, alCambiar) {
+  const id = pre + k, sal = nuevo('output', { htmlFor: id }); let n
+  if (tipo === 'lista') n = nuevo('select', {}, ...Object.entries(r).map(([v, t]) => nuevo('option', { value: v, textContent: t })))
+  else { n = nuevo('input', { type: { n: 'range', si: 'checkbox', color: 'color' }[tipo] }); if (tipo === 'n') { [n.min, n.max, n.step] = r } }
+  n.id = id
+  n.oninput = () => { const v = tipo === 'n' ? +n.value : tipo === 'si' ? n.checked : n.value; if (tipo === 'n') sal.textContent = v.toLocaleString('es'); alCambiar(k, v) }
+  const caja = nuevo('div', { className: 'c' }, nuevo('label', { htmlFor: id, textContent: nombre }))
+  if (tipo === 'n') caja.append(sal)
+  caja.append(n); if (nota) caja.append(nuevo('small', { textContent: nota }))
+  campos[id] = { caja, nodo: n, poner: v => { if (tipo === 'si') n.checked = v; else n.value = v; if (tipo === 'n') sal.textContent = v.toLocaleString('es', { maximumFractionDigits: 2 }) } }
+  return caja
+}
+$('propios').append(...PROPIOS.map(c => control(c, 'p-', (k, v) => { if (actual) cambiaImagen({ [k]: v }) })))
+$('controles').append(...GRUPOS.map(([t, l]) => nuevo('details', { open: true }, nuevo('summary', { textContent: t }), ...l.map(c => control(c, 'e-', (k, v) => cambiar({ [k]: v }, k))))))
+
+const historia = []; let marca = '', hora = 0
+function recordar(clave) { // mover un mismo control cuenta como un solo paso
+  if (clave && clave === marca && Date.now() - hora < 900) { hora = Date.now(); return }
+  historia.push({ ...E }); if (historia.length > 80) historia.shift(); marca = clave; hora = Date.now()
+}
+function cambiar(c, clave = '') { recordar(clave); E = sanear({ ...E, ...c }); aplicar() }
+function aplicar() {
+  for (const c of LISTA) campos[`e-${c[0]}`].poner(E[c[0]])
+  const puros = E.modo === 'puros'
+  for (const k of ['saturacion', 'cruzar', 'tirar', 'desfase']) campos[`e-${k}`].caja.hidden = !puros
+  campos['e-tintas'].caja.hidden = puros
+  for (let i = 1; i <= 4; i++) campos[`e-tinta${i}`].caja.hidden = puros || i > E.tintas
+  campos['e-tamano'].caja.hidden = ['floyd', 'atkinson'].includes(E.patron)
+  $('texto').value = JSON.stringify(E, null, 1); guardaLocal('tramado-actual', E); dibujar()
+}
+const cargar = e => { recordar(''); E = sanear(e); aplicar() }
+$('inicios').append(...Object.entries(INICIOS).map(([t, e]) => nuevo('button', { textContent: t, onclick: () => cargar({ ...BASE, ...e }) })))
+$('deshacer').onclick = () => { if (!historia.length) return avisa('No hay nada que deshacer.'); E = historia.pop(); marca = ''; aplicar() }
+$('azar').onclick = () => {
+  const a = (x, y) => x + Math.random() * (y - x), uno = l => l[Math.floor(Math.random() * l.length)]
+  const tono = (l, s = a(40, 100), h = a(0, 360)) => '#' + [0, 8, 4].map(n => { const k = (n + h / 30) % 12, m = s / 100 * Math.min(l, 1 - l); return Math.round(255 * (l - m * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0') }).join('')
+  const tintas = uno([2, 2, 3, 4]), claro = i => .04 + .86 * i / (tintas - 1)
+  cargar({ ...BASE, formato: E.formato, ancho: uno([240, 320, 426, 480, 640]), contraste: a(1.1, 2.6), medios: a(-.6, .6), patron: uno(Object.keys(LISTA.find(c => c[0] === 'patron')[3])), tamano: uno([1, 1, 1, 2]), grano: uno([0, 0, a(0, .4)]), contorno: uno([0, 0, a(.2, 1)]), invertir: Math.random() < .1, modo: uno(['tintas', 'tintas', 'puros']), tintas, tinta1: tono(claro(0)), tinta2: tono(claro(1)), tinta3: tono(Math.min(.9, claro(2))), tinta4: tono(.9), saturacion: a(0, 1.6), cruzar: Math.random() < .7, tirar: a(-.3, .3), desfase: uno([0, 0, 2, 5]) })
+}
+
+// ───────── Variantes
+function pintarVariantes() {
+  $('variantes').replaceChildren(...variantes.map((v, i) => {
+    const abre = nuevo('button', { className: 'abre', onclick: () => cargar(v.estilo) }); if (v.foto) abre.append(nuevo('img', { src: v.foto, alt: '' }))
+    abre.append(nuevo('span', { textContent: `${i + 1}. ${v.nombre}` }))
+    const q = nuevo('button', { className: 'quita', textContent: 'Quitar', onclick: () => { variantes.splice(i, 1); guardaLocal('tramado-variantes', variantes); pintarVariantes() } })
+    q.setAttribute('aria-label', `Quitar ${v.nombre}`); return nuevo('div', { className: 'v' }, abre, q)
+  }))
+}
+$('guardar').onclick = () => {
+  const nombre = $('nombre').value.trim() || `Variante ${variantes.length + 1}`; let foto = ''
+  if (actual) { const r = hacer(actual), l = nuevo('canvas', { width: Math.min(160, r.width), height: Math.min(100, r.height) }); l.getContext('2d').putImageData(r, (l.width - r.width) / 2 | 0, (l.height - r.height) / 2 | 0); foto = l.toDataURL() }
+  variantes.push({ nombre, estilo: { ...E }, foto })
+  const bien = guardaLocal('tramado-variantes', variantes)
+  pintarVariantes(); $('nombre').value = ''; avisa(bien ? `Guardada: ${nombre}.` : 'El navegador no deja guardar más variantes: quita alguna.')
+}
+
+// ───────── Descargar y copiar
+async function bajar(i, nombre) {
+  const r = hacer(i), k = +$('escala').value, a = nuevo('canvas', { width: r.width, height: r.height }), b = nuevo('canvas', { width: r.width * k, height: r.height * k })
+  a.getContext('2d').putImageData(r, 0, 0); const c = b.getContext('2d'); c.imageSmoothingEnabled = false; c.drawImage(a, 0, 0, b.width, b.height)
+  const url = URL.createObjectURL(await new Promise(ok => b.toBlob(ok, 'image/png')))
+  nuevo('a', { href: url, download: `${nombre}.png` }).click(); setTimeout(() => URL.revokeObjectURL(url), 10000)
+}
+$('bajar').onclick = async () => { await bajar(actual, `${actual.nombre}-tramada`); avisa('Descargada en tu carpeta de descargas.') }
+$('bajarTodas').onclick = async () => {
+  const vistos = {}
+  for (const i of [...imagenes]) { const v = vistos[i.nombre] = (vistos[i.nombre] ?? 0) + 1; await bajar(i, `${i.nombre}${v > 1 ? `-${v}` : ''}-tramada`); await new Promise(ok => setTimeout(ok, 250)) }
+  avisa(`Descargadas: ${imagenes.length}. Si solo llega una, permite las descargas múltiples cuando lo pida el navegador.`)
+}
+$('copiar').onclick = async () => { $('texto').value = JSON.stringify(E, null, 1); try { await navigator.clipboard.writeText($('texto').value); avisa('Estilo copiado.') } catch { $('texto').select(); avisa('Está seleccionado: cópialo con ⌘C.') } }
+$('aplicar').onclick = () => { try { const x = JSON.parse($('texto').value); if (!x || typeof x !== 'object' || Array.isArray(x)) throw 0; cargar(x); avisa('Estilo aplicado.') } catch { avisa('Ese texto no es un estilo. Pega el JSON entero, con sus llaves.') } }
+
+// ───────── Entrada de imágenes y encuadre
+document.querySelectorAll('.elegir').forEach(n => { n.onchange = async () => { const l = [...n.files]; n.value = ''; await anadir(l) } })
+addEventListener('paste', e => { const l = [...e.clipboardData?.files ?? []].filter(f => f.type.startsWith('image/')); if (l.length) { e.preventDefault(); anadir(l) } })
+addEventListener('dragover', e => { e.preventDefault(); $('vista').classList.add('suelta') })
+addEventListener('dragleave', e => { if (!e.relatedTarget) $('vista').classList.remove('suelta') })
+addEventListener('drop', e => { e.preventDefault(); $('vista').classList.remove('suelta'); const l = [...e.dataTransfer.files]; if (l.length) anadir(l); else avisa('Eso no es un archivo de imagen. Guárdala primero en el ordenador y arrástrala.') })
+let coge = null
+lienzo.onpointerdown = e => { coge = [e.clientX, e.clientY]; lienzo.setPointerCapture(e.pointerId) }
+lienzo.onpointerup = lienzo.onpointercancel = () => { coge = null }
+lienzo.onpointermove = e => {
+  if (!coge || !actual) return
+  const { width: W, height: H } = actual.lienzo, [w, h] = medidas(E, W, H), k = Math.min(W / w, H / h) / actual.zoom, r = lienzo.getBoundingClientRect()
+  const mover = (v, paso, vista, todo, parte) => todo - parte > .5 ? limitar(v - paso / vista * parte / (todo - parte), 0, 1) : v
+  cambiaImagen({ x: mover(actual.x, e.clientX - coge[0], r.width, W, w * k), y: mover(actual.y, e.clientY - coge[1], r.height, H, h * k) }); coge = [e.clientX, e.clientY]
+}
+lienzo.addEventListener('wheel', e => { e.preventDefault(); cambiaImagen({ zoom: limitar(actual.zoom * Math.exp(-e.deltaY * .002), 1, 8) }) }, { passive: false })
+$('comparar').onclick = () => { original = !original; $('comparar').setAttribute('aria-pressed', original); dibujar() }
+$('centrar').onclick = () => cambiaImagen({ zoom: 1, x: .5, y: .5 })
+$('quitar').onclick = () => {
+  const k = imagenes.indexOf(actual), id = actual.id, nombre = actual.nombre
+  imagenes.splice(k, 1); actual = imagenes[Math.min(k, imagenes.length - 1)] ?? null
+  almacen('readwrite', s => s.delete(id)); elegida(); avisa(`Quitada: ${nombre}. El archivo original sigue en tu ordenador.`)
+}
+addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !/range|checkbox/.test(e.target.type) || e.ctrlKey || e.metaKey || e.altKey) return; const v = variantes[+e.key - 1]; if (v) cargar(v.estilo) })
+new ResizeObserver(ajustarTamano).observe($('marco'))
+
+aplicar(); pintarVariantes(); elegida()
+;(async () => {
+  const antes = leeLocal('tramado-elegida'), l = await almacen('readonly', s => s.getAll())
+  if (!Array.isArray(l)) return
+  for (const f of l.sort((a, b) => a.id < b.id ? -1 : 1)) try { imagenes.push(await abrir(f)) } catch {}
+  actual ??= imagenes.find(i => i.id === antes) ?? imagenes[0] ?? null; elegida()
+})()
+</script>
+</body>
+</html>
