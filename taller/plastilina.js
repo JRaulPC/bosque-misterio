@@ -145,5 +145,10 @@ globalThis.crearPlastilina = T => {
     const g = modelar(piezas.map(p => ({ ...p, hueso: 'x', junto: 'x' })), { x: { matrixWorld: new T.Matrix4() } }, alto, new Set())
     g.deleteAttribute('skinIndex'); g.deleteAttribute('skinWeight'); return g
   }
-  return { anotar, modelar, redondear }
+  /** Suma a una geometría ya hecha las piezas de plastilina de otra, con los mismos huesos. */
+  function unir(m, g) {
+    const base = m.pos.length / 3, lista = (a, b) => { const r = Array.from(a); for (const v of b) r.push(v); return r }, de = n => g.getAttribute(n).array
+    return geometria({ pos: lista(m.pos, de('position')), nor: lista(m.nor, de('normal')), col: lista(m.col, de('color')), hue: lista(m.hue, de('skinIndex')), pes: lista(m.pes, de('skinWeight')), ind: lista(m.ind, Array.from(g.index.array, i => i + base)) })
+  }
+  return { anotar, modelar, redondear, unir }
 }

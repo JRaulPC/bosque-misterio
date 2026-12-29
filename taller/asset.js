@@ -4,14 +4,20 @@
 globalThis.crearAssets = T => {
   const { sin, cos, PI, max, min, abs } = Math, Pl = crearPlastilina(T)
   const Pe = crearPersona(T, { anillos: (...a) => anillos(...a), caja: (...a) => caja(...a), bola: (...a) => bola(...a) })
+  const Hu = crearHumano(T, { anillos: (...a) => anillos(...a), caja: (...a) => caja(...a), bola: (...a) => bola(...a) })
   const TIPOS = { personaje: 'Personaje', animal: 'Animal', elemento: 'Elemento' }
   const ALTO = { personaje: [.4, 4, 1.7], animal: [.1, 4, 1], elemento: [.05, 14, 1] }
 
   // [clave, nombre, tipo, opciones, valor de partida]. De aquí salen los mandos, la validación y lo que se le explica a Claude.
   const CUERPO = {
     personaje: [
-      ['cabeza', 'Tamaño de la cabeza', 'n', [.7, 1.8, .05], 1.2], ['ancho', 'Corpulencia', 'n', [.6, 1.7, .05], 1],
-      ['barriga', 'Barriga', 'n', [0, 1, .05], .1], ['piernas', 'Largo de las piernas', 'n', [.6, 1.3, .05], 1],
+      ['acabado', 'Acabado', 'lista', { humano: 'Humano: anatomía y proporciones reales', plastilina: 'Plastilina: el de antes' }, 'humano'],
+      ['sexo', 'Cuerpo de mujer (0) a hombre (1)', 'n', [0, 1, .05], .5], ['edad', 'Edad en años', 'n', [6, 90, 1], 35], ['musculo', 'Músculo', 'n', [0, 1, .05], .5], ['peso', 'Peso', 'n', [0, 1, .05], .5],
+      ['origen', 'Rasgos de origen', 'lista', { europeo: 'Europeo', africano: 'Africano', asiatico: 'Asiático' }, 'europeo'],
+      ['rostro', 'Forma del rostro', 'lista', { ovalado: 'Ovalado', redondo: 'Redondo', cuadrado: 'Cuadrado', triangular: 'Triangular', alargado: 'Alargado', diamante: 'Diamante' }, 'ovalado'],
+      ['mandibula', 'Mandíbula', 'n', [-1, 1, .1], 0], ['pomulos', 'Pómulos', 'n', [-1, 1, .1], 0], ['labios', 'Labios', 'n', [-1, 1, .1], 0], ['perfil', 'Perfil de la nariz, de chata (-1) a aguileña (1)', 'n', [-1, 1, .1], 0],
+      ['cabeza', 'Tamaño de la cabeza (solo plastilina)', 'n', [.7, 1.8, .05], 1.2], ['ancho', 'Anchura de hombros y caderas', 'n', [.6, 1.7, .05], 1],
+      ['barriga', 'Barriga', 'n', [0, 1, .05], .1], ['piernas', 'Largo de las piernas (solo plastilina)', 'n', [.6, 1.3, .05], 1],
       ['encorvado', 'Encorvado', 'n', [0, 1, .05], 0],
       ['pelo', 'Pelo', 'lista', { calvo: 'Calvo', rapado: 'Rapado', corto: 'Corto', media: 'Media melena', largo: 'Largo', mono: 'Moño', coleta: 'Coleta', rizado: 'Rizado' }, 'corto'],
       ['flequillo', 'Flequillo', 'si', 0, false],
@@ -174,9 +180,9 @@ globalThis.crearAssets = T => {
     // Una sola piel para todo el cuerpo. Se talla con brazos y piernas algo abiertos, para que no se peguen entre sí.
     fundir(mat, brillo, alto, junta, abre) {
       const raiz = this.huesos.raiz, todas = Object.entries(this.trozos).flatMap(([hueso, l]) => l.map(([g, color, luz, extra]) => ({ g, color, luz, hueso, ...extra })))
-      for (const n in this.huesos) { const b = this.huesos[n]; b.rotation.set(...(abre[n] ?? [0, 0, 0])) }
+      for (const n in this.huesos) { const b = this.huesos[n]; if (this.postura) b.quaternion.copy(this.postura[n] ?? new T.Quaternion()); else b.rotation.set(...(abre[n] ?? [0, 0, 0])) }
       raiz.updateMatrixWorld(true)
-      const piel = new T.SkinnedMesh(Pl.modelar(todas.filter(p => !p.luz), this.huesos, alto, junta), mat)
+      const suelta = Pl.modelar(todas.filter(p => !p.luz), this.huesos, alto, junta), piel = new T.SkinnedMesh(this.malla ? Pl.unir(this.malla, suelta) : suelta, mat)
       piel.name = 'piel'; piel.castShadow = piel.receiveShadow = true; piel.frustumCulled = false
       const grupo = new T.Group(); grupo.add(raiz, piel); piel.bind(new T.Skeleton(Object.values(this.huesos)))
       for (const n in this.huesos) { const l = todas.filter(p => p.luz && p.hueso === n); if (l.length) { const m = new T.Mesh(Pl.redondear(l, alto), brillo); m.name = n + '_brillo'; this.huesos[n].add(m) } }
@@ -258,7 +264,7 @@ globalThis.crearAssets = T => {
 
   /** Devuelve { raiz, huesos, luz, alto, ancho }. `mat` lleva color por vértice; `brillo` es para lo que emite luz. */
   function construir(receta, mat, brillo) {
-    const r = sanear(receta), blando = r.tipo === 'personaje', M = new Montaje(blando ? T.Bone : T.Object3D), k = { personaje: Pe.construir, animal, elemento }[r.tipo](r, M)
+    const r = sanear(receta), blando = r.tipo === 'personaje', M = new Montaje(blando ? T.Bone : T.Object3D), k = { personaje: r.cuerpo.acabado === 'humano' ? Hu.construir : Pe.construir, animal, elemento }[r.tipo](r, M)
     const raiz = blando ? M.fundir(mat, brillo, r.alto, new Set([r.colores.piel, r.colores.arriba]), { brazoD: [0, 0, -.6], brazoI: [0, 0, .6], piernaD: [0, 0, -.1], piernaI: [0, 0, .1] }) : M.cerrar(mat, brillo)
     let luz = null
     if (r.luz) {
@@ -342,8 +348,8 @@ globalThis.crearAssets = T => {
 
   // ───────── Lo que se le pide a Claude
   const ficha = tipo => CUERPO[tipo].map(([k, n, t, o, d]) => `    "${k}": ${t === 'n' ? `${o[0]} a ${o[1]}, normal ${d}` : t === 'si' ? 'true o false' : Object.keys(o).map(x => `"${x}"`).join(' | ')}  // ${n}`).join('\n')
-  function peticion({ tipo, texto: pide, imagenes = 0, actual = null }) {
-    return `Eres quien modela los personajes y objetos de un videojuego de misterio en un bosque con niebla: 3D pintado con aerógrafo, de bordes difuminados, visto en isométrico desde lejos. Las personas parecen de plastilina: formas redondas y fundidas en una sola masa. Conviertes ${imagenes ? 'imágenes y descripciones' : 'descripciones'} en una RECETA JSON que un constructor convierte en modelo.
+  function peticion({ tipo, texto: pide, imagenes = 0, actual = null, rasgos = [] }) {
+    return `Eres quien modela los personajes y objetos de un videojuego de misterio en un bosque con niebla: 3D pintado con aerógrafo, de bordes difuminados, visto en isométrico desde lejos. Las personas tienen anatomía y proporciones reales, sobrias y nada caricaturescas: el constructor parte de un cuerpo humano y tú decides sexo, edad, peso, músculo y rasgos. Conviertes ${imagenes ? 'imágenes y descripciones' : 'descripciones'} en una RECETA JSON que un constructor convierte en modelo.
 
 Se verá pequeño y algo borroso, así que manda la SILUETA y el contraste entre zonas de color. Exagera un poco lo que hace único a cada uno. Colores algo apagados con uno o dos acentos claros. Nada de detalles diminutos.
 
@@ -380,7 +386,7 @@ CADA PIEZA: { "forma", "color": "#rrggbb", "pos": [x,y,z], "tam": [ancho x, alto
 
 "luz": { "color": "#rrggbb", "pos": [x,y,z], "fuerza": 0.1 a 3, "en": ancla si no es elemento }. Solo si de verdad alumbra, y junto a una pieza que "brilla".
 ${actual ? `\nRECETA ACTUAL. Cámbiala según lo que se pide y conserva todo lo demás tal cual. Devuelve la receta completa:\n${JSON.stringify(actual)}\n` : ''}
-${tipo ? `Tiene que ser de tipo "${tipo}".\n` : ''}LO QUE SE PIDE:
+${rasgos.length ? `CÓMO ES POR DENTRO. Que se le note en la postura, el gesto, la ropa y los objetos, sin escribirlo:\n${rasgos.map(x => `- ${x}`).join('\n')}\n` : ''}${tipo ? `Tiene que ser de tipo "${tipo}".\n` : ''}LO QUE SE PIDE:
 ${pide?.trim() || (imagenes ? 'Convierte la imagen en asset.' : 'Sorpréndeme con algo propio de este bosque.')}`
   }
 

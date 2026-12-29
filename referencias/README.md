@@ -33,7 +33,9 @@ Sin referencias todavía.
 
 ## Personajes
 
-Sin referencias todavía.
+| Imagen | Referencia | Qué interesa | Qué decide |
+|---|---|---|---|
+| Sin imagen | [Dead Awake](personajes/dead-awake.md)<br>Norbert Baranyi | Interesa el estilo de los modelos de personajes: proporciones reales, cara pequeña y sobria, y el detalle pintado encima en lugar de modelado. Solo el estilo: ni su protagonista ni su ropa. | aspecto de los modelos de personajes (en prueba) |
 
 ## Cámara
 

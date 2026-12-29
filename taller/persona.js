@@ -184,15 +184,22 @@ globalThis.crearPersona = (T, { anillos, caja, bola }) => {
     for (const [n, v] of Object.entries(e)) if (Array.isArray(v)) { const f = n.at(-1), lado = f === 'L' ? libre : f === 'O' ? (libre === 'I' ? 'D' : 'I') : ''; if (lado) { const l = lado === 'I' ? 1 : -1; suma[n.slice(0, -1) + lado] = [v[0] ?? 0, (v[1] ?? 0) * l, (v[2] ?? 0) * l] } else suma[n] = v }
     for (const n in H) { const b = H[n], r0 = b.userData.rot, x = suma[n] ?? []; if (n === 'raiz') continue; b.rotation.set(r0[0] + (x[0] ?? 0), r0[1] + (x[1] ?? 0), r0[2] + (x[2] ?? 0), b.rotation.order); b.position.copy(b.userData.pos); b.scale.set(1, 1, 1) }
     H.cadera.position.y += (e.y ?? 0) * m.receta.alto - (e.agacha ?? 0) * p
+    const hu = m.medidas.humano
     for (const [z, l] of LADOS) {
-      const abre = z === libre ? e.abreL ?? 0 : 0, cierra = agarra[z] ? 1.45 : .32 * (1 - abre)
+      const abre = z === libre ? e.abreL ?? 0 : 0, cierra = agarra[z] ? 1.45 : (hu ? .14 : .32) * (1 - abre)
       H['dedos' + z].rotation.z -= l * cierra; H['indice' + z].rotation.z -= l * cierra * .8; H['pulgar' + z].rotation.z -= l * (agarra[z] ? .9 : .15); H['pulgar' + z].rotation.x -= abre * .5; H['dedos' + z].rotation.x += abre * .14; H['indice' + z].rotation.x -= abre * .18
+      if (hu) { // cara de humano.js: párpados, cejas, mandíbula y comisuras de verdad, con gestos contenidos
+        H['ojo' + z].rotation.set(-g.miraY * .3, g.miraX * .4, 0); H['parpado' + z].rotation.set(g.parp * (g.parp < 0 ? .3 : .6), 0, 0)
+        const ce = H['ceja' + z], co = H['comisura' + z]; ce.position.y += (g.ceja * .035 - max(0, g.ceno) * .025 + max(0, -g.ceno) * .015 + (z === 'D' ? g.lado * .03 : 0)) * h; ce.position.x -= l * max(0, g.ceno) * .012 * h
+        co.position.y += (g.sonrisa * .026 - g.abre * .012) * h; co.position.x += l * (max(0, g.sonrisa) * .02 + g.ancho * .018) * h; co.position.z -= max(0, g.sonrisa) * .012 * h; continue
+      }
       H['ojo' + z].rotation.set(-g.miraY * .55, g.miraX * .6, 0)
       H['parpado' + z].rotation.set(-.92 + g.parp * 1.95 - max(0, g.miraY) * .15, 0, l * g.ceno * .32)
       const ceja = H['ceja' + z]; ceja.position.y += (g.ceja * .06 - max(0, g.ceno) * .028 + (z === 'D' ? g.lado * .055 : -g.lado * .015)) * h; ceja.position.x -= l * max(0, g.ceno) * .018 * h; ceja.rotation.z = l * g.ceno * .42
       const com = H['comisura' + z]; com.position.y += (g.sonrisa * .045 - g.abre * .015) * h; com.position.x += l * (max(0, g.sonrisa) * .022 + g.ancho * .03) * h; com.position.z -= max(0, g.sonrisa) * .012 * h; com.scale.set(1, .5 + g.abre * .9, 1)
     }
-    H.boca.position.y -= (max(0, g.sonrisa) * .012 + g.abre * .03) * h; H.boca.scale.set(1 + g.ancho * .28, .5 + g.abre * 2.3, 1)
+    if (hu) H.boca.rotation.x += g.abre * .26
+    else { H.boca.position.y -= (max(0, g.sonrisa) * .012 + g.abre * .03) * h; H.boca.scale.set(1 + g.ancho * .28, .5 + g.abre * 2.3, 1) }
     m.parpadeo = 1
   }
 

@@ -20,6 +20,11 @@ textarea#cambio{height:64px;font-family:inherit}
 #ficha{position:absolute;left:16px;top:16px;max-width:min(420px,calc(100% - 32px));padding:10px 14px;background:var(--hondo);border-radius:4px}
 #ficha h2{margin:0;font:600 24px/1.1 "Pixelify Sans",system-ui,sans-serif}
 #ficha p{margin:4px 0 0;font-size:15px}
+.pliega{min-height:32px;padding:2px 10px;font-size:14px}
+#ficha .pliega{margin-top:8px}
+.plegado>:not(.pliega){display:none!important}
+#ficha.plegado{padding:0;background:none}
+#ficha.plegado .pliega{margin:0}
 #piezas{display:grid;gap:6px;padding-bottom:12px}
 #piezas div{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center}
 #piezas i{width:22px;height:22px;border-radius:3px}
@@ -28,19 +33,25 @@ aside.suelta{outline:4px dashed var(--tinta);outline-offset:-8px}
 .tonos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
 label.t{display:block;margin-bottom:4px}
 @media(max-width:760px){#ficha{left:8px;top:8px;padding:6px 10px}#ficha h2{font-size:20px}#ficha p{display:none}#barra{right:0;flex-wrap:nowrap;overflow-x:auto;padding-right:8px}#barra button,#anims{flex:none;flex-wrap:nowrap}}
+.dentro .suelta-sola{display:none}
 </style>
 <script src="pixel.js"></script>
 <script src="plastilina.js"></script>
 <script src="persona.js"></script>
+<script src="humano-datos.js"></script>
+<script src="humano.js"></script>
 <script src="asset.js"></script>
 <script src="ejemplos.js"></script>
+<script src="linea.js"></script>
+<script src="puente.js"></script>
+<script src="conexion.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head>
 <body>
 <div id="vista">
   <canvas id="lienzo" aria-label="Modelo pixelado. Arrastra para girarlo y usa la rueda para acercar."></canvas>
-  <div id="ficha"><h2 id="titulo">Cargando…</h2><p id="descripcion"></p></div>
-  <div id="barra"><span class="fila" id="anims"></span><button id="lejos" aria-pressed="false">Tamaño en el juego</button><button id="persona" aria-pressed="false">Comparar con una persona</button></div>
+  <div id="ficha"><h2 id="titulo">Cargando…</h2><p id="descripcion"></p><button class="pliega" data-que="descripción">Ocultar descripción</button></div>
+  <div id="barra"><button class="pliega" data-que="acciones">Ocultar acciones</button><span class="fila" id="anims"></span><button id="lejos" aria-pressed="false">Tamaño en el juego</button><button id="persona" aria-pressed="false">Comparar con una persona</button></div>
 </div>
 <aside>
   <h1>Generador</h1>
@@ -58,20 +69,20 @@ label.t{display:block;margin-bottom:4px}
   <div id="retoque">
     <h2>Cambiar algo</h2>
     <textarea id="cambio" aria-label="Qué cambiar" placeholder="Más encorvada, bufanda roja y una bolsa de cartas"></textarea>
-    <div class="fila" style="margin-top:8px"><button id="cambiar">Aplicar cambio</button><button id="deshacer">Deshacer</button></div>
+    <div class="fila" style="margin-top:8px"><button id="cambiar">Aplicar cambio</button><button id="deshacer" class="suelta-sola">Deshacer</button></div>
   </div>
-  <h2>Guardar</h2>
-  <div class="fila"><button id="guardar" class="fuerte">Guardar en la biblioteca</button><button id="copia" hidden>Guardar como nuevo</button><button id="bajar">Descargar para Godot</button></div>
+  <h2 class="suelta-sola">Guardar</h2>
+  <div class="fila"><button id="guardar" class="fuerte suelta-sola">Guardar en la biblioteca</button><button id="copia" class="suelta-sola" hidden>Guardar como nuevo</button><button id="bajar">Descargar para Godot</button></div>
   <p id="aviso" role="status"></p>
   <h2>Ajustes a mano</h2>
   <div id="controles"></div>
-  <h2>Biblioteca</h2>
+  <div class="suelta-sola"><h2>Biblioteca</h2>
   <p id="vacia">Todavía no has guardado nada.</p>
-  <div id="variantes"></div>
+  <div id="variantes"></div></div>
   <h2>Ejemplos</h2>
   <div class="fila" id="ejemplos"></div>
   <details style="margin-top:22px"><summary>Estilo y receta</summary>
-    <div class="c"><label for="estilo">Ver con el estilo</label><select id="estilo"></select></div>
+    <div class="c suelta-sola"><label for="estilo">Ver con el estilo</label><select id="estilo"></select></div>
     <p>Aquí está la receta del modelo. También puedes pegar una receta, o un estilo copiado del laboratorio, y aplicarlo.</p>
     <textarea id="texto" aria-label="Receta o estilo en JSON" spellcheck="false"></textarea>
     <div class="fila" style="margin:8px 0 14px"><button id="aplicar">Aplicar lo pegado</button><button id="copiar">Copiar receta</button></div>
@@ -81,7 +92,7 @@ label.t{display:block;margin-bottom:4px}
 import * as T from 'three'
 const $ = id => document.getElementById(id)
 const Px = crearPixel(T), As = crearAssets(T)
-const guardaLocal = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
+const guardaLocal = (k, v) => { if (DENTRO) return; try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
 const leeLocal = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }
 const avisa = t => { $('aviso').textContent = t }, estado = t => { $('estado').textContent = t }
 
@@ -111,10 +122,12 @@ function encuadrar() {
   if (!lejos) Object.assign(e, { zoom: Math.max(modelo.alto * 1.5, modelo.ancho * 1.35, .7) * acerca, cierre: 60, niebla: estilo.niebla * .35 })
   e.trazo = Math.max(.02, estilo.trazo * e.zoom / 25); e.difuso = estilo.difuso * e.zoom / 25; e.estela = estilo.estela * e.zoom / 25
   px.aplicar(e)
-  px.U.umbral.value = Math.min(.5, e.zoom * .035)
+  px.U.umbral.value = Math.min(.5, e.zoom * .035); puente.mirar()
   const c = px.sol.shadow.camera, a = Math.min(34, e.zoom * 1.3 + 2); c.left = c.bottom = -a; c.right = c.top = a; c.updateProjectionMatrix(); px.sol.shadow.normalBias = a * .0018
   const d = 2.2 + modelo.ancho * .9
-  for (const x of deco) { const k = x.pino ? d + 1.6 : d * .8; x.m.raiz.position.set(x.x * k, 0, x.z * k) }
+  // El bosque gira con la cámara: así ningún árbol pasa por delante del modelo.
+  const vuelta = T.MathUtils.degToRad(giro - 45), s = Math.sin(vuelta), q = Math.cos(vuelta)
+  for (const x of deco) { const k = x.pino ? d + 1.6 : d * .8; x.m.raiz.position.set((x.x * q + x.z * s) * k, 0, (x.z * q - x.x * s) * k) }
   testigo.raiz.position.set(-(modelo.ancho / 2 + .75), 0, 0)
 }
 function montar() {
@@ -129,7 +142,9 @@ function montar() {
 // ───────── Receta: historia y mandos
 const historia = []; let marca = 0
 function recordar(junta) { if (!R) return; if (junta && Date.now() - marca < 700) { marca = Date.now(); return } marca = junta ? Date.now() : 0; historia.push([structuredClone(R), idGuardado]); if (historia.length > 60) historia.shift() }
-function poner(receta, id = null) { recordar(); R = As.sanear(receta); idGuardado = id; montar(); mandos(); $('copia').hidden = !id }
+function poner(receta, id = null, cambio = false, imagenes = []) {
+  if (puente.dentro && !cambio) { const r = As.sanear(receta); return puente.nuevo(r.nombre, Linea.aplanar(r), { fotos: imagenes }) }
+  recordar(); R = As.sanear(receta); idGuardado = id; montar(); mandos(); $('copia').hidden = !id }
 // Tallar la plastilina cuesta: al arrastrar un mando se rehace como mucho una vez por cuadro.
 let pendiente = 0
 const retocar = f => { recordar(true); f(R); pendiente ||= requestAnimationFrame(() => { pendiente = 0; montar() }) }
@@ -158,21 +173,21 @@ function mandos() {
   const lista = nuevo('div', { id: 'piezas' })
   lista.append(...R.piezas.map(p => { const d = nuevo('div'), i = nuevo('i'), q = nuevo('button', { textContent: 'Quitar' }); i.style.background = p.color; q.onclick = () => { if (R.tipo === 'elemento' && R.piezas.length === 1) return avisa('Un elemento necesita al menos una pieza.'); recordar(); R.piezas = R.piezas.filter(x => x !== p); montar(); mandos() }; d.append(i, nuevo('span', { textContent: p.forma + (p.en ? ` en ${p.en}` : '') + (p.repite ? ` × ${p.repite.n}` : '') }), q); return d }))
   $('controles').replaceChildren(seccion('Cuerpo', cuerpo), seccion('Colores', colores, 'tonos'), ...(R.piezas.length ? [seccion('Piezas', [lista])] : []))
-  $('anims').replaceChildren(...(R.tipo === 'elemento' ? [] : As.ANIMACIONES[R.tipo].map(k => { const x = nuevo('button', { textContent: As.NOMBRES[k] }); x.setAttribute('aria-pressed', String(k === anim)); x.onclick = () => { anim = k; for (const y of $('anims').children) y.setAttribute('aria-pressed', String(y === x)) }; return x })))
+  $('anims').replaceChildren(...(R.tipo === 'elemento' ? [] : As.ANIMACIONES[R.tipo].map(k => { const x = nuevo('button', { textContent: As.NOMBRES[k] }); x.setAttribute('aria-pressed', String(k === anim)); x.onclick = () => { anim = k; puente.mirar(); for (const y of $('anims').children) y.setAttribute('aria-pressed', String(y === x)) }; return x })))
   $('anims').hidden = R.tipo === 'elemento'
 }
 $('deshacer').onclick = () => { const h = historia.pop(); if (!h) return avisa('No hay nada que deshacer.'); [R, idGuardado] = h; marca = 0; $('copia').hidden = !idGuardado; montar(); mandos() }
 
 // ───────── Claude: de imagen o texto a receta
-let sample = null, limites = null, fotos = [], enCurso = null
+let sample = Local?.claude ?? null, limites = Local ? { images: { maxCount: 4 } } : null, fotos = [], enCurso = null, rasgos = []
 const FALLO = { not_granted: 'No has dado permiso para usar Claude en esta página. Recárgala si quieres volver a decidirlo.', sampling_disabled: 'Claude no está disponible en tu cuenta para esta página.', rate_limited: 'Has llegado al límite de uso por ahora. Prueba más tarde.', session_expired: 'Tu sesión ha caducado: vuelve a entrar en Claude.', image_rejected: 'No se puede usar esa imagen. Prueba con otra en JPG, PNG o WebP.', images_unavailable: 'Aquí no se pueden enviar imágenes. Descríbela con palabras.', refused: 'Claude no ha querido hacer esta petición. Prueba a plantearla de otra forma.', invalid_json: 'La receta ha llegado incompleta. Vuelve a intentarlo o pide algo más sencillo.', cancelled: 'Parado.' }
 async function pedir(cambio) {
   const texto = $(cambio ? 'cambio' : 'pide').value.trim()
   if (cambio && !texto) return estado('Escribe qué quieres cambiar.')
   if (!cambio && !texto && !fotos.length) return estado('Escribe una descripción o añade una imagen.')
-  const imagenes = cambio ? [] : fotos.map(f => f.blob), peticion = As.peticion({ tipo: cambio ? R.tipo : $('tipo').value, texto, imagenes: imagenes.length, actual: cambio ? R : null })
+  const imagenes = cambio ? [] : fotos.map(f => f.blob), peticion = As.peticion({ tipo: cambio ? R.tipo : $('tipo').value, texto, imagenes: imagenes.length, actual: cambio ? R : null, rasgos: cambio ? rasgos : [] })
   if (!sample) {
-    try { await navigator.clipboard.writeText(peticion); estado('Esta copia de la página no puede hablar con Claude. He copiado la petición: pégala en un chat' + (imagenes.length ? ' junto con la imagen' : '') + ' y trae la respuesta a «Estilo y receta».') } catch { estado('Esta copia de la página no puede hablar con Claude. Ábrela desde claude.ai.') }
+    try { await navigator.clipboard.writeText(peticion); estado('Aquí no hay conexión con Claude: abre el taller con «Abrir taller». Mientras, he copiado la petición: pégala en un chat' + (imagenes.length ? ' junto con la imagen' : '') + ' y trae la respuesta a «Estilo y receta».') } catch { estado('Aquí no hay conexión con Claude: abre el taller con «Abrir taller».') }
     return
   }
   const antes = R, idAntes = idGuardado
@@ -184,11 +199,11 @@ async function pedir(cambio) {
     const x = await sample.json(peticion, { signal: enCurso.signal, cache: false, onText: ({ text }) => { piezas = text.split('"forma"').length - 1 }, ...(imagenes.length && { images: imagenes }) })
     if (!x || typeof x !== 'object' || !As.TIPOS[x.tipo]) throw { code: 'invalid_json' }
     if (cambio && R !== antes) recordar()
-    poner(x, cambio && x.tipo === antes.tipo ? idAntes : null)
-    estado(cambio ? 'Cambio aplicado.' : `Listo: ${R.nombre}.`); if (cambio) $('cambio').value = ''
+    const nombre = As.sanear(x).nombre; poner(x, cambio && x.tipo === antes.tipo ? idAntes : null, cambio, imagenes)
+    estado(cambio ? 'Cambio aplicado.' : `Listo: ${nombre}.`); if (cambio) $('cambio').value = ''
   } catch (e) {
     if (e?.code === 'not_granted' || e?.code === 'sampling_disabled') sample = null
-    estado(FALLO[e?.code] ?? 'Algo ha fallado al hablar con Claude. Vuelve a intentarlo.')
+    estado(FALLO[e?.code] || (e?.code === 'local' && e.message) || 'Algo ha fallado al hablar con Claude. Vuelve a intentarlo.')
   } finally { clearInterval(reloj); enCurso = null; $('crear').disabled = $('cambiar').disabled = false; $('parar').hidden = true }
 }
 $('crear').onclick = () => pedir(false)
@@ -241,22 +256,6 @@ function pintarBiblioteca() {
 
 // ───────── Descarga: un zip con el modelo, la receta y un retrato
 let descargas = null
-const CRC = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0 })
-function zip(archivos) {
-  const partes = [], indice = []; let pos = 0
-  for (const [nombre, datos] of archivos) {
-    const n = new TextEncoder().encode(nombre); let c = ~0; for (const b of datos) c = CRC[(c ^ b) & 255] ^ (c >>> 8); c = ~c >>> 0
-    const comun = v => { v.setUint16(4, 0x800, true); v.setUint16(10, 0x5a21, true); v.setUint32(12, c, true); v.setUint32(16, datos.length, true); v.setUint32(20, datos.length, true); v.setUint16(24, n.length, true) }
-    const l = new Uint8Array(30 + n.length), i = new Uint8Array(46 + n.length)
-    const a = new DataView(l.buffer), b = new DataView(i.buffer)
-    a.setUint32(0, 0x04034b50, true); a.setUint16(4, 20, true); comun(new DataView(l.buffer, 2)); l.set(n, 30)
-    b.setUint32(0, 0x02014b50, true); b.setUint16(4, 20, true); b.setUint16(6, 20, true); comun(new DataView(i.buffer, 4)); b.setUint32(42, pos, true); i.set(n, 46)
-    partes.push(l, datos); indice.push(i); pos += l.length + datos.length
-  }
-  const tam = indice.reduce((s, x) => s + x.length, 0), f = new DataView(new ArrayBuffer(22))
-  f.setUint32(0, 0x06054b50, true); f.setUint16(8, archivos.length, true); f.setUint16(10, archivos.length, true); f.setUint32(12, tam, true); f.setUint32(16, pos, true)
-  return new Blob([...partes, ...indice, f.buffer], { type: 'application/zip' })
-}
 async function paquete() {
   const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js'), { raiz, animations } = As.paraExportar(R), n = As.id(R.nombre)
   const glb = await new GLTFExporter().parseAsync(raiz, { binary: true, animations })
@@ -268,13 +267,23 @@ $('bajar').onclick = async () => {
   try {
     const p = await paquete()
     if (descargas) await descargas.save({ filename: p.nombre, data: p.blob })
-    else if (!window.claude) { const a = nuevo('a', { href: URL.createObjectURL(p.blob), download: p.nombre }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000) }
+    else if (DENTRO || !window.claude) { const a = nuevo('a', { href: URL.createObjectURL(p.blob), download: p.nombre }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000) }
     else return avisa('Aquí no se pueden descargar archivos. Guárdalo en la biblioteca y pídeme que lo lleve al repo.')
     avisa(`${p.nombre}: modelo, receta y retrato.`)
   } catch (e) { avisa(e?.code === 'declined' ? 'Descarga cancelada.' : e?.code ? 'No se ha podido descargar. Vuelve a intentarlo.' : 'No se ha podido preparar el modelo.'); if (!e?.code) console.error(e) }
 }
 
 // ───────── Vista
+// La descripción y las acciones se esconden para ver el modelo entero. Se recuerda también dentro de la aplicación.
+const plegados = new Set([leeLocal('generador-plegado') ?? []].flat())
+function plegar(b, si) {
+  const { que } = b.dataset; plegados[si ? 'add' : 'delete'](que); b.parentElement.classList.toggle('plegado', si)
+  b.textContent = `${si ? 'Ver' : 'Ocultar'} ${que}`; b.setAttribute('aria-expanded', String(!si))
+}
+for (const b of document.querySelectorAll('.pliega')) {
+  plegar(b, plegados.has(b.dataset.que))
+  b.onclick = () => { plegar(b, !plegados.has(b.dataset.que)); try { localStorage.setItem('generador-plegado', JSON.stringify([...plegados])) } catch {} }
+}
 $('lejos').onclick = () => { lejos = !lejos; $('lejos').setAttribute('aria-pressed', String(lejos)); encuadrar() }
 $('persona').onclick = () => { testigo.raiz.visible = !testigo.raiz.visible; $('persona').setAttribute('aria-pressed', String(testigo.raiz.visible)) }
 $('estilo').append(...Object.keys(ESTILOS).map(k => nuevo('option', { value: k, textContent: k }))); $('estilo').value = delLab ? 'El del laboratorio' : 'Aerógrafo'
@@ -289,10 +298,41 @@ $('copiar').onclick = async () => { try { await navigator.clipboard.writeText(JS
 $('ejemplos').append(...EJEMPLOS.map(e => { const b = nuevo('button', { textContent: e.nombre }); b.onclick = () => poner(e); return b }))
 let arrastre = null
 lienzo.onpointerdown = e => { arrastre = e.clientX; try { lienzo.setPointerCapture(e.pointerId) } catch {} }
-lienzo.onpointermove = e => { if (arrastre === null) return; giro = (giro - (e.clientX - arrastre) * .6 + 720) % 360; arrastre = e.clientX; encuadrar() }
+lienzo.onpointermove = e => { if (arrastre === null) return; giro -= (e.clientX - arrastre) * .6; giro = DENTRO ? Math.min(720, Math.max(-720, giro)) : (giro + 720) % 360; arrastre = e.clientX; encuadrar() }
 lienzo.onpointerup = lienzo.onpointercancel = () => { arrastre = null }
 lienzo.addEventListener('wheel', e => { e.preventDefault(); acerca = Math.min(3, Math.max(.4, acerca * (e.deltaY > 0 ? 1.08 : .93))); encuadrar() }, { passive: false })
 
+// ───────── Conexión con la aplicación (index.html)
+let generando = null
+const puente = crearPuente({
+  params: () => [['r.nombre', 'Nombre', 'texto'], ['r.piezas', 'Piezas', 'piezas'], ['r.alto', 'Altura', 'n', [As.ALTO[R.tipo][0], As.ALTO[R.tipo][1], .01]], ...As.CUERPO[R.tipo].map(([k, n, t, o]) => [`r.cuerpo.${k}`, n, t, o]),
+    ...Object.entries(As.COLORES[R.tipo]).map(([k, [n]]) => [`r.colores.${k}`, `Color: ${n.toLowerCase()}`, 'color']), ['p.giro', 'Giro', 'n', [-720, 720, 1]], ['p.acerca', 'Distancia', 'n', [.4, 3, .01]],
+    ['p.anim', 'Movimiento', 'lista', Object.fromEntries(As.ANIMACIONES[R.tipo].map(k => [k, As.NOMBRES[k] ?? 'El suyo']))], ...Px.LISTA.filter(c => !['zoom', 'giro'].includes(c[0])).map(([k, n, t, o]) => [`e.${k}`, n, t, o])],
+  estado: () => ({ ...Linea.aplanar(R), 'r.luz': R.luz ?? null, 'p.giro': giro, 'p.acerca': acerca, 'p.anim': anim, ...Linea.prefijar('e', estilo) }),
+  poner(v, ligero) {
+    const antes = anim; giro = v['p.giro'] ?? giro; acerca = v['p.acerca'] ?? acerca; anim = v['p.anim'] ?? anim
+    if (Object.keys(v).some(k => k.startsWith('e.'))) estilo = Px.sanear({ ...estilo, ...Linea.quitar('e', v) })
+    if (Object.keys(v).some(k => k.startsWith('r.'))) { R = As.sanear(Linea.receta(v, R)); montar(); if (!ligero) mandos() }
+    else { encuadrar(); if (anim !== antes && !ligero) mandos() }
+  },
+  antes(x) { rasgos = x.rasgos ?? [] },
+  ordenes: { // el panel de personajes pide modelos nuevos con esto
+    async generar({ pedido, texto, fotos, tipo, rasgos }) {
+      if (!sample) return puente.enviar('hecho', { pedido, error: 'No hay conexión con Claude. Abre el taller con «Abrir taller».' })
+      generando = new AbortController()
+      try {
+        const x = await sample.json(As.peticion({ tipo, texto, imagenes: fotos.length, rasgos }), { signal: generando.signal, images: fotos, onText: ({ text }) => puente.enviar('avance', { pedido, piezas: text.split('"forma"').length - 1 }) })
+        if (!['personaje', 'animal'].includes(x?.tipo)) throw { code: 'invalid_json' }
+        puente.enviar('hecho', { pedido, receta: As.sanear(x) })
+      } catch (e) { puente.enviar('hecho', { pedido, error: FALLO[e?.code] || e?.message || 'Algo ha fallado al hablar con Claude.' }) }
+    },
+    pararGenerar() { generando?.abort() },
+  },
+  pintar(t) { if (t !== null) reloj = t; dibujar() },
+  lienzo: () => lienzo, salida: lado => [lado || 640, Math.round((lado || 640) * 9 / 16)],
+  preparar(lado) { const [w, h] = this.salida(lado), pr = Math.min(devicePixelRatio || 1, 3); Object.assign(lienzo.style, { width: `${w / pr}px`, height: `${h / pr}px` }) },
+  terminar() { lienzo.style.width = lienzo.style.height = '' },
+})
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches, centro = new T.Vector3()
 let reloj = 0, antes = 0
 function dibujar() {
@@ -307,8 +347,9 @@ try {
   px = Px.crear(lienzo, escena, [foco], rampa)
   const previo = window.claude?.hot?.data?.receta ?? leeLocal('generador-actual')
   R = As.sanear(As.TIPOS[previo?.tipo] ? previo : EJEMPLOS[0]); montar(); mandos()
-  px.R.setAnimationLoop(a => { reloj += Math.min(.1, (a - antes) / 1000 || 0); antes = a; dibujar() })
-} catch (err) { console.error(err); $('titulo').textContent = 'No se puede mostrar 3D'; $('descripcion').textContent = 'Activa WebGL en los ajustes del navegador.' }
+  px.R.setAnimationLoop(a => { reloj += Math.min(.1, (a - antes) / 1000 || 0); antes = a; if (!puente.manda && puente.activa) dibujar() })
+  puente.listo(Object.fromEntries(Object.entries(Px.INICIOS).map(([n, e]) => [n, Linea.prefijar('e', Px.sanear({ ...Px.BASE, ...e }))])))
+} catch (err) { console.error(err); $('ficha').classList.remove('plegado'); $('titulo').textContent = 'No se puede mostrar 3D'; $('descripcion').textContent = 'Activa WebGL en los ajustes del navegador.' }
 window.claude?.hot?.snapshot?.(() => ({ receta: R }))
 
 biblioteca = (leeLocal('generador-biblioteca') ?? []).filter?.(v => v?.receta) ?? []; pintarBiblioteca()
