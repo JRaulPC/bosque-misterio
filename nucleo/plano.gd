@@ -61,9 +61,14 @@ enum Curva {
 
 @export_group("Diálogo")
 ## Si hay líneas, se abren en la viñeta y el plano no acaba hasta que se cierra.
+## Una línea puede empezar por el ánimo con que se dice: «[asustado] Ha sonado.»
 @export_multiline var lineas := PackedStringArray()
 ## Quién habla. Vacío: el nombre del Interactor.
 @export var nombre := ""
+
+@export_group("Imágenes y vídeos")
+## Lo que se enseña sobre el juego en este plano, a pantalla completa o en un sitio. El último queda encima.
+@export var medios: Array[Medio] = []
 
 @export_group("Personaje")
 ## Gesto del protagonista al empezar el plano (uno de `Caminante.gestos()`). Vacío: ninguno.

@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://mundo/claro.tscn" id="1"]
+[ext_resource type="Script" path="res://nucleo/interactor.gd" id="2"]
+[ext_resource type="Script" path="res://nucleo/vineta.gd" id="3"]
+[ext_resource type="Script" path="res://nucleo/investigable.gd" id="4"]
+[ext_resource type="Script" path="res://nucleo/cinematica.gd" id="5"]
+[ext_resource type="Script" path="res://nucleo/plano.gd" id="6"]
+[ext_resource type="Script" path="res://nucleo/medio.gd" id="7"]
+[ext_resource type="PackedScene" path="res://assets/modelos/arco.glb" id="8"]
+[ext_resource type="Texture2D" path="res://cutscenes/ejemplo/pueblo.jpg" id="9"]
+[ext_resource type="VideoStream" path="res://cutscenes/ejemplo/claro.ogv" id="10"]
+
+[sub_resource type="Resource" id="imagen_completa"]
+script = ExtResource("7")
+imagen = ExtResource("9")
+zoom_hasta = 1.25
+zoom_segundos = 5.0
+
+[sub_resource type="Resource" id="imagen_esquina"]
+script = ExtResource("7")
+imagen = ExtResource("9")
+sitio = 4
+tamano = 0.35
+retraso = 0.5
+planos = 2
+
+[sub_resource type="Resource" id="video_completo"]
+script = ExtResource("7")
+video = ExtResource("10")
+
+[sub_resource type="Resource" id="plano_1"]
+script = ExtResource("6")
+objetivo = "Caminante"
+metros = 6.0
+segundos = 2.0
+gesto = "pensar"
+
+[sub_resource type="Resource" id="plano_2"]
+script = ExtResource("6")
+segundos = 0.0
+espera = 4.0
+medios = Array[ExtResource("7")]([SubResource("imagen_completa")])
+
+[sub_resource type="Resource" id="plano_3"]
+script = ExtResource("6")
+objetivo = "Barca"
+metros = 12.0
+segundos = 3.0
+medios = Array[ExtResource("7")]([SubResource("imagen_esquina")])
+
+[sub_resource type="Resource" id="plano_4"]
+script = ExtResource("6")
+segundos = 0.0
+lineas = PackedStringArray("Línea de prueba: la imagen de la esquina sigue aquí mientras se habla.")
+nombre = "Prueba"
+
+[sub_resource type="Resource" id="plano_5"]
+script = ExtResource("6")
+segundos = 0.0
+medios = Array[ExtResource("7")]([SubResource("video_completo")])
+
+[node name="PruebaCutscene" instance=ExtResource("1")]
+
+[node name="Interactor" type="CanvasLayer" parent="." node_paths=PackedStringArray("caminante")]
+script = ExtResource("2")
+caminante = NodePath("../Caminante")
+
+[node name="Vineta" type="CanvasLayer" parent="."]
+script = ExtResource("3")
+
+[node name="Arco" parent="." groups=["destacado"] instance=ExtResource("8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0, 3.0)
+
+[node name="Investigable" type="Node3D" parent="Arco"]
+script = ExtResource("4")
+accion = "Ver la cutscene"
+alcance = 3.0
+
+[node name="Cutscene" type="Node" parent="." node_paths=PackedStringArray("al_usar")]
+script = ExtResource("5")
+planos = Array[ExtResource("6")]([SubResource("plano_1"), SubResource("plano_2"), SubResource("plano_3"), SubResource("plano_4"), SubResource("plano_5")])
+al_usar = NodePath("../Arco/Investigable")

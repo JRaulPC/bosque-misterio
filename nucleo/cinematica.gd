@@ -35,7 +35,7 @@ signal terminada(saltada: bool)
 ## Al acabar, la cámara vuelve suave al juego. Si no, se queda en el último plano hasta `liberar_camara()`.
 @export var volver := true
 
-enum Fase { NADA, CRUCE, MOVER, ANDAR, DECIR, ESPERA, SALIDA }
+enum Fase { NADA, CRUCE, MOVER, ANDAR, DECIR, VIDEO, ESPERA, SALIDA }
 
 ## Lo que dura cada fundido a negro, en segundos. Es el único modo de pasar de ISO a perspectiva sin que la niebla
 ## (que en perspectiva se mide desde el ojo) lo tape todo, y el far de 190 m impide alejarse lo bastante.
@@ -122,6 +122,7 @@ var _negro: ColorRect
 var _capa_franjas: CanvasLayer
 var _arriba: ColorRect
 var _abajo: ColorRect
+var _medios: Medios
 var _capa_aviso: CanvasLayer
 var _texto: Label
 
@@ -231,6 +232,7 @@ func _empezar_plano(i: int) -> void:
 	_espera_hecha = false
 	_andando = false
 	var p := _plano
+	_medios.plano(p.medios)
 	if p.objetivo != "":
 		var n := _buscar(p.objetivo)
 		if n:
@@ -299,7 +301,7 @@ func _llegado() -> void:
 	_andando = false
 
 
-## Pasa a lo siguiente que le falte al plano: caminar, hablar, esperar, y luego el plano siguiente.
+## Pasa a lo siguiente que le falte al plano: caminar, hablar, acabar el vídeo, esperar, y luego el plano siguiente.
 func _avanzar() -> void:
 	var p := _plano
 	if _andando:
@@ -314,6 +316,9 @@ func _avanzar() -> void:
 			_fase = Fase.DECIR
 			return
 		push_warning("Cinematica: no hay Vineta o Caminante para decir las líneas.")
+	if _medios.ocupado():
+		_fase = Fase.VIDEO
+		return
 	if not _espera_hecha and p.espera > 0.0:
 		_espera_hecha = true
 		_t = 0.0
@@ -356,6 +361,10 @@ func _process(delta: float) -> void:
 			_aplicar(_pose_en(1.0))
 			if not is_instance_valid(_vineta) or not _vineta.call("abierta"):
 				_vineta_mia = false
+				_avanzar()
+		Fase.VIDEO:
+			_aplicar(_pose_en(1.0))
+			if not _medios.ocupado():
 				_avanzar()
 		Fase.ESPERA:
 			_aplicar(_pose_en(1.0))
@@ -484,6 +493,7 @@ func _cerrar(saltada: bool, rapido: bool) -> void:
 		return
 	_saltada = saltada
 	_mantenido = false
+	_medios.quitar(rapido)
 	if is_instance_valid(_cam):
 		if _cam.llegado.is_connected(_llegado):
 			_cam.llegado.disconnect(_llegado)
@@ -732,6 +742,8 @@ func _montar() -> void:
 	_arriba = _banda(true)
 	_abajo = _banda(false)
 	add_child(_capa_franjas)
+	_medios = Medios.new() # tras las franjas: misma capa, y queda encima
+	add_child(_medios)
 	_capa_aviso = CanvasLayer.new()
 	_capa_aviso.layer = 21
 	_capa_aviso.visible = false
