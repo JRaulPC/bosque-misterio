@@ -1,6 +1,7 @@
 // Une una herramienta con la aplicación (index.html), que la abre dentro de un marco con #dentro.
 // Fuera de ella no hace nada, y la página funciona sola. Necesita linea.js.
 // La herramienta da: params(), estado(), poner(valores, ligero), pintar(t), lienzo(), salida(lado) y, si cambia de tamaño al exportar, preparar(lado) y terminar().
+// Si lleva vídeo, también: momento(t) al mover la aguja, cuadro(t, fps) antes de cada cuadro que se exporta, y sonido() para la pista de audio.
 const DENTRO = location.hash === '#dentro' && parent !== window
 if (DENTRO) document.documentElement.classList.add('dentro')
 
@@ -27,7 +28,7 @@ const zip = (() => {
 function crearPuente(m) {
   if (!DENTRO) return { dentro: false, manda: false, activa: true, mirar() {}, listo() {}, nuevo() {}, enviar() {} }
   const enviar = (que, x = {}) => parent.postMessage({ taller: 1, que, ...x }, '*')
-  let id = null, visto = {}, aplicando = false, anim = null, rep = null, exportando = false, parar = false, lista = '', ultimo = 0
+  let id = null, visto = {}, aplicando = false, anim = null, rep = null, exportando = false, parar = false, lista = '', ultimo = 0, carga = 0
   const cogidas = new Set() // lo que se está moviendo a mano durante una grabación: la animación no lo toca
 
   function params() { const p = m.params(), s = JSON.stringify(p); if (s !== lista) { lista = s; enviar('lista', { params: p }) } }
@@ -53,7 +54,7 @@ function crearPuente(m) {
       if (rep.grabar || !anim.bucle) { rep = null; enviar('fin', { id, t: anim.dur }); return }
       rep.t0 += Math.floor(t / anim.dur) * anim.dur * 1000; t %= anim.dur
     }
-    ultimo = t; animado(t); m.pintar(t); enviar('tiempo', { t }); requestAnimationFrame(paso)
+    ultimo = t; animado(t); m.pintar(t, anim.fps); enviar('tiempo', { t }); requestAnimationFrame(paso)
   }
 
   const turno = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0) })
@@ -63,20 +64,27 @@ function crearPuente(m) {
     return { espera: ms => new Promise(r => { w.onmessage = r; w.postMessage(Math.max(0, ms)) }), fin() { w.terminate(); URL.revokeObjectURL(url) } }
   }
   async function grabarVideo(cuadros, w, h, fps, avance) {
-    const tipo = ['video/mp4;codecs=avc1.640033', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => window.MediaRecorder?.isTypeSupported(t))
+    let son = null, mudo = false
+    try { son = await m.sonido?.() } catch (e) { console.warn(e); mudo = true }
+    const vale = l => l.find(t => window.MediaRecorder?.isTypeSupported(t))
+    let tipo = son && vale(['video/mp4;codecs=avc1.640033,mp4a.40.2', 'video/mp4;codecs=avc1.640033,opus', 'video/webm;codecs=vp9,opus'])
+    if (son && !tipo) { son.fin(); son = null; mudo = true }
+    tipo ||= vale(['video/mp4;codecs=avc1.640033', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'])
     if (!tipo) throw new Error('Este navegador no graba vídeo. Prueba con Chrome, o exporta PNG sueltos.')
     const l = Object.assign(document.createElement('canvas'), { width: w, height: h }), c = l.getContext('2d'), pista = l.captureStream(0).getVideoTracks()[0]
-    const g = new MediaRecorder(new MediaStream([pista]), { mimeType: tipo, videoBitsPerSecond: 40e6 }), trozos = [], reloj = metronomo()
+    const g = new MediaRecorder(new MediaStream(son ? [pista, son.pista] : [pista]), { mimeType: tipo, videoBitsPerSecond: 40e6 }), trozos = [], reloj = metronomo()
     g.ondataavailable = e => { if (e.data.size) trozos.push(e.data) }
     const cerrado = new Promise((ok, mal) => { g.onstop = ok; g.onerror = e => mal(e.error ?? new Error('No se ha podido grabar el vídeo.')) })
-    let sig = createImageBitmap(cuadros[0]); g.start(); const t0 = performance.now()
+    let sig = createImageBitmap(cuadros[0])
+    if (son) try { await son.empezar() } catch (e) { console.warn(e); mudo = true } // la pista queda en silencio
+    g.start(); const t0 = performance.now()
     for (let i = 0; i < cuadros.length && !parar; i++) {
       const b = await sig; if (i + 1 < cuadros.length) sig = createImageBitmap(cuadros[i + 1])
       await reloj.espera(t0 + i * 1000 / fps - performance.now()); c.drawImage(b, 0, 0); b.close(); pista.requestFrame(); avance(i / cuadros.length)
     }
     await reloj.espera(t0 + cuadros.length * 1000 / fps - performance.now()); pista.requestFrame()
-    g.stop(); await cerrado; pista.stop(); reloj.fin()
-    return { blob: new Blob(trozos, { type: tipo.split(';')[0] }), ext: tipo.includes('mp4') ? 'mp4' : 'webm' }
+    g.stop(); await cerrado; pista.stop(); reloj.fin(); son?.fin()
+    return { mudo, blob: new Blob(trozos, { type: tipo.split(';')[0] }), ext: tipo.includes('mp4') ? 'mp4' : 'webm' }
   }
   async function exportar({ pedido, formato, lado, fps }) {
     rep = null; exportando = true; parar = false
@@ -86,7 +94,7 @@ function crearPuente(m) {
       const l = Object.assign(document.createElement('canvas'), { width: w, height: h }), c = l.getContext('2d'), n = Math.max(1, Math.round(anim.dur * fps)), cuadros = []
       cogidas.clear(); c.imageSmoothingEnabled = false
       for (let i = 0; i < n && !parar; i++) {
-        animado(i / fps); m.pintar(i / fps); c.drawImage(m.lienzo(), 0, 0, w, h)
+        animado(i / fps); await m.cuadro?.(i / fps, fps); m.pintar(i / fps); c.drawImage(m.lienzo(), 0, 0, w, h)
         cuadros.push(await new Promise(r => l.toBlob(r, 'image/png')))
         enviar('avance', { pedido, v: (i + 1) / n * (formato === 'video' ? .5 : 1) }); await turno()
       }
@@ -103,8 +111,8 @@ function crearPuente(m) {
     l.width = o.width; l.height = o.height; c.drawImage(o, 0, 0); l.toBlob(blob => enviar('hecho', { pedido, blob }), 'image/png')
   }
   const ORDENES = {
-    async cargar(x) { rep = null; cogidas.clear(); anim = x.anim; id = null; await m.antes?.(x); id = x.id; poner(x.valores); params(); m.pintar(null); enviar('cargado', { id }) },
-    valores(x) { if (x.id === id && !exportando) { poner(x.valores); params() } },
+    async cargar(x) { const esta = ++carga; rep = null; cogidas.clear(); anim = x.anim; id = null; await m.antes?.(x); if (esta !== carga) return; id = x.id; poner(x.valores); m.momento?.(x.t ?? 0); params(); m.pintar(null); enviar('cargado', { id }) },
+    valores(x) { if (x.id === id && !exportando) { poner(x.valores); if (!rep) m.momento?.(x.t ?? 0); params() } },
     anim(x) { if (x.id === id) anim = x.anim },
     reproducir(x) { anim = x.anim; cogidas.clear(); const ya = !!rep; rep = { t0: performance.now() - x.desde * 1000, grabar: x.grabar }; ultimo = x.desde; if (!ya) requestAnimationFrame(paso) },
     pausa() { rep = null }, foto, exportar(x) { anim = x.anim; exportar(x) }, cancelar() { parar = true }, activa(x) { yo.activa = x.si; if (!x.si) rep = null },

@@ -28,8 +28,8 @@ aside textarea{margin-top:8px}
     <canvas id="lienzo" role="img" aria-label="Imagen tramada. Arrastra para mover el encuadre y usa la rueda para acercar." hidden></canvas>
     <p id="dato" hidden></p>
     <div id="vacio">
-      <p>Arrastra aquí tus imágenes, pégalas con ⌘V o elígelas. Se quedan en este navegador.</p>
-      <label class="archivo">Elegir imágenes<input type="file" class="elegir" accept="image/*" multiple></label>
+      <p>Arrastra aquí tus imágenes, pégalas con ⌘V o elígelas. También valen vídeos. Se quedan en este navegador.</p>
+      <label class="archivo">Elegir imágenes o vídeos<input type="file" class="elegir" accept="image/*,video/*" multiple></label>
     </div>
   </div>
   <div id="barra">
@@ -39,7 +39,7 @@ aside textarea{margin-top:8px}
 </div>
 <aside>
   <h1>Imágenes tramadas</h1>
-  <h2>Solo esta imagen</h2>
+  <h2 id="solo">Solo esta imagen</h2>
   <div id="propios"></div>
   <h2>Estilo</h2>
   <div id="controles"></div>
@@ -47,6 +47,7 @@ aside textarea{margin-top:8px}
   <h2>Descargar</h2>
   <div class="c"><label for="escala">Tamaño del PNG</label><select id="escala"><option value="1">×1, para el juego</option><option value="2">×2</option><option value="3" selected>×3</option><option value="4">×4</option></select></div>
   <div class="fila"><button id="bajar" class="fuerte">Descargar PNG</button></div>
+  <p id="notaVideo" hidden>Esto descarga el cuadro que se ve. El vídeo entero se saca con «Exportar», abajo a la derecha.</p>
   <p id="aviso" role="status"></p>
   <h2>Llevar el estilo al chat</h2>
   <p>Copia el estilo y pégaselo a Claude, o pega aquí uno que te haya dado.</p>
@@ -55,7 +56,7 @@ aside textarea{margin-top:8px}
 </aside>
 <script>
 const $ = id => document.getElementById(id)
-const { GRUPOS, LISTA, BASE, INICIOS, sanear, medidas, tramar } = crearTramado()
+const { GRUPOS, LISTA, BASE, INICIOS, sanear, medidas, alcance, tramar } = crearTramado()
 const avisa = t => { $('aviso').textContent = t }
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v))
 const nuevo = (tag, props = {}, ...hijos) => { const n = Object.assign(document.createElement(tag), props); n.append(...hijos); return n }
@@ -73,6 +74,62 @@ async function abrir(blob) {
     c.fillStyle = '#fff'; c.fillRect(0, 0, l.width, l.height); c.imageSmoothingQuality = 'high'; c.drawImage(img, 0, 0, l.width, l.height)
     return l
   } finally { URL.revokeObjectURL(url) }
+}
+/** Abre un vídeo. Su lienzo tiene siempre el último cuadro leído, y `alcance` es la luz de todo el vídeo. */
+async function abrirVideo(blob) {
+  const url = URL.createObjectURL(blob), video = nuevo('video', { playsInline: true, preload: 'auto', muted: true })
+  try {
+    await new Promise((ok, mal) => { video.onloadeddata = ok; video.onerror = () => mal(video.error); video.src = url })
+    const k = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight))
+    const l = nuevo('canvas', { width: Math.max(1, Math.round(video.videoWidth * k)), height: Math.max(1, Math.round(video.videoHeight * k)) })
+    const m = nuevo('canvas', { width: 160, height: 90 }), c = m.getContext('2d', { willReadFrequently: true }), cuenta = new Uint32Array(256)
+    for (let i = 0; i < 12; i++) {
+      await irA(video, video.duration * (i + .5) / 12); c.drawImage(video, 0, 0, 160, 90); const d = c.getImageData(0, 0, 160, 90).data
+      for (let j = 0; j < d.length; j += 4) cuenta[Math.round(.299 * d[j] + .587 * d[j + 1] + .114 * d[j + 2])]++
+    }
+    const a = { lienzo: l, video, url, alcance: alcance(cuenta), quiere: null }
+    video.onseeked = () => { // al arrastrar la aguja llegan más saltos de los que da tiempo a leer: solo cuenta el último
+      if (sacando) return
+      if (a.quiere !== null && Math.abs(video.currentTime - a.quiere) > .002) { video.currentTime = a.quiere; return }
+      a.quiere = null; if (actual?.video === video) dibujar()
+    }
+    return a
+  } catch (e) { URL.revokeObjectURL(url); throw e }
+}
+const cerrar = a => { if (a.video) { a.video.pause(); a.video.onseeked = null; a.video.removeAttribute('src'); a.video.load(); URL.revokeObjectURL(a.url) } }
+/** Lleva el vídeo a un momento y espera a tener ese cuadro. */
+const irA = (v, s) => new Promise((ok, mal) => {
+  const reloj = setTimeout(() => { v.removeEventListener('seeked', ya); mal(new Error('El vídeo no deja leer uno de sus cuadros. Prueba a convertirlo a MP4.')) }, 10000), ya = () => { clearTimeout(reloj); ok() }
+  v.addEventListener('seeked', ya, { once: true }); v.currentTime = s
+})
+let sacando = false, mudo = false, ultimo = -1, aguja = 0
+const enVideo = t => limitar(actual.desde + t, 0, Math.max(0, actual.video.duration - .01))
+function momento(t) {
+  aguja = t; ultimo = -1; if (!actual?.video || sacando) return
+  const { video } = actual, s = enVideo(t) + .001; video.pause()
+  if (Math.abs(video.currentTime - s) < .002 && !video.seeking) return
+  abiertas.get(actual.id).quiere = s; if (!video.seeking) video.currentTime = s
+}
+/** Al reproducir, el vídeo corre por su cuenta y si se separa del reloj acelera o frena un poco, o salta si es mucho. */
+function seguir(t) {
+  const { video } = actual, s = enVideo(t); aguja = t
+  if (video.paused) {
+    if (s > video.duration - .1) return
+    video.muted = mudo || !actual.sonido; video.currentTime = s
+    video.play().catch(e => { if (e.name === 'NotAllowedError' && !mudo) { mudo = true; video.muted = true; video.play().catch(() => {}) } })
+  } else { video.muted = mudo || !actual.sonido; const d = s - video.currentTime; if (video.seeking) return; if (Math.abs(d) > .4) video.currentTime = s; else video.playbackRate = Math.abs(d) > .03 ? 1 + d : 1 }
+}
+/** El sonido del trozo elegido, para grabarlo a la vez que los cuadros. Nulo si no tiene o no se quiere. */
+async function sonido() {
+  if (!actual?.video || !actual.sonido) return null
+  const v = nuevo('video', { playsInline: true, preload: 'auto' })
+  await new Promise((ok, mal) => { v.onloadeddata = ok; v.onerror = () => mal(v.error); v.src = abiertas.get(actual.id).url })
+  if (v.captureStream && !v.captureStream().getAudioTracks().length) return null
+  const c = new AudioContext(), d = c.createMediaStreamDestination(); c.createMediaElementSource(v).connect(d) // no va a los altavoces
+  if (c.state !== 'running') await Promise.race([c.resume(), new Promise(ok => setTimeout(ok, 1000))])
+  if (c.state !== 'running') { c.close(); throw new Error('El navegador no deja usar el sonido.') }
+  await irA(v, enVideo(0))
+  return { pista: d.stream.getAudioTracks()[0], async empezar() { const ya = new Promise(ok => { v.onplaying = ok }); await v.play(); await ya }, fin() { v.pause(); v.removeAttribute('src'); v.load(); c.close() } }
 }
 const abiertas = new Map() // las últimas, para cambiar de una a otra sin esperar
 const anadir = archivos => puente.enviar('imagenes', { archivos })
@@ -92,7 +149,7 @@ function reducir(i, w, h) {
 }
 function hacer(i, e = E) {
   const [w, h] = medidas(e, i.lienzo.width, i.lienzo.height), d = reducir(i, w, h)
-  return new ImageData(tramar(d.data, w, h, e, i.luz), w, h)
+  return new ImageData(tramar(d.data, w, h, e, i.luz, i.alcance), w, h)
 }
 const lienzo = $('lienzo'), ctx = lienzo.getContext('2d')
 function ajustarTamano() { // siempre por un número entero de píxeles: si no, la trama hace aguas
@@ -103,8 +160,13 @@ function ajustarTamano() { // siempre por un número entero de píxeles: si no, 
 }
 let pedido = 0
 const dibujar = () => { pedido ||= requestAnimationFrame(() => { pedido = 0; pintar() }) }
-function pintar() {
-  const hay = !!actual
+function pintar(t, fps) {
+  const hay = !!actual, video = actual?.video
+  if (video && typeof t === 'number' && !sacando) {
+    seguir(t); const n = Math.floor(t * fps + 1e-6); if (n === ultimo) return // se ve a los mismos cuadros por segundo que saldrá
+    ultimo = n
+  }
+  if (video?.readyState >= 2) actual.lienzo.getContext('2d').drawImage(video, 0, 0, actual.lienzo.width, actual.lienzo.height)
   lienzo.hidden = $('dato').hidden = !hay; $('vacio').hidden = hay
   for (const b of ['comparar', 'centrar', 'bajar']) $(b).disabled = !hay
   if (!hay) return
@@ -118,9 +180,15 @@ function pintar() {
 }
 
 // ───────── Lo propio de cada imagen
-function cambiaImagen(c) { Object.assign(actual, c); ponerPropios(); dibujar(); puente.mirar() }
-const PROPIOS = [['zoom', 'Acercar', 'n', [1, 8, .05], 1], ['luz', 'Brillo de esta imagen', 'n', [-1, 1, .02], 0]]
-const ponerPropios = () => PROPIOS.forEach(c => { const f = campos[`p-${c[0]}`]; f.nodo.disabled = !actual; f.poner(actual ? actual[c[0]] : c[4]) })
+function cambiaImagen(c) { Object.assign(actual, c); ponerPropios(); if ('desde' in c) momento(aguja); dibujar(); puente.mirar() }
+const PROPIOS = [['zoom', 'Acercar', 'n', [1, 8, .05], 1], ['luz', 'Brillo de esta imagen', 'n', [-1, 1, .02], 0], ['desde', 'Empieza en el segundo', 'n', [0, 1, .1], 0, 'El final se cambia con «Duración», abajo.'], ['sonido', 'Con sonido', 'si', 0, true]]
+const ponerPropios = () => {
+  const v = actual?.video; $('solo').textContent = v ? 'Solo este vídeo' : 'Solo esta imagen'; $('notaVideo').hidden = !v
+  for (const k of ['desde', 'sonido']) campos[`p-${k}`].caja.hidden = !v
+  if (v) campos['p-desde'].nodo.max = finDesde()
+  PROPIOS.forEach(c => { const f = campos[`p-${c[0]}`]; f.nodo.disabled = !actual; f.poner(actual ? actual[c[0]] : c[4]) })
+}
+const finDesde = () => Math.max(0, Math.floor((actual.video.duration - .5) * 10) / 10)
 
 // ───────── Controles
 const campos = {}
@@ -170,10 +238,10 @@ $('aplicar').onclick = () => { try { const x = JSON.parse($('texto').value); if 
 
 // ───────── Entrada de imágenes y encuadre
 document.querySelectorAll('.elegir').forEach(n => { n.onchange = async () => { const l = [...n.files]; n.value = ''; await anadir(l) } })
-addEventListener('paste', e => { const l = [...e.clipboardData?.files ?? []].filter(f => f.type.startsWith('image/')); if (l.length) { e.preventDefault(); anadir(l) } })
+addEventListener('paste', e => { const l = [...e.clipboardData?.files ?? []].filter(f => /^(image|video)\//.test(f.type)); if (l.length) { e.preventDefault(); anadir(l) } })
 addEventListener('dragover', e => { e.preventDefault(); $('vista').classList.add('suelta') })
 addEventListener('dragleave', e => { if (!e.relatedTarget) $('vista').classList.remove('suelta') })
-addEventListener('drop', e => { e.preventDefault(); $('vista').classList.remove('suelta'); const l = [...e.dataTransfer.files]; if (l.length) anadir(l); else avisa('Eso no es un archivo de imagen. Guárdala primero en el ordenador y arrástrala.') })
+addEventListener('drop', e => { e.preventDefault(); $('vista').classList.remove('suelta'); const l = [...e.dataTransfer.files]; if (l.length) anadir(l); else avisa('Eso no es un archivo de imagen ni de vídeo. Guárdalo primero en el ordenador y arrástralo.') })
 let coge = null
 lienzo.onpointerdown = e => { coge = [e.clientX, e.clientY]; lienzo.setPointerCapture(e.pointerId) }
 lienzo.onpointerup = lienzo.onpointercancel = () => { coge = null }
@@ -189,22 +257,31 @@ $('centrar').onclick = () => cambiaImagen({ zoom: 1, x: .5, y: .5 })
 new ResizeObserver(ajustarTamano).observe($('marco'))
 
 // ───────── Conexión con la aplicación
+let pidiendo = null
 const puente = crearPuente({
-  params: () => [...LISTA.map(([k, n, t, o]) => [`e.${k}`, n, t, o]), ['p.zoom', 'Acercar', 'n', [1, 8, .05]], ['p.luz', 'Brillo de esta imagen', 'n', [-1, 1, .02]], ['p.x', 'Encuadre horizontal', 'n', [0, 1, .01]], ['p.y', 'Encuadre vertical', 'n', [0, 1, .01]]],
-  estado: () => ({ ...Linea.prefijar('e', E), 'p.zoom': actual?.zoom ?? 1, 'p.luz': actual?.luz ?? 0, 'p.x': actual?.x ?? .5, 'p.y': actual?.y ?? .5 }),
-  async antes({ id, blob }) {
+  params: () => [...LISTA.map(([k, n, t, o]) => [`e.${k}`, n, t, o]), ['p.zoom', 'Acercar', 'n', [1, 8, .05]], ['p.luz', 'Brillo de esta imagen', 'n', [-1, 1, .02]], ['p.x', 'Encuadre horizontal', 'n', [0, 1, .01]], ['p.y', 'Encuadre vertical', 'n', [0, 1, .01]], ...(actual?.video ? [['p.desde', 'Empieza en el segundo', 'n', [0, finDesde(), .1]], ['p.sonido', 'Con sonido', 'si']] : [])],
+  estado: () => ({ ...Linea.prefijar('e', E), 'p.zoom': actual?.zoom ?? 1, 'p.luz': actual?.luz ?? 0, 'p.x': actual?.x ?? .5, 'p.y': actual?.y ?? .5, ...(actual?.video && { 'p.desde': actual.desde, 'p.sonido': actual.sonido }) }),
+  async antes({ id, blob, video }) {
+    actual?.video?.pause(); aguja = 0; ultimo = -1; pidiendo = id
     if (!blob) { actual = null; return }
     let l = abiertas.get(id)
-    if (!l) try { l = await abrir(blob) } catch { actual = null; avisa('No se ha podido abrir esta imagen.'); return }
-    abiertas.delete(id); abiertas.set(id, l); if (abiertas.size > 6) abiertas.delete(abiertas.keys().next().value)
-    actual = { id, lienzo: l, zoom: 1, x: .5, y: .5, luz: 0 }; avisa('')
+    if (!l) {
+      if (video) avisa('Abriendo el vídeo…')
+      try { l = await (video ? abrirVideo(blob) : abrir(blob)) } catch { if (pidiendo === id) { actual = null; avisa(`No se ha podido abrir ${video ? 'este vídeo' : 'esta imagen'}.`) } return }
+      if (abiertas.has(id)) { cerrar(l); l = abiertas.get(id) } // se ha pedido dos veces seguidas
+    }
+    abiertas.delete(id); abiertas.set(id, l); if (abiertas.size > 6) { const vieja = abiertas.keys().next().value; cerrar(abiertas.get(vieja)); abiertas.delete(vieja) }
+    if (pidiendo !== id) return
+    actual = { id, lienzo: l.lienzo ?? l, video: l.video, alcance: l.alcance, zoom: 1, x: .5, y: .5, luz: 0, desde: 0, sonido: true }; avisa('')
   },
   poner(v, ligero) {
     E = sanear({ ...E, ...Linea.quitar('e', v) }); if (actual) Object.assign(actual, Linea.quitar('p', v))
     if (ligero) { for (const k in v) campos[k.replace('.', '-')]?.poner(v[k]) } else { aplicar(); ponerPropios() }
   },
-  pintar, lienzo: () => lienzo,
-  preparar(lado) { original = false; $('comparar').setAttribute('aria-pressed', false); pintar(); this.medida = [lienzo.width, lienzo.height] },
+  pintar, lienzo: () => lienzo, momento, sonido,
+  async cuadro(t, fps) { if (actual?.video) await irA(actual.video, enVideo(t + .5 / fps)) }, // al centro del cuadro, para no caer en el de al lado
+  terminar() { sacando = false },
+  preparar(lado) { actual?.video?.pause(); sacando = true; original = false; $('comparar').setAttribute('aria-pressed', false); pintar(); this.medida = [lienzo.width, lienzo.height] },
   salida(lado) { const [w, h] = this.medida, k = lado ? Math.max(1, Math.floor(lado / Math.max(w, h))) : 1; return [w * k, h * k] },
 })
 ponerPropios(); aplicar(); puente.listo(Object.fromEntries(Object.entries(INICIOS).map(([n, e]) => [n, Linea.prefijar('e', sanear({ ...BASE, ...e }))])))

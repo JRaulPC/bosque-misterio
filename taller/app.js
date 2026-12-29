@@ -80,7 +80,7 @@ const rehacer = () => { const e = actual(); if (!e) return; const h = historia(e
 function marco(h) {
   if (marcos[h]) return marcos[h]
   const m = marcos[h] = { params: new Map(), cargado: null }
-  m.nodo = nuevo('iframe', { src: HERRAMIENTAS[h].pagina + '#dentro', title: HERRAMIENTAS[h].nombre, allow: 'clipboard-write' })
+  m.nodo = nuevo('iframe', { src: HERRAMIENTAS[h].pagina + '#dentro', title: HERRAMIENTAS[h].nombre, allow: 'clipboard-write; autoplay' })
   m.listo = new Promise(ok => { m.alListo = ok }); m.enviar = (que, x = {}) => m.nodo.contentWindow.postMessage({ taller: 1, que, ...x }, '*')
   $('marcos').prepend(m.nodo); return m
 }
@@ -112,10 +112,10 @@ async function abrirElemento(e) {
   if (!e) { m.enviar('cargar', { id: null, valores: m.defecto, anim: Linea.nueva() }); m.cargado = null; return }
   limpiar(e)
   const blob = h === 'imagenes' ? (await almacen('imagenes', 'readonly', s => s.get(e.id)))?.blob ?? e.blob : undefined
-  if (actual() === e && h === her) m.enviar('cargar', { id: e.id, valores: efectivo(e), anim: e.anim, blob, rasgos: rasgosDe(e) })
+  if (actual() === e && h === her) m.enviar('cargar', { id: e.id, valores: efectivo(e), anim: e.anim, t: tiempo(e), blob, video: !!e.video, rasgos: rasgosDe(e) })
 }
 /** Manda a la herramienta cómo tiene que estar el elemento donde está la aguja. */
-function mandar(e) { const m = marcos[e.herramienta]; if (m?.hecho && e === actual(e.herramienta)) { m.enviar('anim', { id: e.id, anim: e.anim }); m.enviar('valores', { id: e.id, valores: efectivo(e) }) } }
+function mandar(e) { const m = marcos[e.herramienta]; if (m?.hecho && e === actual(e.herramienta)) { m.enviar('anim', { id: e.id, anim: e.anim }); m.enviar('valores', { id: e.id, valores: efectivo(e), t: tiempo(e) }) } }
 const minis = new Map()
 function pedirMini(e) {
   clearTimeout(minis.get(e.id))
@@ -130,7 +130,7 @@ function pedirMini(e) {
 // ───────── Cambios que llegan de una herramienta
 const coma = v => typeof v === 'number' ? v.toLocaleString('es', { maximumFractionDigits: 2 }) : v
 function decir(p, v) { return p?.[2] === 'lista' ? p[3][v] ?? v : p?.[2] === 'si' ? (v ? 'sí' : 'no') : coma(v) }
-const animable = p => p && ['n', 'color', 'si', 'lista'].includes(p[2])
+const animable = p => p && !['p.desde', 'p.sonido'].includes(p[0]) && ['n', 'color', 'si', 'lista'].includes(p[2])
 const cuadro = (e, t) => Math.round(limitar(t, 0, e.anim.dur) * e.anim.fps) / e.anim.fps
 function alCambiar(e, { cambios, t }) {
   const P = params(e.herramienta), antes = efectivo(e, t ?? tiempo(e)), ks = Object.keys(cambios); let pistas = false
@@ -149,6 +149,10 @@ function alCambiar(e, { cambios, t }) {
     } else if (k.startsWith('e.')) e.cambios[k] = v
     else e.propios[k] = v
   }
+  if (e.video && 'p.desde' in cambios) { // se mueve el principio y el final se queda donde estaba
+    e.anim.dur = Math.max(.5, +((antes['p.desde'] ?? 0) + e.anim.dur - cambios['p.desde']).toFixed(2))
+    tiempos.set(e.id, cuadro(e, tiempo(e))); marcos[e.herramienta].enviar('anim', { id: e.id, anim: e.anim })
+  }
   limpiar(e); if (cambios['r.nombre']) e.nombre = cambios['r.nombre']
   if (grabando) { pintarLinea(); return }
   if (pistas) marcos[e.herramienta].enviar('anim', { id: e.id, anim: e.anim })
@@ -165,20 +169,44 @@ function crear(h, nombre, datos = {}) {
   const previo = !datos.estiloId && actual(h); if (previo) Object.assign(e, { estiloId: previo.estiloId, cambios: clon(previo.cambios) }) // se sigue con el estilo que hay puesto
   elementos.set(e.id, e); abierto[h] = e.id; registrar(e, 'Creado'); if (h === her) elegir(e); return e
 }
+const esVideo = a => a.type.startsWith('video/') || /\.(mp4|m4v|mov|webm|mkv|ogv)$/i.test(a.name ?? '')
+const VELOCIDADES = [8, 12, 15, 24, 25, 30, 60]
+/** Lo que dura un vídeo y a cuántos cuadros por segundo va. Falla si el navegador no sabe leerlo. */
+async function medirVideo(a) {
+  const v = nuevo('video', { muted: true, playsInline: true, preload: 'auto' }), url = URL.createObjectURL(a)
+  const espera = (que, ms) => new Promise((ok, mal) => { const r = setTimeout(() => mal(new Error(que)), ms); v.addEventListener(que, () => { clearTimeout(r); ok() }, { once: true }); v.addEventListener('error', () => { clearTimeout(r); mal(v.error) }, { once: true }) })
+  try {
+    const listo = espera('loadeddata', 15000); v.src = url; await listo
+    if (!v.videoWidth) throw new Error('sin imagen')
+    if (!Number.isFinite(v.duration)) { const p = espera('durationchange', 5000); v.currentTime = 1e9; await p; v.currentTime = 0 } // los grabados con el navegador no dicen cuánto duran
+    if (!Number.isFinite(v.duration)) throw new Error('sin duración')
+    const pasos = await new Promise(ok => { // el tiempo entre cuadros, viéndolo un momento
+      const l = []; let antes = null; setTimeout(() => ok(l), 1500)
+      const mira = (_, m) => { if (antes !== null && m.mediaTime > antes) l.push(m.mediaTime - antes); antes = m.mediaTime; l.length < 12 ? v.requestVideoFrameCallback(mira) : ok(l) }
+      if (!v.requestVideoFrameCallback) return ok(l)
+      v.requestVideoFrameCallback(mira); v.play().catch(() => ok(l))
+    })
+    const f = pasos.length ? 1 / pasos.sort((x, y) => x - y)[pasos.length >> 1] : 24
+    return { dur: v.duration, fps: VELOCIDADES.reduce((x, y) => Math.abs(y - f) < Math.abs(x - f) ? y : x) }
+  } finally { v.pause(); v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url) }
+}
 async function anadirImagenes(archivos) {
   const fallos = []; let ultima = null
   for (const a of archivos) {
-    try { (await createImageBitmap(a)).close() } catch { // el SVG no pasa por createImageBitmap
+    let video = null
+    if (esVideo(a)) { avisa(`Abriendo ${a.name}…`); try { video = await medirVideo(a) } catch { fallos.push(a.name || 'el vídeo'); continue } avisa('') }
+    else try { (await createImageBitmap(a)).close() } catch { // el SVG no pasa por createImageBitmap
       try { const u = URL.createObjectURL(a), i = new Image(); i.src = u; await i.decode(); URL.revokeObjectURL(u) } catch { fallos.push(a.name || 'la imagen pegada'); continue }
     }
-    const e = crearSinAbrir('imagenes', (a.name || 'Imagen pegada').replace(/\.[^.]+$/, ''), a); ultima = e
-    if (!await almacen('imagenes', 'readwrite', s => s.put({ id: e.id, blob: a }))) avisa('El navegador no deja guardar la imagen: se perderá al cerrar.')
+    const e = crearSinAbrir('imagenes', (a.name || 'Imagen pegada').replace(/\.[^.]+$/, ''), a, video); ultima = e
+    if (!await almacen('imagenes', 'readwrite', s => s.put({ id: e.id, blob: a }))) avisa('El navegador no deja guardar este archivo: se perderá al cerrar.')
   }
   if (ultima) { her === 'imagenes' ? elegir(ultima) : cambiarHerramienta('imagenes') }
-  if (fallos.length) avisa(`No se ha podido abrir: ${fallos.join(', ')}. Prueba con JPG, PNG o WebP.`)
+  if (fallos.length) avisa(`No se ha podido abrir: ${fallos.join(', ')}. Prueba con JPG, PNG o WebP; si es un vídeo, con MP4.`)
 }
-function crearSinAbrir(h, nombre, blob) {
+function crearSinAbrir(h, nombre, blob, video = null) {
   const previo = actual(h), e = { id: unico(), herramienta: h, nombre, estiloId: previo?.estiloId ?? idInicio(HERRAMIENTAS[h].familia, HERRAMIENTAS[h].inicio), cambios: clon(previo?.cambios ?? {}), propios: { 'p.zoom': 1, 'p.luz': 0, 'p.x': .5, 'p.y': .5 }, anim: Linea.nueva(), creado: Date.now() + elementos.size / 1000 }
+  if (video) { e.video = video; Object.assign(e.propios, { 'p.desde': 0, 'p.sonido': true }); Object.assign(e.anim, { dur: Math.max(.5, +video.dur.toFixed(2)), fps: video.fps }) }
   Object.defineProperty(e, 'blob', { value: blob, enumerable: false }); elementos.set(e.id, e); abierto[h] = e.id; registrar(e, 'Creada'); return e
 }
 function elegir(e) { parar(); if (e) { abierto[her] = e.id; guardaLocal('taller-abierto', abierto) } elegido = null; abrirElemento(e); pintarTodo(); if (e) pedirMini(e) }
@@ -190,7 +218,7 @@ $('duplicar').onclick = async () => {
   const o = actual(), i = her === 'imagenes' && await almacen('imagenes', 'readonly', s => s.get(o.id)), id = unico()
   if (i) await almacen('imagenes', 'readwrite', s => s.put({ id, blob: i.blob }))
   const nombre = `${o.nombre} (copia)`, propios = { ...o.propios, ...(o.propios['r.nombre'] && { 'r.nombre': nombre }) }
-  crear(her, nombre, { id, estiloId: o.estiloId, cambios: o.cambios, propios, anim: o.anim, foto: o.foto })
+  crear(her, nombre, { id, estiloId: o.estiloId, cambios: o.cambios, propios, anim: o.anim, foto: o.foto, ...(o.video && { video: o.video }) })
 }
 $('quitar').onclick = () => {
   const e = actual(), l = de(her), k = l.indexOf(e); e.quitado = Date.now(); guardar('elementos', e); elegir(l[k + 1] ?? l[k - 1] ?? null)
@@ -250,7 +278,7 @@ $('auto').onclick = () => { autopunto = !autopunto; pintarLinea() }
 function irA(t) { const e = actual(); if (!e) return; if (sonando) parar(); tiempos.set(e.id, cuadro(e, t)); mandar(e); pintarAguja() }
 $('inicio').onclick = () => irA(0)
 const ajustarAnim = (c, texto) => { const e = actual(); if (!e) return; parar(); Object.assign(e.anim, c); tiempos.set(e.id, cuadro(e, tiempo(e))); registrar(e, texto); mandar(e); pintarTodo() }
-$('dur').onchange = () => { const v = limitar(+$('dur').value || 4, .5, 60); ajustarAnim({ dur: v }, `Duración: ${coma(v)} s`) }
+$('dur').onchange = () => { const e = actual(), tope = e?.video ? Math.max(.5, +(e.video.dur - (e.propios['p.desde'] ?? 0)).toFixed(2)) : 60, v = limitar(+$('dur').value || 4, .5, tope); ajustarAnim({ dur: v }, `Duración: ${coma(v)} s`) }
 $('fps').onchange = () => ajustarAnim({ fps: +$('fps').value }, `Cuadros por segundo: ${$('fps').value}`)
 $('bucle').onchange = () => ajustarAnim({ bucle: $('bucle').checked }, $('bucle').checked ? 'Con bucle' : 'Sin bucle')
 const elPunto = () => elegido && actual()?.anim.pistas[elegido.k]?.find(p => Math.abs(p.t - elegido.t) < 1e-3)
@@ -280,7 +308,7 @@ function pintarLinea() {
   const p = elPunto(); $('delPunto').hidden = !p; if (p) $('curva').value = p.c
   if (!e) { $('pistas').replaceChildren(); $('ayuda').textContent = ''; $('hora').textContent = ''; return }
   $('dur').value = e.anim.dur; $('fps').value = e.anim.fps; $('bucle').checked = e.anim.bucle
-  const P = params(), claves = Object.keys(e.anim.pistas), regla = nuevo('div', { className: 'carril' }), paso = e.anim.dur <= 6 ? .5 : e.anim.dur <= 15 ? 1 : 5
+  const P = params(), claves = Object.keys(e.anim.pistas), regla = nuevo('div', { className: 'carril' }), paso = e.anim.dur <= 6 ? .5 : e.anim.dur <= 15 ? 1 : e.anim.dur <= 90 ? 5 : e.anim.dur <= 600 ? 30 : 300
   for (let t = 0; t < e.anim.dur; t += paso) { const i = nuevo('i', { textContent: coma(t) }); i.style.left = sitio(e, t); regla.append(i) }
   regla.onpointerdown = arrastrar(regla, irA)
   const mas = nuevo('select', { onchange: () => { const k = mas.value; Linea.fijar(e.anim, k, cuadro(e, tiempo(e)), efectivo(e)[k]); elegido = { k, t: cuadro(e, tiempo(e)) }; registrar(e, `Animar ${P.get(k)[1]}`); mandar(e); pintarTodo() } }, nuevo('option', { textContent: 'Animar un ajuste…', value: '' }), ...[...P.values()].filter(q => animable(q) && !e.anim.pistas[q[0]]).map(q => nuevo('option', { value: q[0], textContent: q[1] })))
@@ -314,12 +342,12 @@ const limpio = n => n.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().rep
 function bajar(blob, nombre) { const a = nuevo('a', { href: URL.createObjectURL(blob), download: nombre }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000) }
 $('exportar').onclick = async () => {
   const e = actual(); parar(); if (marcos[her].cargado !== e.id) return
-  if (her === 'imagenes' && !Object.keys(e.anim.pistas).length) return avisa('Esta imagen no tiene nada animado todavía.')
+  if (her === 'imagenes' && !e.video && !Object.keys(e.anim.pistas).length) return avisa('Esta imagen no tiene nada animado todavía.')
   const formato = $('formato').value; $('tapa').hidden = false; $('avance').value = 0; $('tapaTexto').textContent = `Exportando ${e.nombre}: ${Math.round(e.anim.dur * e.anim.fps)} cuadros`
   const m = marco(her), pedido = exportando = unico(), r = await new Promise(ok => { pedidos.set(pedido, ok); m.enviar('exportar', { pedido, anim: e.anim, formato, lado: +$('tamano').value, fps: e.anim.fps }) })
   exportando = null; $('tapa').hidden = true; mandar(e)
   if (r.error) return avisa(r.error); if (r.parado) return avisa('Exportación cancelada.')
-  bajar(r.blob, `${limpio(e.nombre)}.${r.ext}`); avisa(`Descargado: ${limpio(e.nombre)}.${r.ext}, ${r.w} × ${r.h}, ${r.cuadros} cuadros.`)
+  bajar(r.blob, `${limpio(e.nombre)}.${r.ext}`); avisa(`Descargado: ${limpio(e.nombre)}.${r.ext}, ${r.w} × ${r.h}, ${r.cuadros} cuadros${r.mudo ? ', sin sonido: el navegador no ha dejado grabarlo' : ''}.`)
 }
 $('cancelar').onclick = () => { for (const m of Object.values(marcos)) m.enviar('cancelar') }
 
@@ -363,13 +391,16 @@ $('pestanas').append(...Object.entries(HERRAMIENTAS).map(([k, x]) => { const b =
 // ───────── Archivos: imágenes, estilos, recetas y copias de seguridad
 const aTexto = b => new Promise(ok => { const l = new FileReader(); l.onload = () => ok(l.result); l.readAsDataURL(b) })
 async function hacerCopia() {
-  await volcar(); const imagenes = []
-  for (const i of await almacen('imagenes', 'readonly', s => s.getAll()) ?? []) if (elementos.has(i.id)) imagenes.push({ id: i.id, datos: await aTexto(i.blob) })
-  return { taller: 1, elementos: [...elementos.values()], estilos: [...estilos.values()].filter(x => !x.fijo), historias: [...historias.values()], imagenes }
+  await volcar(); const imagenes = [], fuera = []; let peso = 0
+  for (const i of await almacen('imagenes', 'readonly', s => s.getAll()) ?? []) if (elementos.has(i.id)) {
+    const e = elementos.get(i.id); if (e.video && (peso += i.blob.size) > 150e6) { peso -= i.blob.size; fuera.push(e.nombre); continue } // un JSON más grande no cabe en el navegador
+    imagenes.push({ id: i.id, datos: await aTexto(i.blob) })
+  }
+  return { taller: 1, elementos: [...elementos.values()], estilos: [...estilos.values()].filter(x => !x.fijo), historias: [...historias.values()], imagenes, fuera }
 }
 $('copia').onclick = async () => {
-  avisa('Preparando la copia…'); bajar(new Blob([JSON.stringify(await hacerCopia())], { type: 'application/json' }), `taller-${new Date().toISOString().slice(0, 10)}.json`)
-  avisa('Copia descargada: elementos, estilos, ediciones e imágenes. Los personajes ya están en sus carpetas.')
+  avisa('Preparando la copia…'); const { fuera, ...copia } = await hacerCopia(); bajar(new Blob([JSON.stringify(copia)], { type: 'application/json' }), `taller-${new Date().toISOString().slice(0, 10)}.json`)
+  avisa(fuera.length ? `Copia descargada, pero estos vídeos pesan demasiado y no van dentro: ${fuera.join(', ')}. Guarda aparte los originales.` : 'Copia descargada: elementos, estilos, ediciones, imágenes y vídeos. Los personajes ya están en sus carpetas.')
 }
 async function abrirCopia(x) {
   for (const i of x.imagenes ?? []) await almacen('imagenes', 'readwrite', s => s.put({ id: i.id, blob: aBlob(i.datos) }))

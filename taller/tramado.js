@@ -85,17 +85,23 @@ function crearTramado() {
   }
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))
 
-  /** Trama `d` (RGBA de w × h, ya reducida). `luz` es el brillo propio de esa imagen. */
-  function tramar(d, w, h, e, luz = 0) {
+  /** Entre qué tonos, de 0 a 1, está casi toda la luz: `cuenta` dice cuántos puntos hay de cada uno de los 256 grises. */
+  function alcance(cuenta) {
+    const tope = cuenta.reduce((s, x) => s + x, 0) * .02
+    let s = 0, a = 0; while (a < 255 && (s += cuenta[a]) < tope) a++
+    s = 0; let b = 255; while (b > 0 && (s += cuenta[b]) < tope) b--
+    return b - a > 8 ? [a / 255, b / 255] : [0, 1]
+  }
+
+  /** Trama `d` (RGBA de w × h, ya reducida). `luz` es el brillo propio de esa imagen. `fijo` es el alcance de todo un vídeo: si cada cuadro usara el suyo, la luz parpadearía. */
+  function tramar(d, w, h, e, luz = 0, fijo = null) {
     const n = w * h, L = new Float32Array(n), sal = new Uint8ClampedArray(n * 4)
     for (let i = 0; i < n; i++) L[i] = (.299 * d[i * 4] + .587 * d[i * 4 + 1] + .114 * d[i * 4 + 2]) / 255
     let lo = 0, hi = 1
     if (e.niveles) {
       const cuenta = new Uint32Array(256)
-      for (const v of L) cuenta[Math.round(v * 255)]++
-      let s = 0, a = 0; while (a < 255 && (s += cuenta[a]) < n * .02) a++
-      s = 0; let b = 255; while (b > 0 && (s += cuenta[b]) < n * .02) b--
-      if (b - a > 8) { lo = a / 255; hi = b / 255 }
+      if (!fijo) for (const v of L) cuenta[Math.round(v * 255)]++;
+      [lo, hi] = fijo ?? alcance(cuenta)
     }
     const en = (x, y) => L[Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))]
     const T = new Float32Array(n), gama = 2 ** -e.medios
@@ -144,5 +150,5 @@ function crearTramado() {
     for (let i = 3; i < sal.length; i += 4) sal[i] = 255
     return sal
   }
-  return { GRUPOS, LISTA, BASE, INICIOS, sanear, medidas, tramar }
+  return { GRUPOS, LISTA, BASE, INICIOS, sanear, medidas, alcance, tramar }
 }
