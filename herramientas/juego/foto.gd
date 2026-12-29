@@ -13,6 +13,7 @@ func _initialize() -> void:
 	_dir = a[1]
 	# Que la ventana no quite el teclado a quien esté trabajando.
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
+	root.gui_disable_input = true # la rueda o el trackpad de quien trabaja cambiarían el zoom
 	_hacer(JSON.parse_string(FileAccess.get_file_as_string(a[0])))
 
 
@@ -42,7 +43,7 @@ func _desplegar(fotos: Array) -> Array:
 		if f.get("gesto") != "todos":
 			lista.append(f)
 			continue
-		var modelo: Node = (load("res://assets/modelos/%s.glb" % f.get("personaje", "marga")) as PackedScene).instantiate()
+		var modelo: Node = (load(_modelo(f.get("personaje", "marga"))) as PackedScene).instantiate()
 		var anima: AnimationPlayer = modelo.find_child("AnimationPlayer", true, false)
 		for g in anima.get_animation_list():
 			if g not in ["quieto", "caminar", "correr", "RESET"]:
@@ -52,6 +53,12 @@ func _desplegar(fotos: Array) -> Array:
 				lista.append(otra)
 		modelo.free()
 	return lista
+
+
+## Un personaje está en su carpeta; lo demás, en assets.
+func _modelo(nombre: String) -> String:
+	var suyo := Personaje.ruta_modelo(nombre)
+	return suyo if ResourceLoader.exists(suyo) else "res://assets/modelos/%s.glb" % nombre
 
 
 func _foto(f: Dictionary) -> Image:
@@ -78,14 +85,14 @@ func _foto(f: Dictionary) -> Image:
 			return null
 		p.cargar(estilo)
 	if f.has("personaje"):
-		var modelo := "res://assets/modelos/%s.glb" % f.personaje
+		var modelo := _modelo(f.personaje)
 		if c == null or not ResourceLoader.exists(modelo):
 			print("> ✗ no se puede poner a ", f.personaje)
 			return null
 		c.cambiar_modelo((load(modelo) as PackedScene).instantiate())
 	var asset: Node3D
 	if f.has("asset"):
-		var modelo := "res://assets/modelos/%s.glb" % f.asset
+		var modelo := _modelo(f.asset)
 		if c == null or not ResourceLoader.exists(modelo):
 			print("> ✗ no se puede poner %s: ¿está generado e importado?" % f.asset)
 			return null

@@ -6,6 +6,7 @@ const CUADROS := 150
 
 func _initialize() -> void:
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
+	root.gui_disable_input = true # la rueda o el trackpad de quien trabaja cambiarían el zoom
 	_hacer(JSON.parse_string(FileAccess.get_file_as_string(OS.get_cmdline_user_args()[0])).escenas)
 
 

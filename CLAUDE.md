@@ -2,26 +2,22 @@
 
 - Lee `CIMIENTOS.md` antes de proponer o escribir nada. No construyas pasos posteriores al que está en curso, y no cambies una decisión sin acordarla.
 - Trabajamos en español: textos, nombres y documentos.
-- **Referencias:** lo que haya en `referencias/entrada` está por clasificar. Mira cada imagen, muévela a su categoría con un nombre descriptivo, escribe al lado su ficha `.md` (modelo: `referencias/atmosfera/twin-peaks.md`) y ejecuta `node herramientas/banco.mjs`. El autor y lo que interesa los dice la persona: si faltan, pregunta, no los inventes.
-- **Godot 4.8:** `nucleo/` es lo común y `mundo/` las escenas. `Pintor` dibuja cualquier escena con un estilo; los sombreadores de `nucleo/sombreadores` repiten los de `taller/pixel.js`, así que un cambio de aspecto se hace en los dos.
-- **Probador:** `nucleo/probador.gd` cambia de estilo y de personaje al jugar desde el editor, leyendo `estilos/` y `assets/modelos`. Quien lleve `quieto` y `caminar` sirve de protagonista.
-- **Mapas:** el terreno es un dato, `mundo/mapas/*.res` (`nucleo/mapa.gd`: altura, suelo, plantas y paso, en casillas de 1 m). `Terreno` lo dibuja; quien necesite el suelo pregunta a `Terreno.mapa`. No metas formas de un lugar en el código.
-- **Generador de mapas:** `addons/mapas/generador.gd`; la lista `AJUSTES` define lo que se puede pedir y de ella sale el panel. Cuando la persona describa un lugar, escribe sus ajustes en un `.json` fuera de `mundo/`, con el nombre del mapa, y ejecuta `node herramientas/juego.mjs mapa <archivo>`. Lo que pida y no esté en la lista, dilo: no lo improvises.
-- **Grupos de Godot:** `destacado` (personaje y pistas), `solido` (corta el paso), `pasarela` (se camina por encima), `agua`.
-- **Interacción sin pausa:** cuelga un nodo con `nucleo/investigable.gd` de la cosa y escribe sus `lineas`. `Interactor` pone el botón y `Vineta` enseña el texto con `decir(modelo, nombre, lineas)`; los dos van en la escena, y la plantilla de mapas ya los trae. Las teclas del probador (Q E Z C T G V H), P (primera persona) y Esc (saltar cutscene) están cogidas. La tinta sobre la viñeta no baja de 7:1 de contraste.
-- **Cámara:** quien la quiere llama a `Pintor.tomar(yo)` y, al acabar, a `soltar(yo)`: si manda otro, `tomar` da falso. Para buscar el Pintor, la Viñeta o el terreno de una escena usa `Vista.primero/grupo` (el mismo viewport), no el grupo del árbol: un recuadro tiene su propio mundo.
-- **Cutscenes:** `nucleo/cinematica.gd` ejecuta una lista de `Plano` (`nucleo/plano.gd`, recursos editables en el inspector: isométrico, libre u ojos, texto, gesto y caminar). Se lanza con `empezar()`, `al_usar` o `al_acercarse`; Esc o B mantenidos la saltan. Ejemplo: `mundo/prueba-camara.tscn`.
-- **Recuadro:** `nucleo/recuadro.gd` enseña en una esquina otra escena (`mostrar_escena`) u otro punto del mismo mundo (`mostrar_punto`), con `mover_vista` para acercar y girar; no pausa ni captura el ratón.
-- **Primera persona:** `nucleo/primera_persona.gd`, un nodo en la escena (ya está en `claro` y en la plantilla de mapas); P o R3 entran y salen. Usa `Pintor.tomar`: una cutscene la saca y la devuelve al acabar.
-- **Interfaz:** `interfaz/README.md`. Lo que se ve sale de una skin (`SkinUI`, en `interfaz/skins`), no del código: no escribas colores, fuentes ni medidas en una pantalla. Un ajuste nuevo se añade a las listas de `skin.gd` o `pantalla.gd` y el UI Lab lo enseña solo; no renombres los que hay ni los nombres de los elementos.
-- **Color en Godot:** en Compatibility, `ALBEDO` y `EMISSION` van en sRGB y `FOG` en lineal. Usa `SALIDA` y `SALIDA_SRGB` de `color.gdshaderinc`.
-- **Laboratorio:** `taller/laboratorio.html`, sin compilar. El dibujo pixelado y la lista de ajustes `GRUPOS` están en `taller/pixel.js`, que también usa el generador. Si añades o renombras uno, actualiza `estilos/README.md` y no rompas los JSON guardados.
-- **Nitidez:** el personaje y todo lo que se pueda investigar se marcan con `Px.destacar(malla)`; el decorado, no.
-- **Generador:** `taller/generador.html` es la página y `taller/asset.js` define la receta, el constructor, las animaciones y lo que se le pide a Claude. Las recetas guardadas tienen que seguir funcionando: añade opciones, no las renombres.
-- **Imágenes tramadas:** `taller/tramado.html` es la página y `taller/tramado.js`, el filtro y sus ajustes (`GRUPOS`, `INICIOS`), sin nada del navegador. Añade ajustes, no los renombres: hay variantes guardadas.
-- **Plastilina:** `taller/plastilina.js` funde las piezas de cada personaje en una sola malla con huesos. Solo se aplica a `personaje`; animales y elementos siguen por piezas. Orden de carga: `plastilina.js`, `persona.js`, `asset.js`.
-- **Personas:** `taller/persona.js` tiene el esqueleto, la ropa, la cara (`GESTOS`) y las animaciones (`ANIMACIONES` y `POSES`). En el juego, `Caminante.gesto(nombre)` hace un gesto y `gestos()` los lista.
-- **Aerógrafo:** `nucleo/sombreadores/aerografo.gdshader` repite el de `taller/pixel.js`: un cambio va en los dos.
-- **Mirar y comprobar sin jugar:** `node herramientas/juego.mjs ayuda`: fotos, hojas para comparar, revisión de escenas y modelos, fluidez, y crear mapas o importar sin buscar dónde está Godot. No escribas guiones sueltos para eso: si falta algo, se añade ahí. Nunca abras el ejecutable de Godot con ventana: quita el teclado a la persona. Si hace falta un guion propio, `node herramientas/juego.mjs suelto -- <opciones de Godot>`.
-- **Assets:** la fuente es `assets/recetas/*.json`; los `.glb` se generan con `npm run assets -- <nombre>` y no se editan. Cuando la persona pida traer algo de la biblioteca del generador, léelo de la colección `assets` de esa página, guarda el campo `receta` y genera el modelo.
 - Las referencias orientan. No se copian personajes, lugares ni imágenes de otras obras.
+- **Godot 4.8:** `nucleo/` es lo común y `mundo/` las escenas. `Pintor` dibuja cualquier escena con un estilo; los sombreadores de `nucleo/sombreadores` repiten los de `taller/pixel.js`, así que un cambio de aspecto se hace en los dos.
+- **Grupos de Godot:** `destacado` (personaje y pistas), `solido` (corta el paso), `pasarela` (se camina por encima), `agua`.
+- **Nitidez:** el personaje y todo lo que se pueda investigar se marcan con `Px.destacar(malla)`; el decorado, no.
+- **Mirar y comprobar sin jugar:** `node herramientas/juego.mjs ayuda`: fotos, hojas para comparar, revisión de escenas y modelos, fluidez, y crear mapas o importar sin buscar dónde está Godot. No escribas guiones sueltos para eso: si falta algo, se añade ahí. Nunca abras el ejecutable de Godot con ventana: quita el teclado a la persona. Si hace falta un guion propio, `node herramientas/juego.mjs suelto -- <opciones de Godot>`.
+
+## Normas por carpeta
+
+Cada carpeta tiene su `CLAUDE.md`, que se carga solo al leer un archivo de ella. Si vas a usar algo suyo desde otro sitio (una escena de `mundo/`, por ejemplo), léelo antes. Una norma nueva va en el de su carpeta; aquí, solo lo que vale para todo.
+
+| Carpeta | Qué explica |
+|---|---|
+| `nucleo/` | Probador, mapas y terreno, interacción y teclas cogidas, cámara, cutscenes, recuadro, primera persona, color y aerógrafo |
+| `taller/` | Servidor, Taller, laboratorio, generador, tramado, plastilina, personas (gestos y animaciones) y aerógrafo |
+| `addons/` | Generador de mapas |
+| `interfaz/` | Skins y pantallas |
+| `personajes/` | Carpeta de cada personaje, frases, ánimos e imágenes al hablar |
+| `assets/` | Recetas y modelos |
+| `referencias/` | Cómo clasificar y documentar una referencia |

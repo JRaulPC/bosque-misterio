@@ -5,13 +5,14 @@
 //   node herramientas/juego.mjs mapa <ajustes.json>  crea un mapa con el generador
 //   node herramientas/juego.mjs skin [skin...]     fotos de la interfaz con cada skin, y si se lee bien
 //   node herramientas/juego.mjs importar            que Godot cargue los modelos nuevos
+//   node herramientas/juego.mjs video <archivo>     convierte un vídeo a .ogv, el que lee Godot
 //   node herramientas/juego.mjs suelto -- <...>     un guion propio, sin quitar el teclado a nadie
 //   node herramientas/juego.mjs ayuda               todos los ajustes
 // Las imágenes no se guardan en el repo: van a --a <carpeta> o a la carpeta temporal del sistema.
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { basename, extname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
@@ -21,7 +22,7 @@ const AYUDA = `node herramientas/juego.mjs <orden>
 foto       Una foto por cada escena, estilo, personaje y gesto pedidos. Si hay varias, también hoja.png.
   --escena claro,mapa-2     escenas de mundo/ (por defecto, claro)
   --estilo aerografo,...    estilos de estilos/
-  --personaje marga,...     modelos de assets/modelos que sepan caminar
+  --personaje marga,...     personajes/ y modelos de assets/ que sepan caminar
   --asset seta,cabina       cualquier modelo, solo y sin nada alrededor
   --gesto saludar,...       gestos; con «todos», los que tenga el personaje
   --en=x,z                  lleva ahí al personaje y a la cámara
@@ -39,8 +40,9 @@ skin       Fotos de la interfaz con cada skin de interfaz/skins (por defecto, to
   --pantalla pausa,ajustes  pantallas (por defecto, muestra y pausa)
   --lab                     además, una foto del UI Lab
 importar   Hace falta tras generar un modelo nuevo, si el editor de Godot no está abierto
+video      Convierte vídeos (mp4, mov…) a .ogv, el único que lee Godot, y los deja en cutscenes/ o en --a. Nunca pisa otro
 suelto     Godot con las opciones que van tras «--», para un guion propio: suelto -- --path . -s prueba.gd
-           Las ventanas quedan detrás y no quitan el teclado. No abras Godot directamente para probar
+           Las ventanas no se ven ni quitan el teclado. No abras Godot directamente para probar
 
 Comunes: --a <carpeta de salida>. Con coordenadas negativas hace falta el signo igual: --en=-12,4
 Godot se busca en Aplicaciones y en Descargas; si está en otro sitio, variable GODOT.`
@@ -96,13 +98,40 @@ function lanzar(guion, datos, opciones = []) {
   return acabado && r.status === 0 && !errores.length
 }
 
+/** ffmpeg de Homebrew no sabe hacer .ogv, pero Godot sí: ffmpeg saca los cuadros y el sonido, y Godot los graba en un proyecto temporal. */
+function convertir(archivo) {
+  const origen = resolve(archivo)
+  if (!existsSync(origen)) salir(`No existe ${origen}`)
+  const destino = join(salida, `${basename(origen, extname(origen))}.ogv`)
+  if (existsSync(destino)) salir(`Ya existe ${destino}. Cambia el nombre del vídeo o borra el otro.`)
+  const dir = mkdtempSync(join(tmpdir(), 'tory1-video-'))
+  try {
+    // 30 cuadros por segundo y, como mucho, 1280x720: es lo que Godot reproduce con soltura. Lados pares, que lo pide el formato.
+    const ff = (...o) => spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', origen, ...o], { encoding: 'utf8' })
+    const r = ff('-an', '-vf', "fps=30,scale='min(1280,iw)':'min(720,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1", '-q:v', '2', join(dir, '%06d.jpg'))
+    if (r.error) salir('Falta ffmpeg: brew install ffmpeg')
+    const cuadros = readdirSync(dir).filter(f => f.endsWith('.jpg')).length
+    if (r.status !== 0 || !cuadros) salir(`No se puede leer el vídeo: ${r.stderr}`)
+    ff('-vn', '-ac', '2', '-ar', '48000', '-c:a', 'pcm_s16le', join(dir, 'sonido.wav')) // si no tiene sonido, no lo crea
+    copyFileSync(join(RAIZ, 'herramientas/juego/video.gd'), join(dir, 'video.gd'))
+    const medida = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0:s=x', join(dir, '000001.jpg')], { encoding: 'utf8' }).stdout.trim()
+    const [ancho, alto] = medida.split('x')
+    writeFileSync(join(dir, 'project.godot'), `config_version=5\n[display]\nwindow/size/viewport_width=${ancho}\nwindow/size/viewport_height=${alto}\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n[editor]\nmovie_writer/video_quality=0.75\n`)
+    const g = spawnSync(godot(), ['--path', dir, '--resolution', medida, '--fixed-fps', '30', '--write-movie', join(dir, 'salida.ogv'), '-s', 'video.gd', '--', dir, String(cuadros)],
+      { env: sinFoco(), encoding: 'utf8', timeout: 540_000, maxBuffer: 1 << 26 })
+    if (g.error || g.status !== 0 || !existsSync(join(dir, 'salida.ogv'))) salir(`Godot no ha podido grabarlo: ${g.error?.message ?? g.stderr}`)
+    copyFileSync(join(dir, 'salida.ogv'), destino)
+    console.log(`${destino} (${medida}, ${(cuadros / 30).toFixed(1)} s)`)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+}
+
 const lista = t => t?.split(',').map(x => x.trim()).filter(Boolean) ?? [undefined]
 const punto = t => {
   const p = t.split(',').map(Number)
   return p.length === 2 && p.every(Number.isFinite) ? p : null
 }
 const numero = k => v[k] === undefined ? undefined : Number.isFinite(+v[k]) ? +v[k] : salir(`--${k} tiene que ser un número`)
-const salida = resolve(v.a ?? join(tmpdir(), 'tory1-juego'))
+const salida = resolve(v.a ?? (orden === 'video' ? join(RAIZ, 'cutscenes') : join(tmpdir(), 'tory1-juego')))
 if (orden !== 'ayuda') mkdirSync(salida, { recursive: true })
 
 if (orden === 'foto') {
@@ -147,6 +176,9 @@ if (orden === 'foto') {
   const bien = !r.error && r.status === 0 && !lineas.some(l => l.includes('ERROR:'))
   if (orden === 'importar') console.log(bien ? 'Importado' : 'No se ha importado todo')
   process.exitCode = bien ? 0 : 1
+} else if (orden === 'video') {
+  if (!escenas.length) salir('Falta el vídeo.')
+  for (const e of escenas) convertir(e)
 } else if (orden === 'suelto') {
   if (!escenas.length) salir('Faltan las opciones de Godot: suelto -- --path . -s prueba.gd')
   const r = spawnSync(godot(), escenas, { env: sinFoco(), stdio: ['ignore', 'inherit', 'inherit'], timeout: 540_000 })
