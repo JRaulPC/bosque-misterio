@@ -28,7 +28,7 @@ globalThis.crearPixel = T => {
       ['ondas', 'Ondas', 'n', [0, 1.5, .05], .5],
     ]],
     ['Píxel', [
-      ['alto', 'Líneas de alto', 'lista', { 135: '135, enorme', 180: '180, grande', 216: '216', 270: '270, medio', 360: '360, fino', 540: '540, muy fino', 1080: '1080, sin píxel' }, 270, 'A pantalla completa en 1080p, 270 da píxeles de 4×4.'],
+      ['alto', 'Líneas de alto', 'lista', { 135: '135, enorme', 180: '180, grande', 216: '216', 270: '270, medio', 360: '360, fino', 400: '400, fino', 540: '540, muy fino', 1080: '1080, sin píxel' }, 270, 'A pantalla completa en 1080p, 270 da píxeles de 4×4.'],
       ['estable', 'Estabilizar píxeles', 'si', 0, true, 'Quítalo y pulsa Paneo para ver el temblor que evita.'],
       ['cuadros', 'Cuadros por segundo de la animación', 'n', [0, 24, 1], 10, '0 = fluida.'],
     ]],
@@ -67,6 +67,7 @@ globalThis.crearPixel = T => {
       ['contraste', 'Contraste', 'n', [.5, 2, .05], 1.1],
       ['tinteColor', 'Tinte de las sombras', 'color', 0, '#1a1f45'],
       ['tinte', 'Fuerza del tinte', 'n', [0, 1, .05], .3],
+      ['textura', 'Texturas sucias', 'n', [0, 1, .05], 0, 'Losas, tierra, corteza y tela de pocos píxeles. 0 = colores lisos.'],
     ]],
   ]
   const LISTA = GRUPOS.flatMap(g => g[1])
@@ -74,6 +75,7 @@ globalThis.crearPixel = T => {
   const colores = n => PALETAS[n].split(' ').map(c => '#' + c)
   const PINTADO = { alto: 540, pincel: 1, contorno: 0, arista: 0, pasos: 0, capas: 0, tramado: 0, niveles: 0, cuadros: 8, zoom: 25, inclinacion: 34, cierre: 40 }
   const INICIOS = {
+    'Fantasma: luna': { nitidez: .7, difuso: .2, estela: 0, grano: .6, aguaColor: '#2f8fa8', reflejo: .5, ondas: .4, alto: 400, cuadros: 15, zoom: 25, inclinacion: 34, contorno: 0, arista: 0, pasos: 0, luzColor: '#a8d8ff', luzFuerza: 1.5, luzGiro: 140, ambienteColor: '#5a58d8', ambienteFuerza: 1.9, lamparas: 1.3, nieblaColor: '#1e3a66', niebla: .62, nieblaAltura: 1.1, cierre: 21, capas: 0, halo: 1, tramado: .35, niveles: 20, saturacion: 1.25, contraste: 1.2, tinteColor: '#1c1650', tinte: .55, textura: .85 },
     Nenúfares: { ...PINTADO, trazo: .45, largo: 3.2, fundir: .6, vibra: .6, relieve: .4, luzColor: '#fff0c8', luzFuerza: 2.7, luzGiro: 150, ambienteColor: '#8f9ed6', ambienteFuerza: 2.3, lamparas: .6, nieblaColor: '#b4c6da', niebla: .28, nieblaAltura: 1.4, halo: .3, saturacion: 1.05, contraste: 1.05, tinteColor: '#3a2f78', tinte: .4, aguaColor: '#4c7d94', reflejo: .85, ondas: .4 },
     'Sol naciente': { ...PINTADO, trazo: .6, largo: 3.8, fundir: .8, vibra: .45, relieve: .35, luzColor: '#ff9c62', luzFuerza: 2.3, luzGiro: 250, ambienteColor: '#7d97b8', ambienteFuerza: 2, lamparas: 1.1, nieblaColor: '#93a9bb', niebla: .75, nieblaAltura: 3.4, cierre: 28, halo: .8, saturacion: 1.05, contraste: 1.05, tinteColor: '#2b3f66', tinte: .5, aguaColor: '#6f8ea3', reflejo: .65, ondas: .8 },
     'Última luz': { ...PINTADO, trazo: .5, largo: 2.6, fundir: .65, vibra: .8, relieve: .5, luzColor: '#ffb066', luzFuerza: 3.3, luzGiro: 60, ambienteColor: '#9181cc', ambienteFuerza: 2, lamparas: 1, nieblaColor: '#e3b5b0', niebla: .4, nieblaAltura: 2, halo: .5, saturacion: 1.1, contraste: 1.05, tinteColor: '#47296e', tinte: .5, aguaColor: '#8a7fa8', reflejo: .85, ondas: .4 },
@@ -113,6 +115,38 @@ globalThis.crearPixel = T => {
   const TRAMA = `
       float b2(vec2 a){ a = floor(a); return fract(a.x / 2. + a.y * a.y * .75); }
       float trama(vec2 a){ return (b2(a * .25) * .0625 + b2(a * .5) * .25 + b2(a)) * 1. / 1.3125; }`
+
+  // Texturas sucias: repite `con_mugre` de nucleo/sombreadores/mundo.gdshader. Un cambio va en los dos.
+  const uMugre = { textura: { value: 0 }, mugre: { value: null } }
+  /** Añade las texturas a un material con color por vértice. `suelo`: es el terreno (losa y tierra). */
+  function ensuciar(mat, suelo = false) {
+    if (!uMugre.mugre.value && globalThis.MUGRE) { const t = uMugre.mugre.value = new T.TextureLoader().load(globalThis.MUGRE); t.minFilter = t.magFilter = T.NearestFilter; t.generateMipmaps = false; t.flipY = false }
+    mat.customProgramCacheKey = () => 'mugre' + suelo
+    mat.onBeforeCompile = s => {
+      Object.assign(s.uniforms, uMugre)
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLocal, vCara; varying float vHuesos;').replace('#include <begin_vertex>', `#include <begin_vertex>
+        vLocal = ${suelo ? '(modelMatrix * vec4(position, 1.)).xyz' : 'position'}; vCara = normal;
+        #ifdef USE_SKINNING
+          vHuesos = 1.;
+        #else
+          vHuesos = 0.;
+        #endif`)
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+        varying vec3 vLocal, vCara; varying float vHuesos; uniform float textura; uniform sampler2D mugre;
+        vec3 conMugre(vec3 c){
+          vec3 n = normalize(vCara), an = abs(n); vec2 p; float que, alto = max(c.r, max(c.g, c.b)), bajo = min(c.r, min(c.g, c.b));
+          ${suelo ? `que = c.r > c.g ? 0. : 1.; p = vLocal.xz / .0625; c = mix(c, c.r > c.g ? vec3(.21, .145, .075) : vec3(.055, .125, .05), textura);` : `
+          if (vHuesos > .5) { que = 6.; p = (an.y > max(an.x, an.z) ? vLocal.xz : (an.x > an.z ? vLocal.zy : vLocal.xy)) / .03; p.y = -p.y; }
+          else {
+            que = alto - bajo < alto * .45 ? 2. : c.g >= c.r ? 4. : c.r > c.g * 4. ? 5. : 3.;
+            vec3 u = an.y > .99 ? vec3(1., 0., 0.) : normalize(cross(vec3(0., 1., 0.), n)); p = -vec2(-dot(vLocal, u), dot(vLocal, cross(n, u))) / .045;
+          }`}
+          vec2 q = mod(floor(p), 128.);
+          return c * mix(1., texture2D(mugre, (q + vec2(que * 128., 0.) + .5) / vec2(896., 128.)).r * 2., textura * mix(1., .55, vHuesos));
+        }`).replace('#include <color_fragment>', '#include <color_fragment>\nif (textura > 0.) diffuseColor.rgb = conMugre(diffuseColor.rgb);')
+    }
+    return mat
+  }
 
   /** Marca un objeto como importante: la pintura lo respeta. Uso: Px.destacar(malla) */
   const destacar = o => { o.traverse(x => x.layers.enable(1)); return o }
@@ -356,7 +390,7 @@ globalThis.crearPixel = T => {
       U.res.value.set(ancho, alto); matAmplia.uniforms.res.value.set(ancho, alto); matAmplia.uniforms.esc.value = escala
     }
     function aplicar(estilo) {
-      E = estilo
+      E = estilo; uMugre.textura.value = E.textura && globalThis.MUGRE ? E.textura : 0
       for (const k in U) if (typeof E[k] === 'number') U[k].value = E[k]
       U.nitidez.value = E.pincel > 0 || E.aero > 0 ? E.nitidez : 0
       U.nieblaColor.value.set(E.nieblaColor)
@@ -413,5 +447,5 @@ globalThis.crearPixel = T => {
 
     return { R, U, sol, aplicar, dibujar, get escala() { return escala } }
   }
-  return { PALETAS, GRUPOS, LISTA, BASE, INICIOS, colores, sanear, crearRampa, destacar, crear }
+  return { PALETAS, GRUPOS, LISTA, BASE, INICIOS, colores, sanear, crearRampa, destacar, ensuciar, crear }
 }

@@ -35,6 +35,7 @@ label.t{display:block;margin-bottom:4px}
 @media(max-width:760px){#ficha{left:8px;top:8px;padding:6px 10px}#ficha h2{font-size:20px}#ficha p{display:none}#barra{right:0;flex-wrap:nowrap;overflow-x:auto;padding-right:8px}#barra button,#anims{flex:none;flex-wrap:nowrap}}
 .dentro .suelta-sola{display:none}
 </style>
+<script src="mugre.js"></script>
 <script src="pixel.js"></script>
 <script src="plastilina.js"></script>
 <script src="persona.js"></script>
@@ -98,14 +99,14 @@ const avisa = t => { $('aviso').textContent = t }, estado = t => { $('estado').t
 
 // ───────── Escena
 const lienzo = $('lienzo'), escena = new T.Scene(), rampa = Px.crearRampa()
-const mat = new T.MeshToonMaterial({ vertexColors: true, gradientMap: rampa }), brillo = new T.MeshBasicMaterial({ vertexColors: true })
+const toon = suelo => Px.ensuciar(new T.MeshToonMaterial({ vertexColors: true, gradientMap: rampa }), suelo), mat = toon(false), brillo = new T.MeshBasicMaterial({ vertexColors: true })
 const foco = new T.PointLight('#fff', 0, 12, 1.4); escena.add(foco)
 const ponMalla = r => { const m = As.construir(r, mat, brillo); escena.add(m.raiz); return m }
 const E3 = (piezas, alto) => ({ tipo: 'elemento', alto, piezas })
 { // suelo y algo de bosque para juzgar el modelo en su sitio
   const g = new T.CircleGeometry(60, 40).rotateX(-Math.PI / 2).toNonIndexed(), n = g.attributes.position.count, c = new T.Color('#3f5d3c'), col = []
   for (let i = 0; i < n; i++) col.push(c.r, c.g, c.b)
-  g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); const s = new T.Mesh(g, mat); s.receiveShadow = true; escena.add(s)
+  g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); const s = new T.Mesh(g, toon(true)); s.receiveShadow = true; escena.add(s)
 }
 const PINO = E3([{ forma: 'cilindro', color: '#4b382f', pos: [0, .5, 0], tam: [.35, 1, .35] }, ...[0, 1, 2, 3, 4].map(i => ({ forma: 'cono', color: i % 2 ? '#34604a' : '#2c4f3f', pos: [0, 1.5 + i * .9, 0], tam: [3 - i * .5, 1.8, 3 - i * .5], lados: 7, giro: [0, i * 50, 0] }))], 6)
 const PIEDRA = E3([{ forma: 'roca', color: '#77807c', pos: [0, .3, 0], tam: [1, .7, .8] }], .5), MATA = E3([{ forma: 'cono', color: '#5f8250', pos: [0, .2, 0], tam: [.07, .4, .07], lados: 3, giro: [14, 0, 0], repite: { n: 5, radio: .09 } }], .34)
@@ -115,7 +116,7 @@ testigo.raiz.visible = false
 
 let px, modelo, R, anim = 'quieto', lejos = false, acerca = 1, giro = 45, idGuardado = null
 const ESTILOS = { ...Px.INICIOS }, delLab = leeLocal('pixel-actual'); if (delLab) ESTILOS['El del laboratorio'] = delLab
-let estilo = Px.sanear({ ...Px.BASE, ...(delLab ?? Px.INICIOS.Aerógrafo) })
+let estilo = Px.sanear({ ...Px.BASE, ...(delLab ?? Px.INICIOS['Fantasma: luna']) })
 function encuadrar() {
   if (!modelo || !px) return
   const e = { ...estilo, giro }
@@ -286,7 +287,7 @@ for (const b of document.querySelectorAll('.pliega')) {
 }
 $('lejos').onclick = () => { lejos = !lejos; $('lejos').setAttribute('aria-pressed', String(lejos)); encuadrar() }
 $('persona').onclick = () => { testigo.raiz.visible = !testigo.raiz.visible; $('persona').setAttribute('aria-pressed', String(testigo.raiz.visible)) }
-$('estilo').append(...Object.keys(ESTILOS).map(k => nuevo('option', { value: k, textContent: k }))); $('estilo').value = delLab ? 'El del laboratorio' : 'Aerógrafo'
+$('estilo').append(...Object.keys(ESTILOS).map(k => nuevo('option', { value: k, textContent: k }))); $('estilo').value = delLab ? 'El del laboratorio' : 'Fantasma: luna'
 $('estilo').onchange = () => { estilo = Px.sanear({ ...Px.BASE, ...ESTILOS[$('estilo').value] }); encuadrar() }
 $('aplicar').onclick = () => {
   let x; try { x = JSON.parse($('texto').value.replace(/^[^{]*```(?:json)?/, '').replace(/```[^}]*$/, '')) } catch { return avisa('Eso no es un JSON válido: falta alguna llave o coma.') }

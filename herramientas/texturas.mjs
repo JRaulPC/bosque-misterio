@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Texturas del mundo para el valor `textura` de los estilos: pocos píxeles, sin suavizar, sucias y en gris.
-// Uso: node herramientas/texturas.mjs   → nucleo/texturas/mugre.png
+// Uso: node herramientas/texturas.mjs   → nucleo/texturas/mugre.png, y la misma imagen en taller/mugre.js para el Taller
 // Es una tira con una textura por casilla. El orden es el que espera mundo.gdshader. El color lo pone cada objeto.
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { deflateSync, crc32 } from 'node:zlib'
@@ -85,5 +85,8 @@ const cab = Buffer.alloc(13); cab.writeUInt32BE(W, 0); cab.writeUInt32BE(N, 4); 
 const filas = Buffer.concat(Array.from({ length: N }, (_, y) => Buffer.concat([Buffer.from([0]), gris.subarray(y * W, (y + 1) * W)])))
 const salida = join(dirname(fileURLToPath(import.meta.url)), '..', 'nucleo', 'texturas', 'mugre.png')
 mkdirSync(dirname(salida), { recursive: true })
-writeFileSync(salida, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), trozo('IHDR', cab), trozo('IDAT', deflateSync(filas)), trozo('IEND', Buffer.alloc(0))]))
+const png = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), trozo('IHDR', cab), trozo('IDAT', deflateSync(filas)), trozo('IEND', Buffer.alloc(0))])
+writeFileSync(salida, png)
+// Dentro de un .js: así las páginas del Taller la leen también abiertas con doble clic.
+writeFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'taller', 'mugre.js'), `// Generado por herramientas/texturas.mjs. No se edita.\nglobalThis.MUGRE = 'data:image/png;base64,${png.toString('base64')}'\n`)
 console.log(`${salida}\n${nombres.join(', ')}`)

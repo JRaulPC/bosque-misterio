@@ -16,5 +16,5 @@ Es el contrato entre el laboratorio y el juego: Godot lee estos mismos valores, 
 | `pasos`, `luz*`, `ambiente*`, `lamparas` | Luz y sombras |
 | `niebla*`, `cierre`, `capas`, `halo`, `viento` | Niebla |
 | `paleta`, `colores`, `tramado`, `niveles` | Color y punteado |
-| `textura` | Texturas sucias de pocos píxeles en todo el mundo (`nucleo/texturas`). Con 0 no hay. De momento solo en Godot: el taller no la dibuja ni la guarda |
+| `textura` | Texturas sucias de pocos píxeles en todo el mundo (`nucleo/texturas`). Con 0 no hay. El Taller la dibuja igual (`ensuciar`, en `taller/pixel.js`) |
 | `saturacion`, `contraste`, `tinte*` | Acabado del color |

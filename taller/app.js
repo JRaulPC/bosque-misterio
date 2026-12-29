@@ -9,8 +9,8 @@ const leeLocal = k => { try { return JSON.parse(localStorage.getItem(k)) } catch
 const guardaLocal = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
 const HERRAMIENTAS = {
   imagenes: { nombre: 'Imágenes', pagina: 'tramado.html', familia: 'trama', inicio: 'Blanco y negro' },
-  modelos: { nombre: 'Modelos', pagina: 'generador.html', familia: 'mundo', inicio: 'Aerógrafo' },
-  mundo: { nombre: 'Mundo', pagina: 'laboratorio.html', familia: 'mundo', inicio: 'Aerógrafo' },
+  modelos: { nombre: 'Modelos', pagina: 'generador.html', familia: 'mundo', inicio: 'Fantasma: luna' },
+  mundo: { nombre: 'Mundo', pagina: 'laboratorio.html', familia: 'mundo', inicio: 'Fantasma: luna' },
   personajes: { nombre: 'Personajes', panel: true }, // no es un marco: lo dibuja personajes.js
 }
 const TOPE = 300 // ediciones que se guardan de cada elemento, sin contar las marcadas

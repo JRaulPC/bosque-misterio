@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@600&display=swap">
 <link rel="stylesheet" href="taller.css">
 <style>.dentro .suelta-sola{display:none}</style>
+<script src="mugre.js"></script>
 <script src="pixel.js"></script>
 <script src="linea.js"></script>
 <script src="puente.js"></script>
@@ -54,7 +55,7 @@ let guardado = window.claude?.hot?.data?.estilo ?? leeLocal('pixel-actual')
 if (guardado && !('pincel' in guardado)) { // venía de antes del pincel: se conserva como variante
   variantes.push({ nombre: 'Lo último que tenías', estilo: sanear(guardado), foto: '' }); guardaLocal('pixel-variantes', variantes); guardado = null
 }
-let E = sanear(guardado ?? { ...BASE, ...INICIOS.Aerógrafo })
+let E = sanear(guardado ?? { ...BASE, ...INICIOS['Fantasma: luna'] })
 window.claude?.hot?.snapshot?.(() => ({ estilo: E }))
 
 // ───────── El claro del bosque
@@ -62,7 +63,7 @@ const azar = (s => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>
 const entre = (a, b) => a + (b - a) * azar()
 const escena = new T.Scene()
 const rampa = Px.crearRampa()
-const mat = new T.MeshToonMaterial({ vertexColors: true, gradientMap: rampa })
+const mat = Px.ensuciar(new T.MeshToonMaterial({ vertexColors: true, gradientMap: rampa }))
 
 // Une piezas [geometría, color, posición, giro, escala] en una sola malla con color por vértice.
 function unir(piezas) {
@@ -108,7 +109,7 @@ const relieve = (x, z) => {
     for (let j = 0; j < 3; j++) col.push(c.r, c.g, c.b)
   }
   g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.computeVertexNormals()
-  poner(g)
+  poner(g).material = Px.ensuciar(mat.clone(), true)
 }
 // árboles y matas: instancias que se mecen
 const grupos = []
