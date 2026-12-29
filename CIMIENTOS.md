@@ -26,6 +26,8 @@ El mundo es el anfitrión y cada mecánica se le enchufa. Así se pueden añadir
 | Destino | PC primero | Propuesto |
 | Interacciones que no pausan | Botón sobre la cosa al acercarse y, al usarlo, una viñeta abajo a la derecha: el personaje ampliado y el texto sobre un rectángulo amarillo, con opacidad degradada y grano sutiles. Lo primero es que se lea al 100 % | Acordado |
 | Letra de la viñeta y tecla | Fraunces, y F o el botón A del mando | Propuesto |
+| Interfaz | Intercambiable, con skins: datos, pantallas y aspecto por separado. Las skins se diseñan en el UI Lab, con texturas propias y, como extra, moviendo elementos | Acordado |
+| Dónde está el UI Lab | Dentro de Godot, para ver exactamente lo que dibuja el juego | Propuesto |
 | Herramientas de mapas | Dentro de Godot, como plugin: un generador que rellena el mapa y un editor para retocarlo | Acordado |
 | Editor de objetos | En la web, ampliando el generador de assets | Acordado |
 | Cómo se pide un mapa | Con ajustes en un panel de Godot, o describiéndoselo a Claude, que rellena esos mismos ajustes | Acordado |

@@ -8,4 +8,5 @@ Nombre provisional. Un mundo de misterios en 3D isométrico, pintado con aerógr
 - **[taller/generador.html](taller/generador.html)**: convierte descripciones e imágenes en personajes, animales y objetos. Para hablar con Claude hay que abrirlo desde claude.ai.
 - **[assets/](assets/README.md)**: recetas y modelos del juego.
 - **[mundo/](mundo/README.md)**: el juego en Godot. Cómo abrirlo, manejarlo y colocar cosas.
+- **[interfaz/](interfaz/README.md)**: pantallas, skins y el UI Lab para diseñarlas.
 - **[estilos/](estilos/README.md)**: los estilos que salen del laboratorio.

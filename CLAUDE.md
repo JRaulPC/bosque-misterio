@@ -13,6 +13,7 @@
 - **Cutscenes:** `nucleo/cinematica.gd` ejecuta una lista de `Plano` (`nucleo/plano.gd`, recursos editables en el inspector: isométrico, libre u ojos, texto, gesto y caminar). Se lanza con `empezar()`, `al_usar` o `al_acercarse`; Esc o B mantenidos la saltan. Ejemplo: `mundo/prueba-camara.tscn`.
 - **Recuadro:** `nucleo/recuadro.gd` enseña en una esquina otra escena (`mostrar_escena`) u otro punto del mismo mundo (`mostrar_punto`), con `mover_vista` para acercar y girar; no pausa ni captura el ratón.
 - **Primera persona:** `nucleo/primera_persona.gd`, un nodo en la escena (ya está en `claro` y en la plantilla de mapas); P o R3 entran y salen. Usa `Pintor.tomar`: una cutscene la saca y la devuelve al acabar.
+- **Interfaz:** `interfaz/README.md`. Lo que se ve sale de una skin (`SkinUI`, en `interfaz/skins`), no del código: no escribas colores, fuentes ni medidas en una pantalla. Un ajuste nuevo se añade a las listas de `skin.gd` o `pantalla.gd` y el UI Lab lo enseña solo; no renombres los que hay ni los nombres de los elementos.
 - **Color en Godot:** en Compatibility, `ALBEDO` y `EMISSION` van en sRGB y `FOG` en lineal. Usa `SALIDA` y `SALIDA_SRGB` de `color.gdshaderinc`.
 - **Laboratorio:** `taller/laboratorio.html`, sin compilar. El dibujo pixelado y la lista de ajustes `GRUPOS` están en `taller/pixel.js`, que también usa el generador. Si añades o renombras uno, actualiza `estilos/README.md` y no rompas los JSON guardados.
 - **Nitidez:** el personaje y todo lo que se pueda investigar se marcan con `Px.destacar(malla)`; el decorado, no.

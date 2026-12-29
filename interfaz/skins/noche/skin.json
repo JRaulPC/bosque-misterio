@@ -1,0 +1,778 @@
+{
+  "nombre": "Noche",
+  "general": {
+    "filtro": "suave",
+    "entrada": "subir",
+    "tiempo": 0.25,
+    "crece": 1.0
+  },
+  "paleta": {
+    "fondo": "#090f16",
+    "superficie": "#17283d",
+    "acento": "#dcb47d",
+    "tinta": "#dadbdc",
+    "suave": "#c7cace",
+    "contraste": "#a2a9b1",
+    "borde": "#dcb47d"
+  },
+  "cajas": {
+    "velo": {
+      "modo": "color",
+      "color": "@fondo",
+      "opacidad": 0.55,
+      "radio": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "borde": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bordeColor": "@borde",
+      "sesgo": 0.0,
+      "sombra": 0.0,
+      "sombraColor": "#000000",
+      "sombraOpacidad": 0.35,
+      "sombraX": 0.0,
+      "sombraY": 4.0,
+      "textura": "",
+      "corte": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "escala": 1.0,
+      "tinte": "#ffffff",
+      "horizontal": "estirar",
+      "vertical": "estirar",
+      "centro": true,
+      "dentro": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "fuera": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "panel": {
+      "modo": "color",
+      "color": "@superficie",
+      "opacidad": 0.94,
+      "radio": [
+        4.0,
+        4.0,
+        4.0,
+        4.0
+      ],
+      "borde": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bordeColor": "@borde",
+      "sesgo": 0.0,
+      "sombra": 24.0,
+      "sombraColor": "#000000",
+      "sombraOpacidad": 0.35,
+      "sombraX": 0.0,
+      "sombraY": 4.0,
+      "textura": "",
+      "corte": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "escala": 1.0,
+      "tinte": "#ffffff",
+      "horizontal": "estirar",
+      "vertical": "estirar",
+      "centro": true,
+      "dentro": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "fuera": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "dialogo": {
+      "modo": "color",
+      "color": "@superficie",
+      "opacidad": 0.94,
+      "radio": [
+        4.0,
+        4.0,
+        4.0,
+        4.0
+      ],
+      "borde": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bordeColor": "@borde",
+      "sesgo": 0.0,
+      "sombra": 24.0,
+      "sombraColor": "#000000",
+      "sombraOpacidad": 0.35,
+      "sombraX": 0.0,
+      "sombraY": 4.0,
+      "textura": "",
+      "corte": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "escala": 1.0,
+      "tinte": "#ffffff",
+      "horizontal": "estirar",
+      "vertical": "estirar",
+      "centro": true,
+      "dentro": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "fuera": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "placa": {
+      "modo": "color",
+      "color": "@fondo",
+      "opacidad": 1.0,
+      "radio": [
+        4.0,
+        4.0,
+        4.0,
+        4.0
+      ],
+      "borde": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bordeColor": "@borde",
+      "sesgo": 0.0,
+      "sombra": 0.0,
+      "sombraColor": "#000000",
+      "sombraOpacidad": 0.35,
+      "sombraX": 0.0,
+      "sombraY": 4.0,
+      "textura": "",
+      "corte": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "escala": 1.0,
+      "tinte": "#ffffff",
+      "horizontal": "estirar",
+      "vertical": "estirar",
+      "centro": true,
+      "dentro": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "fuera": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "boton": {
+      "modo": "color",
+      "color": "@superficie",
+      "opacidad": 1.0,
+      "radio": [
+        4.0,
+        4.0,
+        4.0,
+        4.0
+      ],
+      "borde": [
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "bordeColor": "@borde",
+      "sesgo": 0.0,
+      "sombra": 0.0,
+      "sombraColor": "#000000",
+      "sombraOpacidad": 0.35,
+      "sombraX": 0.0,
+      "sombraY": 4.0,
+      "textura": "",
+      "corte": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "escala": 1.0,
+      "tinte": "#ffffff",
+      "horizontal": "estirar",
+      "vertical": "estirar",
+      "centro": true,
+      "dentro": [
+        16.0,
+        6.0,
+        16.0,
+        6.0
+      ],
+      "fuera": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "botonEncima": {
+      "modo": "color",
+      "color": "@fondo",
+      "opacidad": 1.0,
+      "radio": [
+        4.0,
+        4.0,
+        4.0,
+        4.0
+      ],
+      "borde": [
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "bordeColor": "@borde",
+      "sesgo": 0.0,
+      "sombra": 0.0,
+      "sombraColor": "#000000",
+      "sombraOpacidad": 0.35,
+      "sombraX": 0.0,
+      "sombraY": 4.0,
+      "textura": "",
+      "corte": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "escala": 1.0,
+      "tinte": "#ffffff",
+      "horizontal": "estirar",
+      "vertical": "estirar",
+      "centro": true,
+      "dentro": [
+        16.0,
+        6.0,
+        16.0,
+        6.0
+      ],
+      "fuera": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "botonPulsado": {
+      "modo": "color",
+      "color": "@suave",
+      "opacidad": 1.0,
+      "radio": [
+        4.0,
+        4.0,
+        4.0,
+        4.0
+      ],
+      "borde": [
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "bordeColor": "@borde",
+      "sesgo": 0.0,
+      "sombra": 0.0,
+      "sombraColor": "#000000",
+      "sombraOpacidad": 0.35,
+      "sombraX": 0.0,
+      "sombraY": 4.0,
+      "textura": "",
+      "corte": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "escala": 1.0,
+      "tinte": "#ffffff",
+      "horizontal": "estirar",
+      "vertical": "estirar",
+      "centro": true,
+      "dentro": [
+        16.0,
+        6.0,
+        16.0,
+        6.0
+      ],
+      "fuera": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "botonFoco": {
+      "modo": "color",
+      "color": "@superficie",
+      "opacidad": 0.0,
+      "radio": [
+        4.0,
+        4.0,
+        4.0,
+        4.0
+      ],
+      "borde": [
+        3.0,
+        3.0,
+        3.0,
+        3.0
+      ],
+      "bordeColor": "@borde",
+      "sesgo": 0.0,
+      "sombra": 0.0,
+      "sombraColor": "#000000",
+      "sombraOpacidad": 0.35,
+      "sombraX": 0.0,
+      "sombraY": 4.0,
+      "textura": "",
+      "corte": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "escala": 1.0,
+      "tinte": "#ffffff",
+      "horizontal": "estirar",
+      "vertical": "estirar",
+      "centro": true,
+      "dentro": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "fuera": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "botonApagado": {
+      "modo": "color",
+      "color": "@acento",
+      "opacidad": 0.45,
+      "radio": [
+        4.0,
+        4.0,
+        4.0,
+        4.0
+      ],
+      "borde": [
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "bordeColor": "@borde",
+      "sesgo": 0.0,
+      "sombra": 0.0,
+      "sombraColor": "#000000",
+      "sombraOpacidad": 0.35,
+      "sombraX": 0.0,
+      "sombraY": 4.0,
+      "textura": "",
+      "corte": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "escala": 1.0,
+      "tinte": "#ffffff",
+      "horizontal": "estirar",
+      "vertical": "estirar",
+      "centro": true,
+      "dentro": [
+        16.0,
+        6.0,
+        16.0,
+        6.0
+      ],
+      "fuera": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "barra": {
+      "modo": "color",
+      "color": "@tinta",
+      "opacidad": 0.3,
+      "radio": [
+        6.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "borde": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bordeColor": "@borde",
+      "sesgo": 0.0,
+      "sombra": 0.0,
+      "sombraColor": "#000000",
+      "sombraOpacidad": 0.35,
+      "sombraX": 0.0,
+      "sombraY": 4.0,
+      "textura": "",
+      "corte": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "escala": 1.0,
+      "tinte": "#ffffff",
+      "horizontal": "estirar",
+      "vertical": "estirar",
+      "centro": true,
+      "dentro": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "fuera": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "barraLlena": {
+      "modo": "color",
+      "color": "@tinta",
+      "opacidad": 1.0,
+      "radio": [
+        6.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "borde": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bordeColor": "@borde",
+      "sesgo": 0.0,
+      "sombra": 0.0,
+      "sombraColor": "#000000",
+      "sombraOpacidad": 0.35,
+      "sombraX": 0.0,
+      "sombraY": 4.0,
+      "textura": "",
+      "corte": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "escala": 1.0,
+      "tinte": "#ffffff",
+      "horizontal": "estirar",
+      "vertical": "estirar",
+      "centro": true,
+      "dentro": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "fuera": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "riel": {
+      "modo": "color",
+      "color": "@tinta",
+      "opacidad": 0.3,
+      "radio": [
+        4.0,
+        4.0,
+        4.0,
+        4.0
+      ],
+      "borde": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bordeColor": "@borde",
+      "sesgo": 0.0,
+      "sombra": 0.0,
+      "sombraColor": "#000000",
+      "sombraOpacidad": 0.35,
+      "sombraX": 0.0,
+      "sombraY": 4.0,
+      "textura": "",
+      "corte": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "escala": 1.0,
+      "tinte": "#ffffff",
+      "horizontal": "estirar",
+      "vertical": "estirar",
+      "centro": true,
+      "dentro": [
+        0.0,
+        4.0,
+        0.0,
+        4.0
+      ],
+      "fuera": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "rielLleno": {
+      "modo": "color",
+      "color": "@tinta",
+      "opacidad": 1.0,
+      "radio": [
+        4.0,
+        4.0,
+        4.0,
+        4.0
+      ],
+      "borde": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bordeColor": "@borde",
+      "sesgo": 0.0,
+      "sombra": 0.0,
+      "sombraColor": "#000000",
+      "sombraOpacidad": 0.35,
+      "sombraX": 0.0,
+      "sombraY": 4.0,
+      "textura": "",
+      "corte": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "escala": 1.0,
+      "tinte": "#ffffff",
+      "horizontal": "estirar",
+      "vertical": "estirar",
+      "centro": true,
+      "dentro": [
+        0.0,
+        4.0,
+        0.0,
+        4.0
+      ],
+      "fuera": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "letras": {
+    "titulo": {
+      "fuente": "Fraunces.ttf",
+      "cuerpo": 40.0,
+      "grosor": 600.0,
+      "color": "@tinta",
+      "espacio": 0.0,
+      "interlinea": 6.0,
+      "mayusculas": false,
+      "contorno": 0.0,
+      "contornoColor": "@fondo",
+      "sombraOpacidad": 0.0,
+      "sombraColor": "#000000",
+      "sombraX": 0.0,
+      "sombraY": 2.0
+    },
+    "texto": {
+      "fuente": "Fraunces.ttf",
+      "cuerpo": 26.0,
+      "grosor": 450.0,
+      "color": "@tinta",
+      "espacio": 0.0,
+      "interlinea": 6.0,
+      "mayusculas": false,
+      "contorno": 0.0,
+      "contornoColor": "@fondo",
+      "sombraOpacidad": 0.0,
+      "sombraColor": "#000000",
+      "sombraX": 0.0,
+      "sombraY": 2.0
+    },
+    "habla": {
+      "fuente": "Fraunces.ttf",
+      "cuerpo": 26.0,
+      "grosor": 450.0,
+      "color": "@tinta",
+      "espacio": 0.0,
+      "interlinea": 6.0,
+      "mayusculas": false,
+      "contorno": 0.0,
+      "contornoColor": "@fondo",
+      "sombraOpacidad": 0.0,
+      "sombraColor": "#000000",
+      "sombraX": 0.0,
+      "sombraY": 2.0
+    },
+    "nombre": {
+      "fuente": "Fraunces-Italic.ttf",
+      "cuerpo": 18.0,
+      "grosor": 500.0,
+      "color": "@tinta",
+      "espacio": 0.0,
+      "interlinea": 6.0,
+      "mayusculas": true,
+      "contorno": 0.0,
+      "contornoColor": "@fondo",
+      "sombraOpacidad": 0.0,
+      "sombraColor": "#000000",
+      "sombraX": 0.0,
+      "sombraY": 2.0
+    },
+    "nota": {
+      "fuente": "Fraunces.ttf",
+      "cuerpo": 16.0,
+      "grosor": 450.0,
+      "color": "@suave",
+      "espacio": 0.0,
+      "interlinea": 6.0,
+      "mayusculas": false,
+      "contorno": 0.0,
+      "contornoColor": "@fondo",
+      "sombraOpacidad": 0.0,
+      "sombraColor": "#000000",
+      "sombraX": 0.0,
+      "sombraY": 2.0
+    },
+    "placa": {
+      "fuente": "Fraunces.ttf",
+      "cuerpo": 20.0,
+      "grosor": 450.0,
+      "color": "@contraste",
+      "espacio": 0.0,
+      "interlinea": 6.0,
+      "mayusculas": false,
+      "contorno": 0.0,
+      "contornoColor": "@fondo",
+      "sombraOpacidad": 0.0,
+      "sombraColor": "#000000",
+      "sombraX": 0.0,
+      "sombraY": 2.0
+    },
+    "boton": {
+      "fuente": "Fraunces.ttf",
+      "cuerpo": 20.0,
+      "grosor": 550.0,
+      "color": "@tinta",
+      "espacio": 0.0,
+      "interlinea": 6.0,
+      "mayusculas": false,
+      "contorno": 0.0,
+      "contornoColor": "@fondo",
+      "sombraOpacidad": 0.0,
+      "sombraColor": "#000000",
+      "sombraX": 0.0,
+      "sombraY": 2.0,
+      "colorEncima": "@tinta",
+      "colorPulsado": "@fondo",
+      "colorApagado": "@suave"
+    }
+  },
+  "iconos": {
+    "tirador": {
+      "textura": "",
+      "tam": 22.0,
+      "forma": "circulo",
+      "color": "@tinta",
+      "hueco": false
+    },
+    "casillaSi": {
+      "textura": "",
+      "tam": 22.0,
+      "forma": "cuadro",
+      "color": "@tinta",
+      "hueco": false
+    },
+    "casillaNo": {
+      "textura": "",
+      "tam": 22.0,
+      "forma": "cuadro",
+      "color": "@tinta",
+      "hueco": true
+    }
+  },
+  "pantallas": {}
+}

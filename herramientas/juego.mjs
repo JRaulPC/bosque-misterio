@@ -3,6 +3,7 @@
 //   node herramientas/juego.mjs revisar [escena...] que todo cargue y se pueda llegar a los sitios
 //   node herramientas/juego.mjs medir [escena...]   milisegundos por cuadro a tres distancias
 //   node herramientas/juego.mjs mapa <ajustes.json>  crea un mapa con el generador
+//   node herramientas/juego.mjs skin [skin...]     fotos de la interfaz con cada skin, y si se lee bien
 //   node herramientas/juego.mjs importar            que Godot cargue los modelos nuevos
 //   node herramientas/juego.mjs suelto -- <...>     un guion propio, sin quitar el teclado a nadie
 //   node herramientas/juego.mjs ayuda               todos los ajustes
@@ -34,6 +35,9 @@ revisar    Guiones, escenas, mapas, estilos y modelos. Falla si algo está mal.
   --plano                   además, un plano de cada escena; en rojo, lo pisable a lo que no se llega
 medir      Fluidez con la ventana a --tamano 1920x1080 (por defecto)
 mapa       Crea la escena, su terreno y sus ajustes en mundo/, con el nombre del archivo. Nunca pisa otro
+skin       Fotos de la interfaz con cada skin de interfaz/skins (por defecto, todas). Falla si algo cuesta leer
+  --pantalla pausa,ajustes  pantallas (por defecto, muestra y pausa)
+  --lab                     además, una foto del UI Lab
 importar   Hace falta tras generar un modelo nuevo, si el editor de Godot no está abierto
 suelto     Godot con las opciones que van tras «--», para un guion propio: suelto -- --path . -s prueba.gd
            Las ventanas quedan detrás y no quitan el teclado. No abras Godot directamente para probar
@@ -47,8 +51,9 @@ try {
   args = parseArgs({
     allowPositionals: true,
     options: {
-      ...Object.fromEntries(['escena', 'estilo', 'personaje', 'asset', 'gesto', 'en', 'mira', 'metros', 'giro', 'espera', 'plan', 'contra', 'a', 'tamano'].map(k => [k, { type: 'string' }])),
+      ...Object.fromEntries(['escena', 'estilo', 'personaje', 'asset', 'gesto', 'en', 'mira', 'metros', 'giro', 'espera', 'plan', 'contra', 'a', 'tamano', 'pantalla'].map(k => [k, { type: 'string' }])),
       plano: { type: 'boolean' },
+      lab: { type: 'boolean' },
     },
   })
 } catch (e) { salir(`${e.message}\n\n${AYUDA}`) }
@@ -130,6 +135,9 @@ if (orden === 'foto') {
   const tamano = v.tamano ?? '1920x1080'
   if (!/^\d+x\d+$/.test(tamano)) salir('--tamano se escribe 1920x1080')
   process.exitCode = lanzar('medir', { escenas }, ['--disable-vsync', '--resolution', tamano]) ? 0 : 1
+} else if (orden === 'skin') {
+  const pantallas = v.pantalla ? lista(v.pantalla) : []
+  process.exitCode = lanzar('skin', { skins: escenas, pantallas, lab: !!v.lab }, ['--resolution', v.tamano ?? '1440x900']) ? 0 : 1
 } else if (orden === 'mapa' || orden === 'importar') {
   if (orden === 'mapa' && !escenas.length) salir('Falta el archivo de ajustes.')
   const que = orden === 'mapa' ? ['-s', 'addons/mapas/crear.gd', '--', ...escenas.map(e => resolve(e))] : ['--import']
