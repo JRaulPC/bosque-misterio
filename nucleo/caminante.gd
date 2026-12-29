@@ -8,17 +8,27 @@ extends CharacterBody3D
 ## Nodo con el modelo y sus animaciones "quieto" y "caminar". Si además tiene "correr", la usa al ir deprisa.
 @export var modelo: Node3D
 
+## Ha llegado al destino de `ir_a` (o se ha atascado de camino).
+signal llegado
+
 var _suelo: Terreno
 var _pintor: Pintor
 var _anima: AnimationPlayer
 var _pasarelas: Array = []
 var _tiempo := 0.0
 var _gesto := ""
+## No lee mandos y se queda quieto, pero sigue animándose y puede hacer gestos.
+var bloqueado := false
+## Camino solo en línea recta hacia `_destino`.
+var _yendo := false
+var _destino := Vector3.ZERO
+var _corre := false
+var _atasco := 0.0
 
 
 func _ready() -> void:
 	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
-	_suelo = get_tree().get_first_node_in_group("terreno")
+	_suelo = Vista.primero(self, "terreno") as Terreno
 	_animar()
 	_hacer_solidos.call_deferred()
 
@@ -59,16 +69,57 @@ func gesto(nombre: String) -> void:
 	_gesto = nombre if _anima.has_animation(nombre) else ""
 
 
+## Camina en línea recta hasta el destino, aunque esté bloqueado. Si se atasca más de 1,5 s, para y emite `llegado` igualmente.
+func ir_a(destino: Vector3, corre := false) -> void:
+	_destino = destino
+	_corre = corre
+	_atasco = 0.0
+	_yendo = true
+
+
+## Deja de caminar hacia el destino, sin emitir `llegado`.
+func parar() -> void:
+	_yendo = false
+
+
 func _physics_process(delta: float) -> void:
+	if _yendo:
+		_seguir_destino(delta)
+		return
+	if bloqueado:
+		mover(Vector2.ZERO, false, delta)
+		return
 	var x := Input.get_axis("ui_left", "ui_right") + float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A))
 	var y := Input.get_axis("ui_up", "ui_down") + float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))
 	mover(Vector2(x, y).limit_length(), Input.is_physical_key_pressed(KEY_SHIFT), delta)
 
 
+func _seguir_destino(delta: float) -> void:
+	var falta := _destino - global_position
+	falta.y = 0.0
+	var velocidad := deprisa if _corre else paso
+	if falta.length() <= maxf(0.1, velocidad * delta):
+		_yendo = false
+		mover(Vector2.ZERO, false, delta)
+		llegado.emit()
+		return
+	var antes := global_position
+	_andar(falta.normalized(), _corre, delta)
+	var avance := Vector2(global_position.x - antes.x, global_position.z - antes.z).length()
+	_atasco = _atasco + delta if avance < velocidad * delta * 0.25 else 0.0
+	if _atasco > 1.5:
+		_yendo = false
+		llegado.emit()
+
+
 ## `mando` es la dirección en pantalla: x a la derecha, y hacia abajo.
 func mover(mando: Vector2, corre: bool, delta: float) -> void:
 	var derecha := _pintor.derecha if _pintor else Vector3.RIGHT
-	var rumbo := derecha * mando.x + derecha.cross(Vector3.UP) * mando.y
+	_andar(derecha * mando.x + derecha.cross(Vector3.UP) * mando.y, corre, delta)
+
+
+## `rumbo` es la dirección en el mundo; su largo (0 a 1) es cuánto empuja.
+func _andar(rumbo: Vector3, corre: bool, delta: float) -> void:
 	velocity = rumbo * (deprisa if corre else paso)
 	# Si el paso siguiente no se puede pisar, se resbala por el eje que sí.
 	if not _pisable(global_position + velocity * delta * 3.0):
@@ -82,7 +133,7 @@ func mover(mando: Vector2, corre: bool, delta: float) -> void:
 	move_and_slide()
 	global_position.y = _altura(global_position)
 	var recorrido := Vector2(global_position.x - antes.x, global_position.z - antes.z).length()
-	var anda := recorrido > 0.2 * delta and mando.length() > 0.05
+	var anda := recorrido > 0.2 * delta and rumbo.length() > 0.05
 	if anda:
 		modelo.rotation.y = lerp_angle(modelo.rotation.y, atan2(rumbo.x, rumbo.z), 1.0 - exp(-12.0 * delta))
 	var corriendo := anda and corre and _anima.has_animation("correr")
@@ -96,7 +147,7 @@ func mover(mando: Vector2, corre: bool, delta: float) -> void:
 
 func _process(_delta: float) -> void:
 	if not _pintor:
-		_pintor = get_tree().get_first_node_in_group("pintor")
+		_pintor = Pintor.de(self)
 		return
 	# Las animaciones van a los mismos saltos que el resto del cuadro.
 	_anima.advance(_pintor.tiempo - _tiempo)
@@ -124,10 +175,10 @@ func _pisable(p: Vector3) -> bool:
 ## Da cuerpo a las cosas colocadas a mano a partir del tamaño de su modelo.
 func _hacer_solidos() -> void:
 	# Una pasarela se pisa a la altura de su metadato "paso", medida desde su base.
-	for n: Node3D in get_tree().get_nodes_in_group("pasarela"):
+	for n: Node3D in Vista.grupo(self, "pasarela"):
 		var caja := _caja(n)
 		_pasarelas.append([n.global_transform.affine_inverse(), caja, n.global_position.y + float(n.get_meta("paso", caja.end.y))])
-	for n: Node3D in get_tree().get_nodes_in_group("solido"):
+	for n: Node3D in Vista.grupo(self, "solido"):
 		var caja := _caja(n)
 		var forma := BoxShape3D.new()
 		# Los aleros sobresalen: el cuerpo es algo menor que el modelo.

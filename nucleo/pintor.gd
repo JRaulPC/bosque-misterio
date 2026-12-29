@@ -10,7 +10,10 @@ const CAPA_AGUA := 1 << 1
 const CAM_NORMAL := 1 << 17
 const CAM_REFLEJO := 1 << 18
 const CAM_DATOS := 1 << 19
-const MUNDO := (1 << 17) - 1
+## Una cámara de otro nodo con este bit en su cull_mask dibuja el mundo vivo en un recuadro, con la niebla de cierre medida desde `foco_recuadro`.
+const CAM_RECUADRO := 1 << 16
+const MUNDO := (1 << 16) - 1
+const NEAR_PERSP := 0.05
 ## Grosor de cada capa de pinceladas, cuántas veces cubre el lienzo y a partir de qué detalle aparece.
 const PINCELADAS := [[1.5, 3.0, 0.0], [0.85, 2.2, 0.07], [0.42, 2.4, 0.16], [0.2, 1.7, 0.0]]
 const MAX_PINCELADAS := 60000
@@ -33,7 +36,26 @@ var tiempo := 0.0
 ## Metros de alto que se ven ahora. Empieza en el zoom del estilo.
 var metros := 0.0
 
+## Quién manda en la cámara (o null). Con mando, `foco` y `metros` se usan tal cual.
+var mando_de: Object
+## Grados que se suman al giro y a la inclinación del estilo.
+var giro_extra := 0.0
+var inclinacion_extra := 0.0
+## Con perspectiva, las cámaras miran desde `ojo` (transformación global, mira por -Z) con `campo` grados de fov vertical.
+var perspectiva := false
+var ojo := Transform3D()
+var campo := 60.0
+## En perspectiva, cuánto del difuminado y de la estela del estilo se aplica (1 = lo mismo que en isométrica).
+## A la altura de los ojos todo está cerca y el mismo radio lo borraría; con menos se leen flores, casas y personajes.
+var difuso_perspectiva := 0.35
+## Punto desde el que cierra la niebla en las cámaras con CAM_RECUADRO.
+var foco_recuadro := Vector3.ZERO
+
 var _metros_meta := 0.0
+var _metros_jugador := 0.0
+var _foco_antes := Vector3.ZERO
+var _soltando := false
+var _escala := 1.0
 var _reloj := 0.0
 var _mundo: SubViewport
 var _datos: SubViewport
@@ -98,17 +120,56 @@ func cargar(ruta: String) -> void:
 	archivo_estilo = ruta
 	estilo = Estilo.leer(ruta)
 	# Cada estilo trae su encuadre; se respeta lo que se haya acercado o alejado.
-	acercar(antes / estilo.zoom)
+	_metros_meta = clampf(_metros_meta / (antes / estilo.zoom), metros_min, metros_max)
+	_metros_jugador = clampf(_metros_jugador / (antes / estilo.zoom), metros_min, metros_max)
 	aplicar()
 
 
-## Acerca (más de 1) o aleja (menos de 1), sin pasar de los límites.
+## Acerca (más de 1) o aleja (menos de 1), sin pasar de los límites. Con mando tomado no hace nada.
 func acercar(factor: float) -> void:
+	if _manda():
+		return
 	_metros_meta = clampf(_metros_meta / factor, metros_min, metros_max)
+
+
+## Toma el mando de la cámara. Falso si ya manda otro que sigue vivo.
+func tomar(quien: Object) -> bool:
+	if _manda() and mando_de != quien:
+		return false
+	if mando_de != quien:
+		mando_de = quien
+		_metros_jugador = _metros_meta
+		if not _soltando:
+			_foco_antes = foco
+		_soltando = false
+	return true
+
+
+## Devuelve el mando. Foco, metros, giro e inclinación vuelven suavemente a lo normal.
+func soltar(quien: Object) -> void:
+	if mando_de == null or mando_de != quien:
+		return
+	_liberar()
+
+
+func _liberar() -> void:
+	mando_de = null
+	perspectiva = false
+	_metros_meta = _metros_jugador
+	_soltando = true
+
+
+## Hay mando y quien lo tiene sigue vivo. Si se liberó la instancia, el mando se suelta solo.
+func _manda() -> bool:
+	if mando_de != null and not is_instance_valid(mando_de):
+		_liberar()
+	return mando_de != null
 
 
 ## Rueda, panel táctil (dos dedos o pellizco), teclas + y −, y botones superiores del mando.
 func _unhandled_input(evento: InputEvent) -> void:
+	if _manda():
+		return
 	if evento is InputEventMagnifyGesture:
 		acercar(maxf(evento.factor, 0.1))
 	elif evento is InputEventPanGesture:
@@ -212,27 +273,88 @@ func aplicar() -> void:
 	_mat_lienzo.set_shader_parameter("colores", mini(e.colores.size(), 32))
 
 
+## Adelante, derecha y arriba de la cámara ortográfica, con el giro y la inclinación del estilo más los extra.
+func _iso() -> Array[Vector3]:
+	var inc := deg_to_rad(estilo.inclinacion + inclinacion_extra)
+	var giro := deg_to_rad(estilo.giro + giro_extra)
+	var adelante := Vector3(-sin(giro) * cos(inc), -sin(inc), -cos(giro) * cos(inc))
+	var der := Vector3(cos(giro), 0, -sin(giro))
+	return [adelante, der, der.cross(adelante)]
+
+
+## Transformación de la cámara ortográfica con el foco, el giro y la inclinación de ahora. Sirve para enlazar vistas.
+func vista_iso() -> Transform3D:
+	var e := _iso()
+	return Transform3D(Basis(e[1], e[2], -e[0]), foco + Vector3.UP * 0.8 - e[0] * 60.0)
+
+
+## Dónde cae un punto del mundo en la ventana, con la misma cámara que dibuja el Pintor.
+func proyectar(p: Vector3) -> Vector2:
+	var pantalla := Vector2(get_viewport().get_visible_rect().size)
+	if perspectiva:
+		var l := ojo.orthonormalized().affine_inverse() * p
+		var f := _res.y * 0.5 / tan(deg_to_rad(campo) * 0.5) * _escala
+		var z := maxf(-l.z, 0.001)
+		return pantalla / 2.0 + Vector2(l.x, -l.y) / z * f
+	var e := _iso()
+	var d := p - (foco + Vector3.UP * 0.8)
+	var px := pantalla.y / metros # píxeles por metro
+	return pantalla / 2.0 + Vector2(d.dot(derecha), -d.dot(e[2])) * px
+
+
+## Falso si el punto queda detrás de la cámara (solo en perspectiva).
+func delante(p: Vector3) -> bool:
+	return not perspectiva or (ojo.orthonormalized().affine_inverse() * p).z < -NEAR_PERSP
+
+
+## El Pintor que dibuja el mismo viewport que `nodo`, no el primero del árbol.
+static func de(nodo: Node) -> Pintor:
+	return Vista.primero(nodo, "pintor") as Pintor
+
+
 func _process(delta: float) -> void:
 	_reloj += delta
 	tiempo = floorf(_reloj * estilo.cuadros) / estilo.cuadros if estilo.cuadros > 0 else _reloj
-	if seguir:
-		foco = foco.lerp(seguir.global_position, 1.0 - exp(-3.0 * delta))
-	metros = lerpf(metros, _metros_meta, 1.0 - exp(-10.0 * delta))
-	if absf(metros - _metros_meta) < 0.01:
-		metros = _metros_meta
+	if not _manda():
+		if seguir:
+			foco = foco.lerp(seguir.global_position, 1.0 - exp(-3.0 * delta))
+		elif _soltando:
+			foco = foco.lerp(_foco_antes, 1.0 - exp(-3.0 * delta))
+		if _soltando:
+			var k := 1.0 - exp(-4.0 * delta)
+			giro_extra = lerpf(giro_extra, 0.0, k)
+			inclinacion_extra = lerpf(inclinacion_extra, 0.0, k)
+			if absf(giro_extra) < 0.01 and absf(inclinacion_extra) < 0.01 and absf(metros - _metros_meta) < 0.01 \
+					and (seguir != null or foco.distance_to(_foco_antes) < 0.01):
+				giro_extra = 0.0
+				inclinacion_extra = 0.0
+				_soltando = false
+		metros = lerpf(metros, _metros_meta, 1.0 - exp(-10.0 * delta))
+		if absf(metros - _metros_meta) < 0.01:
+			metros = _metros_meta
 	var pantalla := Vector2(get_viewport().get_visible_rect().size)
 	# El tamaño del píxel es siempre entero; si el hueco es pequeño se ve menos mundo, no otro píxel.
 	var escala := maxf(1.0, roundf(pantalla.y / estilo.alto))
+	_escala = escala
 	_medir(Vector2i(ceili(pantalla.x / escala) + 3, ceili(pantalla.y / escala) + 3))
 
-	var inc := deg_to_rad(estilo.inclinacion)
-	var giro := deg_to_rad(estilo.giro)
 	# Desde 1080 líneas ya no hay píxel gordo: el lienzo es la ventana y se ven los metros justos.
 	var lineas: float = estilo.alto if estilo.alto < 1080.0 else pantalla.y / escala
+	if perspectiva:
+		_procesar_perspectiva(lineas)
+	else:
+		_procesar_iso(escala, lineas, pantalla)
+	_mat_lienzo.set_shader_parameter("escala", escala)
+	_mat_lienzo.set_shader_parameter("pantalla", pantalla)
+
+
+func _procesar_iso(escala: float, lineas: float, pantalla: Vector2) -> void:
 	var u: float = metros / lineas # metros por píxel
-	var adelante := Vector3(-sin(giro) * cos(inc), -sin(inc), -cos(giro) * cos(inc))
-	derecha = Vector3(cos(giro), 0, -sin(giro))
-	var arriba := derecha.cross(adelante)
+	var e := _iso()
+	var adelante := e[0]
+	derecha = e[1]
+	var arriba := e[2]
+	_poner_camaras(false)
 	# La cámara avanza de píxel en píxel y la fracción que falta se desplaza al ampliar.
 	var centro := foco + Vector3.UP * 0.8
 	var a := centro.dot(derecha) / u
@@ -250,15 +372,13 @@ func _process(delta: float) -> void:
 	_mat_linea.set_shader_parameter("derecha", derecha)
 	_mat_linea.set_shader_parameter("arriba", arriba)
 	_mat_linea.set_shader_parameter("metros", u)
-	_reflejar(centro, adelante)
+	_reflejar(centro - adelante * 60.0, centro, adelante)
 
 	var origen := Vector2(roundf(a), -roundf(b))
 	var ancla := Vector2(fposmod(origen.x, 64), fposmod(origen.y, 64))
-	_pasar_luces(adelante, ancla)
+	_pasar_luces(adelante, ancla, foco, centro - adelante * 60.0, 0.0)
 	_mat_lienzo.set_shader_parameter("resto", Vector2(ra, -rb))
 	_mat_lienzo.set_shader_parameter("ancla", ancla)
-	_mat_lienzo.set_shader_parameter("escala", escala)
-	_mat_lienzo.set_shader_parameter("pantalla", pantalla)
 	# El difuminado crece y mengua con el zoom: de cerca se tiene que ver la cara.
 	var cerca: float = metros / estilo.zoom
 	_mat_aero.set_shader_parameter("origen", origen)
@@ -266,6 +386,55 @@ func _process(delta: float) -> void:
 	_mat_aero.set_shader_parameter("difuso", estilo.difuso * cerca)
 	_mat_aero.set_shader_parameter("estela", estilo.estela * cerca)
 	_pintar(origen, u)
+
+
+## En perspectiva no hay zoom ni ajuste a píxel: el grano, el difuminado y las pinceladas miden los metros por píxel del
+## zoom del estilo (como en ortográfica sin acercar) y viajan con los giros de la cámara, para que no bailen.
+func _procesar_perspectiva(lineas: float) -> void:
+	var cuerpo := ojo.orthonormalized()
+	var adelante := -cuerpo.basis.z
+	var lado := Vector3(cuerpo.basis.x.x, 0, cuerpo.basis.x.z)
+	derecha = lado.normalized() if lado.length() > 0.001 else Vector3(adelante.z, 0, -adelante.x).normalized()
+	var arriba := cuerpo.basis.y
+	_poner_camaras(true)
+	var tan_y := tan(deg_to_rad(campo) * 0.5)
+	var angular := 2.0 * tan_y / _res.y # radianes por píxel
+	var u: float = estilo.zoom / lineas # metros por píxel
+	var f := 1.0 / angular
+	for c in _camaras:
+		c.global_transform = cuerpo
+	_mat_linea.set_shader_parameter("ojo", cuerpo.origin)
+	_mat_linea.set_shader_parameter("derecha", cuerpo.basis.x)
+	_mat_linea.set_shader_parameter("arriba", arriba)
+	_mat_linea.set_shader_parameter("metros", angular)
+	_reflejar_perspectiva(cuerpo, adelante)
+
+	var giro := atan2(-adelante.x, -adelante.z)
+	var cabeceo := asin(clampf(adelante.y, -1.0, 1.0))
+	var origen := Vector2(
+		roundf(-giro * f + cuerpo.origin.dot(derecha) / u),
+		roundf(-cabeceo * f - cuerpo.origin.y / u))
+	var ancla := Vector2(fposmod(origen.x, 64), fposmod(origen.y, 64))
+	_pasar_luces(adelante, ancla, cuerpo.origin, cuerpo.origin, tan_y)
+	_mat_lienzo.set_shader_parameter("resto", Vector2.ZERO)
+	_mat_lienzo.set_shader_parameter("ancla", ancla)
+	_mat_aero.set_shader_parameter("origen", origen)
+	_mat_aero.set_shader_parameter("pm", 1.0 / u)
+	_mat_aero.set_shader_parameter("difuso", estilo.difuso * difuso_perspectiva)
+	_mat_aero.set_shader_parameter("estela", estilo.estela * difuso_perspectiva)
+	_pintar(origen, u)
+
+
+## Pone las cámaras en ortográfica o en perspectiva. Solo toca lo que cambia.
+func _poner_camaras(persp: bool) -> void:
+	var proy := Camera3D.PROJECTION_PERSPECTIVE if persp else Camera3D.PROJECTION_ORTHOGONAL
+	for c in _camaras:
+		if c.projection != proy:
+			c.projection = proy
+		c.near = NEAR_PERSP if persp else 1.0
+		if persp:
+			c.fov = campo
+	_sol.directional_shadow_max_distance = 70.0 if persp else 150.0
 
 
 func _pintar(origen: Vector2, u: float) -> void:
@@ -285,20 +454,32 @@ func _pintar(origen: Vector2, u: float) -> void:
 		_capas[i].multimesh.visible_instance_count = mini(cols * filas, MAX_PINCELADAS)
 
 
-func _reflejar(centro: Vector3, adelante: Vector3) -> void:
+func _reflejar(desde: Vector3, centro: Vector3, adelante: Vector3) -> void:
 	if not _agua:
 		return
 	var y := _agua.global_position.y
-	var ojo := centro - adelante * 60.0
 	var c := _camaras[2]
 	c.size = _camaras[0].size
-	c.look_at_from_position(Vector3(ojo.x, 2 * y - ojo.y, ojo.z), Vector3(centro.x, 2 * y - centro.y, centro.z))
+	c.look_at_from_position(Vector3(desde.x, 2 * y - desde.y, desde.z), Vector3(centro.x, 2 * y - centro.y, centro.z))
 	_mat_agua.set_shader_parameter("reflejo_mat", c.get_camera_projection() * Projection(c.global_transform.affine_inverse()))
 	_mat_agua.set_shader_parameter("vista", c.size)
 	_mat_agua.set_shader_parameter("derecha", derecha)
 
 
-func _pasar_luces(adelante: Vector3, ancla: Vector2) -> void:
+## La cámara espejada respecto al agua: la base se refleja y se da la vuelta a la vertical, como hace look_at en ortográfica.
+func _reflejar_perspectiva(cuerpo: Transform3D, _adelante: Vector3) -> void:
+	if not _agua:
+		return
+	var y := _agua.global_position.y
+	var c := _camaras[2]
+	var espejo := Vector3(1, -1, 1)
+	var b := cuerpo.basis
+	c.global_transform = Transform3D(Basis(b.x * espejo, -(b.y * espejo), b.z * espejo), Vector3(cuerpo.origin.x, 2 * y - cuerpo.origin.y, cuerpo.origin.z))
+	_mat_agua.set_shader_parameter("reflejo_mat", c.get_camera_projection() * Projection(c.global_transform.affine_inverse()))
+	_mat_agua.set_shader_parameter("derecha", derecha)
+
+
+func _pasar_luces(adelante: Vector3, ancla: Vector2, centro_niebla: Vector3, ojo_mundo: Vector3, tan_y: float) -> void:
 	var pos := PackedVector3Array()
 	var col := PackedVector3Array()
 	for f in _focos:
@@ -312,11 +493,15 @@ func _pasar_luces(adelante: Vector3, ancla: Vector2) -> void:
 	var n := pos.size()
 	pos.resize(8)
 	col.resize(8)
+	_mat_agua.set_shader_parameter("tan_y", tan_y)
 	for m: ShaderMaterial in _materiales.values() + [_mat_agua, _mat_linea]:
 		m.set_shader_parameter("ancla", ancla)
 		m.set_shader_parameter("t", tiempo * estilo.viento)
-		m.set_shader_parameter("foco", foco)
+		m.set_shader_parameter("foco", centro_niebla)
+		m.set_shader_parameter("foco_recuadro", foco_recuadro)
 		m.set_shader_parameter("mira", adelante)
+		m.set_shader_parameter("perspectiva", float(tan_y > 0.0))
+		m.set_shader_parameter("cam_pos", ojo_mundo)
 		m.set_shader_parameter("luz_pos", pos)
 		m.set_shader_parameter("luz_color", col)
 		m.set_shader_parameter("luces", n)

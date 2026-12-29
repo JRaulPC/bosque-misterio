@@ -40,6 +40,7 @@
 [ext_resource type="Script" path="res://nucleo/pintor.gd" id="50"]
 [ext_resource type="Script" path="res://nucleo/probador.gd" id="51"]
 [ext_resource type="Resource" path="res://mundo/mapas/claro.res" id="52"]
+[ext_resource type="Script" path="res://nucleo/primera_persona.gd" id="primera"]
 
 [sub_resource type="StandardMaterial3D" id="agua_editor"]
 albedo_color = Color(0.2, 0.4, 0.55, 1)
@@ -383,3 +384,6 @@ seguir = NodePath("../Caminante")
 script = ExtResource("51")
 pintor = NodePath("../Pintor")
 caminante = NodePath("../Caminante")
+
+[node name="PrimeraPersona" type="Node" parent="."]
+script = ExtResource("primera")

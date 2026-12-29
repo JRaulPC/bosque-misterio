@@ -1,0 +1,102 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://mundo/claro.tscn" id="1"]
+[ext_resource type="Script" path="res://mundo/prueba-camara.gd" id="2"]
+[ext_resource type="Script" path="res://nucleo/investigable.gd" id="3"]
+[ext_resource type="Script" path="res://nucleo/recuadro.gd" id="4"]
+[ext_resource type="Script" path="res://nucleo/cinematica.gd" id="5"]
+[ext_resource type="Script" path="res://nucleo/plano.gd" id="6"]
+[ext_resource type="Script" path="res://nucleo/interactor.gd" id="7"]
+[ext_resource type="Script" path="res://nucleo/vineta.gd" id="8"]
+[ext_resource type="PackedScene" path="res://assets/modelos/farola.glb" id="9"]
+[ext_resource type="PackedScene" path="res://assets/modelos/columna.glb" id="10"]
+[ext_resource type="PackedScene" path="res://assets/modelos/arco.glb" id="11"]
+
+[sub_resource type="Resource" id="plano_marga"]
+script = ExtResource("6")
+objetivo = "Caminante"
+metros = 5.0
+segundos = 2.5
+espera = 1.0
+
+[sub_resource type="Resource" id="plano_lago"]
+script = ExtResource("6")
+objetivo = "Lago"
+desplazar = Vector3(0, 0, -2)
+metros = 24.0
+segundos = 4.0
+espera = 0.5
+
+[sub_resource type="Resource" id="plano_libre"]
+script = ExtResource("6")
+tipo = 1
+objetivo = "Lago"
+desde = "CamLibre"
+campo = 55.0
+orbita = 110.0
+segundos = 6.0
+
+[sub_resource type="Resource" id="plano_ojos"]
+script = ExtResource("6")
+tipo = 2
+objetivo = "Barca"
+segundos = 1.5
+lineas = PackedStringArray("Línea de prueba: así se ve un plano desde los ojos de Marga. Al cerrarla, la cámara vuelve al juego.")
+nombre = "Prueba"
+
+[node name="PruebaCamara" instance=ExtResource("1") node_paths=PackedStringArray("caminante", "recuadro", "cosa_punto", "cosa_escena", "cosa_cutscene", "cutscene", "mira_punto")]
+script = ExtResource("2")
+caminante = NodePath("Caminante")
+recuadro = NodePath("Recuadro")
+cosa_punto = NodePath("Cosas/Farola/Investigable")
+cosa_escena = NodePath("Cosas/Columna/Investigable")
+cosa_cutscene = NodePath("Cosas/Arco/Investigable")
+cutscene = NodePath("Cutscene")
+mira_punto = NodePath("Pueblo/CasaEntramado")
+
+[node name="Interactor" type="CanvasLayer" parent="." node_paths=PackedStringArray("caminante")]
+script = ExtResource("7")
+caminante = NodePath("../Caminante")
+
+[node name="Vineta" type="CanvasLayer" parent="."]
+script = ExtResource("8")
+
+[node name="Recuadro" type="CanvasLayer" parent="."]
+script = ExtResource("4")
+
+[node name="Cosas" type="Node3D" parent="."]
+
+[node name="Farola" parent="Cosas" groups=["destacado"] instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, 3.0)
+
+[node name="Investigable" type="Node3D" parent="Cosas/Farola"]
+script = ExtResource("3")
+accion = "Ver el recuadro"
+alcance = 3.0
+
+[node name="Columna" parent="Cosas" groups=["destacado"] instance=ExtResource("10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, -0.03, 6.1)
+
+[node name="Investigable" type="Node3D" parent="Cosas/Columna"]
+script = ExtResource("3")
+accion = "Ver otra escena"
+alcance = 3.0
+
+[node name="Arco" parent="Cosas" groups=["destacado"] instance=ExtResource("11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0, 3.0)
+
+[node name="Investigable" type="Node3D" parent="Cosas/Arco"]
+script = ExtResource("3")
+accion = "Ver la cutscene"
+alcance = 3.0
+
+[node name="Lago" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.3, 11)
+
+[node name="CamLibre" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2.6, 4)
+
+[node name="Cutscene" type="Node" parent="." node_paths=PackedStringArray("al_usar")]
+script = ExtResource("5")
+planos = Array[ExtResource("6")]([SubResource("plano_marga"), SubResource("plano_lago"), SubResource("plano_libre"), SubResource("plano_ojos")])
+al_usar = NodePath("../Cosas/Arco/Investigable")

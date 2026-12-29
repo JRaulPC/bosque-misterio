@@ -11,6 +11,7 @@ uniform vec3 destello;
 uniform float reflejo;
 uniform float ondas;
 uniform float vista = 25.0;
+uniform float tan_y = 0.577; // en perspectiva, tangente de medio campo
 
 varying vec3 w;
 
@@ -27,12 +28,14 @@ void fragment() {
 		float o = (a - 0.5) * 0.7 + (b - 0.5) * 0.3;
 		vec4 p = reflejo_mat * vec4(w, 1.0);
 		vec2 uv = p.xy / p.w * 0.5 + 0.5;
-		uv += vec2(o * 0.9, (b - 0.5) * 1.6) * ondas / vista;
+		// Metros que se ven de alto: en perspectiva, a la distancia del punto.
+		float visto = perspectiva > 0.5 ? 2.0 * tan_y * length(w - cam_pos) : vista;
+		uv += vec2(o * 0.9, (b - 0.5) * 1.6) * ondas / visto;
 		uv = clamp(uv, 0.002, 0.998);
 		vec3 base = mix(agua_color, niebla_color, 0.15);
 		vec3 c = mix(base, a_lineal(texture(reflejo_tex, vec2(uv.x, 1.0 - uv.y)).rgb), reflejo * (0.82 + o * 0.5));
 		c += base * o * ondas * 0.5 + destello * smoothstep(0.74, 0.8, a * 0.55 + b * 0.45) * ondas * 0.35;
-		c = mix(max(c, 0.0), niebla_color, cuanta_niebla(w, 0.0, SCREEN_UV * VIEWPORT_SIZE)) + halos(w);
+		c = mix(max(c, 0.0), niebla_color, cuanta_niebla_en(w, 0.0, SCREEN_UV * VIEWPORT_SIZE, (CAMERA_VISIBLE_LAYERS & CAM_RECUADRO) != 0u ? foco_recuadro : foco)) + halos(w);
 		ALBEDO = SALIDA(c);
 	}
 }

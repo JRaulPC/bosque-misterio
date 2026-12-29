@@ -5,6 +5,8 @@
 const uint CAM_NORMAL = 131072u;
 const uint CAM_REFLEJO = 262144u;
 const uint CAM_DATOS = 524288u;
+// Bit 16: una cámara extra de otro nodo que dibuja el mundo en un recuadro. Su niebla de cierre se mide desde foco_recuadro.
+const uint CAM_RECUADRO = 65536u;
 
 uniform vec3 niebla_color;
 uniform float niebla;
@@ -16,6 +18,9 @@ uniform float nitidez;
 uniform float t;
 uniform vec2 ancla;
 uniform vec3 foco;
+uniform vec3 foco_recuadro;
+uniform float perspectiva = 0.0; // 1 = la vista es en perspectiva
+uniform vec3 cam_pos; // el ojo, en perspectiva
 uniform vec3 mira = vec3(0.0, -1.0, 0.0);
 uniform vec3 luz_pos[8];
 uniform vec3 luz_color[8];
@@ -34,19 +39,22 @@ float ruido(vec2 p) {
 
 // Color y cantidad de niebla en un punto: por altura, con jirones, y un cierre alrededor del foco.
 // `pixel` es el punto del lienzo, contado desde arriba a la izquierda.
-float cuanta_niebla(vec3 w, float marca, vec2 pixel) {
+float cuanta_niebla_en(vec3 w, float marca, vec2 pixel, vec3 centro) {
 	float jiron = ruido(w.xz * 0.16 + vec2(t * 0.35, t * 0.1)) * 0.65 + ruido(w.xz * 0.43 - vec2(t * 0.2, t * 0.3)) * 0.35;
 	float f = niebla * exp(-max(w.y, 0.0) / niebla_altura) * smoothstep(0.1, 0.8, jiron + niebla * 0.35) * 1.15;
-	f = clamp(max(f, smoothstep(cierre * 0.45, cierre, length(w.xz - foco.xz) + (jiron - 0.5) * 7.0)), 0.0, 1.0);
+	f = clamp(max(f, smoothstep(cierre * 0.45, cierre, length(w.xz - centro.xz) + (jiron - 0.5) * 7.0)), 0.0, 1.0);
 	f *= 1.0 - 0.55 * nitidez * marca;
 	if (capas > 0.0) { f = min(1.0, floor(f * capas + trama(floor(pixel) + ancla) + 0.02) / capas); }
 	return f;
 }
+float cuanta_niebla(vec3 w, float marca, vec2 pixel) { return cuanta_niebla_en(w, marca, pixel, foco); }
 vec3 halos(vec3 w) {
 	vec3 c = vec3(0.0);
+	// En perspectiva la dirección de mirar cambia en cada punto.
+	vec3 dir = perspectiva > 0.5 ? normalize(w - cam_pos) : mira;
 	for (int i = 0; i < luces; i++) {
 		vec3 a = w - luz_pos[i];
-		float delante = dot(a, mira), r = length(a - delante * mira);
+		float delante = dot(a, dir), r = length(a - delante * dir);
 		c += luz_color[i] * halo * (exp(-r * 1.1) * 0.55 + exp(-r * 0.4) * 0.16) * smoothstep(-1.2, 0.4, delante) * (0.35 + niebla);
 	}
 	return c;

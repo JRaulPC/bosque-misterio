@@ -6,6 +6,8 @@ extends CanvasLayer
 
 @export var caminante: Caminante
 @export var nombre := "Marga"
+## Falso: no enseña el botón ni responde a F para usar cosas, pero la viñeta abierta sigue avanzando.
+var activo := true
 
 ## Cuánto más cerca tiene que estar otra cosa para quitarle el botón a la actual, en metros.
 const HISTERESIS := 0.5
@@ -84,12 +86,14 @@ func usar() -> void:
 	if vineta and vineta.call("abierta"):
 		vineta.call("avanzar")
 		return
-	if not _elegido or not caminante:
+	if not activo or not _elegido or not caminante:
 		return
 	_en_uso = _elegido
 	var cosa := _elegido
 	var hacia := cosa.global_position - caminante.global_position
-	if Vector2(hacia.x, hacia.z).length() > 0.05:
+	# En primera persona el modelo sigue a la vista: girarlo daría tirones.
+	var en_primera: bool = _pintor != null and _pintor.mando_de is PrimeraPersona
+	if not en_primera and Vector2(hacia.x, hacia.z).length() > 0.05:
 		caminante.modelo.rotation.y = atan2(hacia.x, hacia.z)
 	if "mirar" in caminante.gestos():
 		caminante.gesto("mirar")
@@ -102,7 +106,7 @@ func _process(delta: float) -> void:
 	if not caminante:
 		return
 	if not _pintor:
-		_pintor = get_tree().get_first_node_in_group("pintor")
+		_pintor = Pintor.de(self)
 	var vineta := _vineta()
 	var abierta: bool = vineta != null and vineta.call("abierta")
 	if abierta and _en_uso:
@@ -111,8 +115,8 @@ func _process(delta: float) -> void:
 			abierta = false
 	if not abierta:
 		_en_uso = null
-	_elegido = null if abierta else _elegir()
-	var ver := _elegido != null and _pintor != null
+	_elegido = null if abierta or not activo else _elegir()
+	var ver := _elegido != null and _pintor != null and _pintor.delante(_punto(_elegido))
 	if ver:
 		_boton.text = "%s   %s" % ["A" if _mando else "F", _elegido.accion]
 		_boton.reset_size()
@@ -133,7 +137,7 @@ func _planta(cosa: Node3D) -> float:
 func _elegir() -> Investigable:
 	var mejor: Investigable = null
 	var mejor_d := INF
-	for n in get_tree().get_nodes_in_group("investigable"):
+	for n in Vista.grupo(self, "investigable"):
 		var cosa := n as Investigable
 		if not cosa or not cosa.is_visible_in_tree():
 			continue
@@ -147,21 +151,14 @@ func _elegir() -> Investigable:
 	return mejor
 
 
-## Dónde cae un punto del mundo en la ventana, con la misma cámara que dibuja el Pintor.
-func _proyectar(p: Vector3) -> Vector2:
-	var pantalla := Vector2(get_viewport().get_visible_rect().size)
-	var inc := deg_to_rad(_pintor.estilo.inclinacion)
-	var giro := deg_to_rad(_pintor.estilo.giro)
-	var adelante := Vector3(-sin(giro) * cos(inc), -sin(inc), -cos(giro) * cos(inc))
-	var arriba := _pintor.derecha.cross(adelante)
-	var d := p - (_pintor.foco + Vector3.UP * 0.8)
-	var px := pantalla.y / _pintor.metros # píxeles por metro
-	return pantalla / 2.0 + Vector2(d.dot(_pintor.derecha), -d.dot(arriba)) * px
+## El punto del mundo sobre el que cuelga el botón.
+func _punto(cosa: Investigable) -> Vector3:
+	return cosa.global_position + Vector3.UP * cosa.altura
 
 
 func _poner(cosa: Investigable) -> void:
 	var pantalla := Vector2(get_viewport().get_visible_rect().size)
-	var p := _proyectar(cosa.global_position + Vector3.UP * cosa.altura)
+	var p := _pintor.proyectar(_punto(cosa))
 	var tam := _boton.size
 	var pos := p - Vector2(tam.x / 2.0, tam.y)
 	_boton.position = pos.clamp(Vector2(8, 8) * _k, (pantalla - tam - Vector2(8, 8) * _k).max(Vector2.ZERO))
@@ -174,4 +171,4 @@ func _zoom_encima(evento: InputEvent) -> void:
 
 
 func _vineta() -> Node:
-	return get_tree().get_first_node_in_group("vineta")
+	return Vista.primero(self, "vineta")

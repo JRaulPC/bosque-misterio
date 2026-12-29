@@ -20,7 +20,9 @@ El mundo es el anfitrión y cada mecánica se le enchufa. Así se pueden añadir
 | Estilo | Se busca en el laboratorio y se guarda en `estilos/` | Acordado |
 | Personajes y elementos | Se generan desde imágenes o descripciones: Claude escribe una receta y un constructor hace el modelo | Acordado |
 | Zoom | Quien juega acerca y aleja la cámara, entre un mínimo y un máximo | Acordado |
-| Ángulo de cámara | Isométrico y fijo, con cada lugar compuesto como un cuadro | Propuesto |
+| Ángulo de cámara | Isométrico y fijo al jugar, con cada lugar compuesto como un cuadro | Propuesto |
+| Cutscenes, primera persona y recuadros con escenas | Dentro del juego: la cámara se sale de la isométrica solo mientras dura la cutscene o en primera persona, y un recuadro puede enseñar otra escena o un punto del mundo (lo pidió Raúl) | Acordado |
+| Tecla de primera persona | P, o pulsar el stick derecho del mando | Propuesto |
 | Destino | PC primero | Propuesto |
 | Interacciones que no pausan | Botón sobre la cosa al acercarse y, al usarlo, una viñeta abajo a la derecha: el personaje ampliado y el texto sobre un rectángulo amarillo, con opacidad degradada y grano sutiles. Lo primero es que se lea al 100 % | Acordado |
 | Letra de la viñeta y tecla | Fraunces, y F o el botón A del mando | Propuesto |

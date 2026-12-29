@@ -38,14 +38,14 @@ func _ready() -> void:
 
 ## Busca sitio para cada copia y lo guarda en la escena.
 func sembrar() -> void:
-	var suelo: Terreno = get_tree().get_first_node_in_group("terreno")
+	var suelo: Terreno = Vista.primero(self, "terreno")
 	if not suelo or not suelo.mapa or modelos.is_empty():
 		return
 	var ocupado: Array[Vector3] = []
-	for s: Node3D in get_tree().get_nodes_in_group("solido") + get_tree().get_nodes_in_group("casa"):
+	for s: Node3D in Vista.grupo(self, "solido") + Vista.grupo(self, "casa"):
 		ocupado.append(Vector3(s.global_position.x, s.global_position.z, s.get_meta("radio", 4.6 if s is Casa else 2.9)))
 	var vecinos: Array[Vector2] = []
-	for s: Sembrado in get_tree().get_nodes_in_group("sembrado"):
+	for s: Sembrado in Vista.grupo(self, "sembrado"):
 		if s != self and s.separacion > 0.0:
 			vecinos.append_array(s.sitios())
 	puestos = buscar(suelo.mapa, ocupado, vecinos)
@@ -84,7 +84,7 @@ func plantar() -> void:
 		if h.has_meta("sembrado"):
 			remove_child(h)
 			h.queue_free()
-	var suelo: Terreno = get_tree().get_first_node_in_group("terreno")
+	var suelo: Terreno = Vista.primero(self, "terreno")
 	if not suelo or not suelo.mapa or modelos.is_empty():
 		return
 	var por: Array = modelos.map(func(_m: PackedScene) -> Array: return [])

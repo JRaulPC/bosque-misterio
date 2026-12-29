@@ -41,7 +41,8 @@ func _notification(que: int) -> void:
 
 func _rehacer() -> void:
 	construir()
-	get_tree().call_group("sembrado", "plantar")
+	for s in Vista.grupo(self, "sembrado"):
+		s.plantar()
 
 
 func construir() -> void:

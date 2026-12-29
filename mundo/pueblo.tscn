@@ -53,7 +53,7 @@ radius = 0.28
 
 [node name="PuebloGrande" type="Node3D" unique_id=1831013003]
 
-[node name="Terreno" type="MeshInstance3D" parent="." unique_id=1852610221 node_paths=PackedStringArray("agua") groups=["agua", "destacado", "pasarela", "solido"]]
+[node name="Terreno" type="MeshInstance3D" parent="." unique_id=1852610221 node_paths=PackedStringArray("agua")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0011902452, 0.0045440197, -0.002178669)
 script = ExtResource("1_5n7ce")
 mapa = ExtResource("2_phvip")

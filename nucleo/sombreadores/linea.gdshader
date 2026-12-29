@@ -12,9 +12,12 @@ uniform float arista;
 uniform vec3 ojo;
 uniform vec3 derecha;
 uniform vec3 arriba;
-uniform float metros = 0.05; // por píxel
+uniform float metros = 0.05; // por píxel; en perspectiva, radianes (tangente) por píxel
 
 const float UMBRAL = 0.5;
+
+// En perspectiva un píxel abarca más metros cuanto más lejos: el salto de profundidad que cuenta como borde crece con ella.
+float umbral(float d) { return perspectiva > 0.5 ? UMBRAL * max(1.0, d * d / 64.0) : UMBRAL; }
 
 float hondo(vec2 p) {
 	vec3 v = textureLod(tex_datos, (p + 0.5) / res, 0.0).rgb;
@@ -32,14 +35,14 @@ void fragment() {
 		float fuera = 0.0, canto = 0.0;
 		for (int i = 0; i < 4; i++) {
 			vec2 o = i == 0 ? vec2(1.0, 0.0) : i == 1 ? vec2(-1.0, 0.0) : i == 2 ? vec2(0.0, 1.0) : vec2(0.0, -1.0);
-			float dd = hondo(p + o) - d;
+			float dv = hondo(p + o), dd = dv - d, um = umbral(min(d, dv));
 			vec3 dn = n - normal(p + o);
-			fuera = max(fuera, smoothstep(UMBRAL, UMBRAL * 1.6, dd));
-			canto = max(canto, step(abs(dd), UMBRAL * 0.7) * smoothstep(0.25, 0.6, length(dn)) * step(0.01, dot(dn, vec3(0.4, 1.0, 0.3))));
+			fuera = max(fuera, smoothstep(um, um * 1.6, dd));
+			canto = max(canto, step(abs(dd), um * 0.7) * smoothstep(0.25, 0.6, length(dn)) * step(0.01, dot(dn, vec3(0.4, 1.0, 0.3))));
 		}
 		float k = (1.0 - contorno * fuera) * (1.0 + arista * canto * (1.0 - fuera) * 1.6);
 		vec2 q = (p + 0.5 - res * 0.5) * metros;
-		vec3 w = ojo + derecha * q.x - arriba * q.y + mira * d;
+		vec3 w = perspectiva > 0.5 ? ojo + (derecha * q.x - arriba * q.y + mira) * d : ojo + derecha * q.x - arriba * q.y + mira * d;
 		float marca = step(0.75, textureLod(tex_datos, (p + 0.5) / res, 0.0).r);
 		float f = cuanta_niebla(w, marca, p);
 		vec3 a = a_lineal(c);
