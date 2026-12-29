@@ -8,7 +8,7 @@ const BASE := {
 	"alto": 270.0, "estable": true, "cuadros": 10.0, "zoom": 19.0, "inclinacion": 32.0, "giro": 45.0, "pasos": 4.0, "contorno": 0.0, "arista": 0.0,
 	"luzColor": "#9db8e8", "luzFuerza": 1.7, "luzGiro": 100.0, "ambienteColor": "#4a6a86", "ambienteFuerza": 1.5, "lamparas": 1.3,
 	"nieblaColor": "#5f7f8c", "niebla": 0.5, "nieblaAltura": 1.8, "cierre": 24.0, "capas": 6.0, "halo": 0.7, "viento": 0.8,
-	"colores": [], "tramado": 0.35, "niveles": 14.0, "saturacion": 1.1, "contraste": 1.1, "tinteColor": "#1a1f45", "tinte": 0.3,
+	"colores": [], "tramado": 0.35, "niveles": 14.0, "textura": 0.0, "saturacion": 1.1, "contraste": 1.1, "tinteColor": "#1a1f45", "tinte": 0.3,
 }
 
 

@@ -18,7 +18,7 @@ const NEAR_PERSP := 0.05
 const PINCELADAS := [[1.5, 3.0, 0.0], [0.85, 2.2, 0.07], [0.42, 2.4, 0.16], [0.2, 1.7, 0.0]]
 const MAX_PINCELADAS := 60000
 
-@export_file("*.json") var archivo_estilo := "res://estilos/aerografo.json"
+@export_file("*.json") var archivo_estilo := "res://estilos/fantasma-luna.json"
 ## A quién sigue la cámara.
 @export var seguir: Node3D
 ## Punto que se mira si no se sigue a nadie.
@@ -74,6 +74,7 @@ var _mat_lienzo := ShaderMaterial.new()
 var _mat_aero := ShaderMaterial.new()
 var _capas: Array[MultiMeshInstance3D] = []
 var _focos: Array[OmniLight3D] = []
+var _con_huesos: Array[MeshInstance3D] = []
 var _res := Vector2i.ZERO
 
 
@@ -210,7 +211,10 @@ func _vestir(nodo: Node, destacado: bool, mece: float) -> void:
 		_agua.material_override = _mat_agua
 	elif nodo is MeshInstance3D and nodo.mesh:
 		var original: Material = nodo.mesh.surface_get_material(0)
-		nodo.material_override = _material(destacado, mece, original != null and original.resource_name == "brillo")
+		nodo.material_override = _material(destacado, mece, original != null and original.resource_name == "brillo", nodo is Terreno)
+		if nodo.skin and nodo.mesh is ArrayMesh and not nodo in _con_huesos:
+			_con_huesos.append(nodo)
+			nodo.tree_exiting.connect(_con_huesos.erase.bind(nodo), CONNECT_ONE_SHOT)
 	elif nodo is MultiMeshInstance3D:
 		nodo.material_override = _material(destacado, mece, false)
 	elif nodo is OmniLight3D and not nodo in _focos:
@@ -234,10 +238,14 @@ func aplicar() -> void:
 		m.set_shader_parameter("niebla_color", _lineal("nieblaColor"))
 		m.set_shader_parameter("niebla_altura", e.nieblaAltura)
 		m.set_shader_parameter("nitidez", _nitidez())
+		m.set_shader_parameter("textura_mundo", e.textura)
 		for k in ["niebla", "cierre", "capas", "halo", "viento", "pasos", "reflejo", "ondas"]:
 			m.set_shader_parameter(k, e[k])
 		m.set_shader_parameter("ambiente_color", _lineal("ambienteColor"))
 		m.set_shader_parameter("ambiente", e.ambienteFuerza)
+	if e.textura > 0.0:
+		for nodo in _con_huesos:
+			_guardar_reposo(nodo)
 	_mat_agua.set_shader_parameter("agua_color", _lineal("aguaColor"))
 	_mat_agua.set_shader_parameter("destello", _lineal("luzColor") * minf(1.0, e.luzFuerza / 3.0))
 	_mat_linea.set_shader_parameter("contorno", e.contorno)
@@ -618,14 +626,36 @@ func _montar_lienzo() -> void:
 	add_child(capa)
 
 
-func _material(destacado: bool, mece: float, brilla: bool) -> ShaderMaterial:
-	var clave := [destacado, mece, brilla]
+## Guarda en CUSTOM0 dónde está cada punto sin animar, para que las texturas viajen con el cuerpo.
+func _guardar_reposo(nodo: MeshInstance3D) -> void:
+	var vieja := nodo.mesh as ArrayMesh
+	if vieja.has_meta("reposo") or vieja.get_blend_shape_count() > 0:
+		return
+	var nueva := ArrayMesh.new()
+	for s in vieja.get_surface_count():
+		var datos := vieja.surface_get_arrays(s)
+		var reposo := PackedFloat32Array()
+		for v: Vector3 in datos[Mesh.ARRAY_VERTEX]:
+			reposo.append_array([v.x, v.y, v.z, 2.0])
+		datos[Mesh.ARRAY_CUSTOM0] = reposo
+		var formato := vieja.surface_get_format(s) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
+		formato |= Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+		nueva.add_surface_from_arrays(vieja.surface_get_primitive_type(s), datos, [], {}, formato)
+		nueva.surface_set_material(s, vieja.surface_get_material(s))
+	nueva.set_meta("reposo", true)
+	nodo.mesh = nueva
+
+
+func _material(destacado: bool, mece: float, brilla: bool, suelo := false) -> ShaderMaterial:
+	var clave := [destacado, mece, brilla, suelo]
 	if not _materiales.has(clave):
 		var m := ShaderMaterial.new()
 		m.shader = preload("res://nucleo/sombreadores/mundo.gdshader")
 		m.set_shader_parameter("marca", float(destacado))
 		m.set_shader_parameter("mece", mece)
 		m.set_shader_parameter("brilla", float(brilla))
+		m.set_shader_parameter("es_suelo", float(suelo))
+		m.set_shader_parameter("mugre", preload("res://nucleo/texturas/mugre.png"))
 		_materiales[clave] = m
 	return _materiales[clave]
 

@@ -10,10 +10,14 @@ uniform float marca; // 1 = personaje o pista
 uniform float brilla; // 1 = emite su propio color
 uniform float mece; // cuánto lo mueve el viento
 uniform float viento;
+uniform float textura_mundo; // cuánto se ven las texturas de `mugre`
+uniform float es_suelo; // 1 = el terreno
+uniform sampler2D mugre : filter_nearest, repeat_disable; // tira de texturas de 128 px: herramientas/texturas.mjs
 
 varying vec3 w;
 varying vec3 local; // punto y cara en el objeto, para que la textura no resbale
 varying vec3 cara;
+varying float con_huesos;
 
 // Metros de cada píxel de textura. Grandes a propósito: el aerógrafo se come lo fino.
 const float TEXEL = 0.17;
@@ -59,9 +63,40 @@ vec3 con_textura(vec3 c, float alfa) {
 	return c * textura(int(alfa * 16.0 + 0.5), floor(p / TEXEL));
 }
 
+// Qué textura toca según el color: 0 losa, 1 tierra, 2 hueso, 3 corteza, 4 carne, 5 óxido, 6 tela.
+int que_mugre(vec3 c) {
+	if (es_suelo > 0.5) { return c.r > c.g ? 0 : 1; }
+	if (con_huesos > 0.5) { return 6; }
+	float alto = max(c.r, max(c.g, c.b)), bajo = min(c.r, min(c.g, c.b));
+	if (alto - bajo < alto * 0.45) { return 2; }
+	if (c.g >= c.r) { return 4; }
+	return c.r > c.g * 4.0 ? 5 : 3;
+}
+
+vec3 con_mugre(vec3 c) {
+	int que = que_mugre(c);
+	vec3 n = normalize(cara), an = abs(n);
+	vec2 p;
+	if (es_suelo > 0.5) {
+		p = w.xz / 0.0625;
+		// Un color por tipo de suelo: si no, se verían los triángulos por debajo de la textura.
+		c = mix(c, c.r > c.g ? vec3(0.21, 0.145, 0.075) : vec3(0.055, 0.125, 0.05), textura_mundo);
+	} else if (con_huesos > 0.5) { // superficies curvas: se proyecta por el eje que más mira
+		p = (an.y > max(an.x, an.z) ? local.xz : (an.x > an.z ? local.zy : local.xy)) / 0.03;
+		p.y = -p.y;
+	} else {
+		vec3 u = an.y > 0.99 ? vec3(1.0, 0.0, 0.0) : normalize(cross(vec3(0.0, 1.0, 0.0), n));
+		p = -vec2(-dot(local, u), dot(local, cross(n, u))) / 0.045;
+	}
+	ivec2 q = ivec2(mod(floor(p), 128.0));
+	return c * mix(1.0, texelFetch(mugre, q + ivec2(que * 128, 0), 0).r * 2.0, textura_mundo * mix(1.0, 0.55, con_huesos)); // más suave en el personaje, para que se lea
+}
+
 void vertex() {
 	vec3 o = MODEL_MATRIX[3].xyz;
-	local = VERTEX;
+	// Con esqueleto, el punto en reposo viaja en CUSTOM0 (lo pone el Pintor), para que la textura no resbale al moverse.
+	con_huesos = step(1.5, CUSTOM0.w);
+	local = con_huesos > 0.5 ? CUSTOM0.xyz : VERTEX;
 	cara = NORMAL;
 	w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	if (mece > 0.0) {
@@ -83,6 +118,13 @@ void fragment() {
 		EMISSION = SALIDA_SRGB(NORMAL * 0.5 + 0.5);
 	} else {
 		vec3 c = COLOR.a < 0.99 ? con_textura(COLOR.rgb, COLOR.a) : COLOR.rgb;
+		if (textura_mundo > 0.0 && brilla < 0.5) {
+			c = con_mugre(c);
+			if (es_suelo > 0.5) { // aplana las facetas
+				NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.85 * textura_mundo));
+				n = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+			}
+		}
 		ALBEDO = brilla > 0.5 ? vec3(0.0) : SALIDA(c);
 		vec3 luz = brilla > 0.5 ? c : c * ambiente_color * ambiente * mix(0.45, 1.0, n.y * 0.5 + 0.5) / PI;
 		if ((CAMERA_VISIBLE_LAYERS & CAM_REFLEJO) == 0u) {
