@@ -26,6 +26,7 @@ func _hacer() -> void:
 	if escenas.is_empty():
 		_guiones("res://nucleo")
 		_guiones("res://addons")
+		_guiones("res://interfaz")
 		_estilos()
 		for f in DirAccess.get_files_at("res://mundo"):
 			if f.get_extension() == "tscn":

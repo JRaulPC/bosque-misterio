@@ -426,7 +426,7 @@ func crear(nombre: String) -> String:
 		base = "mapa"
 	var libre := base
 	var n := 2
-	while FileAccess.file_exists("%s/%s.tscn" % [ESCENAS, libre]) or FileAccess.file_exists("%s/%s.res" % [MAPAS, libre]):
+	while FileAccess.file_exists("%s/%s.tscn" % [ESCENAS, libre]) or FileAccess.file_exists("%s/%s.res" % [MAPAS, libre]) or FileAccess.file_exists("%s/%s.json" % [MAPAS, libre]):
 		libre = "%s-%d" % [base, n]
 		n += 1
 	var ruta_mapa := "%s/%s.res" % [MAPAS, libre]

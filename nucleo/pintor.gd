@@ -252,6 +252,8 @@ func aplicar() -> void:
 	_mat_linea.set_shader_parameter("arista", e.arista)
 	# Las normales solo hacen falta para trazar.
 	_normales.render_target_update_mode = SubViewport.UPDATE_ALWAYS if e.contorno + e.arista > 0.0 else SubViewport.UPDATE_DISABLED
+	# Los datos (qué es nítido y a qué distancia), solo para trazar, las pinceladas y el aerógrafo.
+	_datos.render_target_update_mode = SubViewport.UPDATE_ALWAYS if e.pincel > 0.0 or e.aero > 0.0 or e.contorno + e.arista > 0.0 else SubViewport.UPDATE_DISABLED
 	_camaras[0].environment.background_color = _color("nieblaColor")
 	var cielo := _color("nieblaColor").srgb_to_linear().lerp(_color("luzColor").srgb_to_linear(), 0.25) * 0.78
 	cielo.a = 1.0

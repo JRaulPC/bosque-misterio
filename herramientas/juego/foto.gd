@@ -112,7 +112,7 @@ func _foto(f: Dictionary) -> Image:
 		c.visible = false
 		p.seguir = null
 		var caja := c._caja(asset)
-		p.foco = asset.position + Vector3.UP * caja.get_center().y
+		p.foco = asset.position + Vector3.UP * (caja.get_center().y - 0.8) # la cámara mira 0,8 m por encima del foco
 		if not f.has("metros"):
 			f.metros = maxf(2.0, caja.size.length() * 1.6)
 	if f.has("mira"):

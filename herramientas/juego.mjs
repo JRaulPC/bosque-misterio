@@ -9,7 +9,7 @@
 //   node herramientas/juego.mjs suelto -- <...>     un guion propio, sin quitar el teclado a nadie
 //   node herramientas/juego.mjs ayuda               todos los ajustes
 // Las imágenes no se guardan en el repo: van a --a <carpeta> o a la carpeta temporal del sistema.
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { basename, extname, join, resolve } from 'node:path'
@@ -94,7 +94,7 @@ function lanzar(guion, datos, opciones = []) {
   lineas.forEach((l, i) => { if (/^(SCRIPT |SHADER |USER )?ERROR:/.test(l)) errores.push(l + (/^\s+at:/.test(lineas[i + 1] ?? '') ? ` (${lineas[i + 1].trim()})` : '')) })
   for (const e of [...new Set(errores)].slice(0, 15)) console.error(e)
   const acabado = lineas.includes('> FIN')
-  if (!acabado) console.error('El guion no ha llegado al final.')
+  if (!acabado) console.error(`El guion no ha llegado al final (salida ${r.status}, señal ${r.signal}). Lo último que ha dicho Godot:\n${lineas.filter(l => l.trim()).slice(-12).join('\n')}`)
   return acabado && r.status === 0 && !errores.length
 }
 
@@ -105,13 +105,15 @@ function convertir(archivo) {
   const destino = join(salida, `${basename(origen, extname(origen))}.ogv`)
   if (existsSync(destino)) salir(`Ya existe ${destino}. Cambia el nombre del vídeo o borra el otro.`)
   const dir = mkdtempSync(join(tmpdir(), 'tory1-video-'))
+  // salir() termina el proceso sin pasar por el finally: la carpeta con los cuadros se borra antes.
+  const parar = t => { rmSync(dir, { recursive: true, force: true }); salir(t) }
   try {
     // 30 cuadros por segundo y, como mucho, 1280x720: es lo que Godot reproduce con soltura. Lados pares, que lo pide el formato.
     const ff = (...o) => spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', origen, ...o], { encoding: 'utf8' })
     const r = ff('-an', '-vf', "fps=30,scale='min(1280,iw)':'min(720,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1", '-q:v', '2', join(dir, '%06d.jpg'))
-    if (r.error) salir('Falta ffmpeg: brew install ffmpeg')
+    if (r.error) parar('Falta ffmpeg: brew install ffmpeg')
     const cuadros = readdirSync(dir).filter(f => f.endsWith('.jpg')).length
-    if (r.status !== 0 || !cuadros) salir(`No se puede leer el vídeo: ${r.stderr}`)
+    if (r.status !== 0 || !cuadros) parar(`No se puede leer el vídeo: ${r.stderr}`)
     ff('-vn', '-ac', '2', '-ar', '48000', '-c:a', 'pcm_s16le', join(dir, 'sonido.wav')) // si no tiene sonido, no lo crea
     copyFileSync(join(RAIZ, 'herramientas/juego/video.gd'), join(dir, 'video.gd'))
     const medida = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0:s=x', join(dir, '000001.jpg')], { encoding: 'utf8' }).stdout.trim()
@@ -119,10 +121,32 @@ function convertir(archivo) {
     writeFileSync(join(dir, 'project.godot'), `config_version=5\n[display]\nwindow/size/viewport_width=${ancho}\nwindow/size/viewport_height=${alto}\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n[editor]\nmovie_writer/video_quality=0.75\n`)
     const g = spawnSync(godot(), ['--path', dir, '--resolution', medida, '--fixed-fps', '30', '--write-movie', join(dir, 'salida.ogv'), '-s', 'video.gd', '--', dir, String(cuadros)],
       { env: sinFoco(), encoding: 'utf8', timeout: 540_000, maxBuffer: 1 << 26 })
-    if (g.error || g.status !== 0 || !existsSync(join(dir, 'salida.ogv'))) salir(`Godot no ha podido grabarlo: ${g.error?.message ?? g.stderr}`)
+    if (g.error || g.status !== 0 || !existsSync(join(dir, 'salida.ogv'))) parar(`Godot no ha podido grabarlo: ${g.error?.message ?? g.stderr}`)
     copyFileSync(join(dir, 'salida.ogv'), destino)
     console.log(`${destino} (${medida}, ${(cuadros / 30).toFixed(1)} s)`)
   } finally { rmSync(dir, { recursive: true, force: true }) }
+}
+
+/** `suelto` sin spawnSync: un error de guion en `_initialize` o tras un await no cierra Godot (sigue abierto hasta el tope de 9 minutos).
+ *  Si tras un «SCRIPT ERROR:» Godot calla durante PAUSA ms, el guion ya no va a llegar a quit(): se cierra y se devuelve 1. */
+function suelto(opciones, PAUSA = 5000) {
+  return new Promise(fin => {
+    const h = spawn(godot(), opciones, { env: sinFoco(), stdio: ['ignore', 'pipe', 'pipe'] })
+    let fallo = false, espera
+    const tope = setTimeout(() => h.kill(), 540_000)
+    const mirar = (flujo, salida) => flujo.on('data', d => {
+      salida.write(d)
+      if (/^SCRIPT ERROR:/m.test(String(d))) fallo = true
+      if (fallo) {
+        clearTimeout(espera)
+        espera = setTimeout(() => { console.error('El guion ha fallado y Godot sigue abierto sin hacer nada: lo cierro.'); h.kill() }, PAUSA)
+      }
+    })
+    mirar(h.stdout, process.stdout)
+    mirar(h.stderr, process.stderr)
+    h.on('error', e => { clearTimeout(tope); clearTimeout(espera); console.error(`Godot no ha terminado: ${e.message}`); fin(1) })
+    h.on('close', (codigo, senal) => { clearTimeout(tope); clearTimeout(espera); fin(fallo || senal ? 1 : codigo ?? 1) })
+  })
 }
 
 const lista = t => t?.split(',').map(x => x.trim()).filter(Boolean) ?? [undefined]
@@ -181,8 +205,6 @@ if (orden === 'foto') {
   for (const e of escenas) convertir(e)
 } else if (orden === 'suelto') {
   if (!escenas.length) salir('Faltan las opciones de Godot: suelto -- --path . -s prueba.gd')
-  const r = spawnSync(godot(), escenas, { env: sinFoco(), stdio: ['ignore', 'inherit', 'inherit'], timeout: 540_000 })
-  if (r.error) salir(`Godot no ha terminado: ${r.error.message}`)
-  process.exitCode = r.status ?? 1
+  process.exitCode = await suelto(escenas)
 } else if (orden === 'ayuda') console.log(AYUDA)
 else salir(AYUDA)

@@ -24,6 +24,7 @@ var _yendo := false
 var _destino := Vector3.ZERO
 var _corre := false
 var _atasco := 0.0
+var _mejor := INF
 
 
 func _ready() -> void:
@@ -74,6 +75,7 @@ func ir_a(destino: Vector3, corre := false) -> void:
 	_destino = destino
 	_corre = corre
 	_atasco = 0.0
+	_mejor = INF
 	_yendo = true
 
 
@@ -103,10 +105,14 @@ func _seguir_destino(delta: float) -> void:
 		mover(Vector2.ZERO, false, delta)
 		llegado.emit()
 		return
-	var antes := global_position
 	_andar(falta.normalized(), _corre, delta)
-	var avance := Vector2(global_position.x - antes.x, global_position.z - antes.z).length()
-	_atasco = _atasco + delta if avance < velocidad * delta * 0.25 else 0.0
+	# Atasco: que no se acerque al destino, aunque se menee un poco (resbalar en la orilla no es avanzar).
+	var d := falta.length()
+	if d < _mejor - 0.05:
+		_mejor = d
+		_atasco = 0.0
+	else:
+		_atasco += delta
 	if _atasco > 1.5:
 		_yendo = false
 		llegado.emit()

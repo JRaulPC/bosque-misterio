@@ -195,5 +195,5 @@ function pasarlo() {
 }
 function traerDelOtro() {
   if (!Local || !opener) return
-  const otro = opener; addEventListener('message', async function oye(ev) { if (ev.source !== otro || ev.data?.que !== 'copia') return; removeEventListener('message', oye); await abrirCopia(ev.data.copia) }); otro.postMessage({ taller: 1, que: 'dame' }, '*')
+  const otro = opener; addEventListener('message', async function oye(ev) { if (ev.source !== otro || !['null', 'file://'].includes(ev.origin) || ev.data?.que !== 'copia') return; removeEventListener('message', oye); await abrirCopia(ev.data.copia) }); otro.postMessage({ taller: 1, que: 'dame' }, '*')
 }

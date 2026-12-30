@@ -73,6 +73,7 @@ function crearPuente(m) {
     if (!tipo) throw new Error('Este navegador no graba vídeo. Prueba con Chrome, o exporta PNG sueltos.')
     const l = Object.assign(document.createElement('canvas'), { width: w, height: h }), c = l.getContext('2d'), pista = l.captureStream(0).getVideoTracks()[0]
     const g = new MediaRecorder(new MediaStream(son ? [pista, son.pista] : [pista]), { mimeType: tipo, videoBitsPerSecond: 40e6 }), trozos = [], reloj = metronomo()
+    try {
     g.ondataavailable = e => { if (e.data.size) trozos.push(e.data) }
     const cerrado = new Promise((ok, mal) => { g.onstop = ok; g.onerror = e => mal(e.error ?? new Error('No se ha podido grabar el vídeo.')) })
     let sig = createImageBitmap(cuadros[0])
@@ -83,8 +84,9 @@ function crearPuente(m) {
       await reloj.espera(t0 + i * 1000 / fps - performance.now()); c.drawImage(b, 0, 0); b.close(); pista.requestFrame(); avance(i / cuadros.length)
     }
     await reloj.espera(t0 + cuadros.length * 1000 / fps - performance.now()); pista.requestFrame()
-    g.stop(); await cerrado; pista.stop(); reloj.fin(); son?.fin()
+    g.stop(); await cerrado
     return { mudo, blob: new Blob(trozos, { type: tipo.split(';')[0] }), ext: tipo.includes('mp4') ? 'mp4' : 'webm' }
+    } finally { if (g.state !== 'inactive') g.stop(); pista.stop(); reloj.fin(); son?.fin() }
   }
   async function exportar({ pedido, formato, lado, fps }) {
     rep = null; exportando = true; parar = false

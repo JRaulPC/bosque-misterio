@@ -1,6 +1,7 @@
 # taller: las herramientas web
 
 - **Servidor del Taller:** `npm run taller` (`taller/servidor.mjs`), solo para este ordenador. Llama a `claude` sin herramientas y siempre con la cuenta claudejota: no la cambies ni uses otra si falta. `taller/conexion.js` es su lado en la página.
+- **Vídeo para Godot:** el formato `.ogv` se graba como vídeo normal y lo convierte el servidor (`/api/ogv`) con `herramientas/juego.mjs video`. El conversor es uno solo: si hay que cambiar calidad o tamaño, se cambia ahí.
 - **Taller:** `taller/index.html` y `taller/app.js` llevan el estado de las tres herramientas, que se abren en marcos con `#dentro` y hablan con él por `taller/puente.js`. Un elemento es su estilo más sus `cambios` (`e.…`), lo suyo (`p.…` y `r.…`) y su animación (`taller/linea.js`). Una herramienta nueva da `params`, `estado`, `poner`, `pintar`, `lienzo` y `salida`, y llama a `puente.mirar()` tras cada cambio. No renombres claves: están en las ediciones guardadas. `laboratorio.html` y `generador.html` tienen que seguir funcionando también solas.
 - **Laboratorio:** `taller/laboratorio.html`, sin compilar. El dibujo pixelado y la lista de ajustes `GRUPOS` están en `taller/pixel.js`, que también usa el generador. Si añades o renombras uno, actualiza `estilos/README.md` y no rompas los JSON guardados.
 - **Generador:** `taller/generador.html` es la página y `taller/asset.js` define la receta, el constructor, las animaciones y lo que se le pide a Claude. Las recetas guardadas tienen que seguir funcionando: añade opciones, no las renombres.

@@ -216,7 +216,8 @@ $('anadir').onclick = async () => {
 }
 $('duplicar').onclick = async () => {
   const o = actual(), i = her === 'imagenes' && await almacen('imagenes', 'readonly', s => s.get(o.id)), id = unico()
-  if (i) await almacen('imagenes', 'readwrite', s => s.put({ id, blob: i.blob }))
+  const blob = her === 'imagenes' && (i?.blob ?? o.blob)
+  if (blob) await almacen('imagenes', 'readwrite', s => s.put({ id, blob }))
   const nombre = `${o.nombre} (copia)`, propios = { ...o.propios, ...(o.propios['r.nombre'] && { 'r.nombre': nombre }) }
   crear(her, nombre, { id, estiloId: o.estiloId, cambios: o.cambios, propios, anim: o.anim, foto: o.foto, ...(o.video && { video: o.video }) })
 }
@@ -340,16 +341,24 @@ function pintarAguja() { const e = actual(), i = $('aguja')?.firstChild; if (!e 
 
 const limpio = n => n.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'taller'
 function bajar(blob, nombre) { const a = nuevo('a', { href: URL.createObjectURL(blob), download: nombre }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000) }
+let cortarOgv = null
 $('exportar').onclick = async () => {
   const e = actual(); parar(); if (marcos[her].cargado !== e.id) return
   if (her === 'imagenes' && !e.video && !Object.keys(e.anim.pistas).length) return avisa('Esta imagen no tiene nada animado todavía.')
-  const formato = $('formato').value; $('tapa').hidden = false; $('avance').value = 0; $('tapaTexto').textContent = `Exportando ${e.nombre}: ${Math.round(e.anim.dur * e.anim.fps)} cuadros`
-  const m = marco(her), pedido = exportando = unico(), r = await new Promise(ok => { pedidos.set(pedido, ok); m.enviar('exportar', { pedido, anim: e.anim, formato, lado: +$('tamano').value, fps: e.anim.fps }) })
+  const formato = $('formato').value, ogv = formato === 'ogv'
+  if (ogv && !Local) return avisa('Para sacar .ogv, abre el Taller con «Abrir taller»: lo convierte este ordenador.')
+  $('tapa').hidden = false; $('avance').value = 0; $('tapaTexto').textContent = `Exportando ${e.nombre}: ${Math.round(e.anim.dur * e.anim.fps)} cuadros`
+  const m = marco(her), pedido = exportando = unico(), r = await new Promise(ok => { pedidos.set(pedido, ok); m.enviar('exportar', { pedido, anim: e.anim, formato: ogv ? 'video' : formato, lado: +$('tamano').value, fps: e.anim.fps }) })
+  if (ogv && r.blob) {
+    $('tapaTexto').textContent = `Convirtiendo ${e.nombre} a .ogv`; $('avance').removeAttribute('value'); cortarOgv = new AbortController()
+    try { r.blob = await Local.ogv(r.blob, cortarOgv.signal); r.ext = 'ogv' } catch (x) { if (x.name === 'AbortError') r.parado = true; else r.error = x.message }
+    cortarOgv = null
+  }
   exportando = null; $('tapa').hidden = true; mandar(e)
   if (r.error) return avisa(r.error); if (r.parado) return avisa('Exportación cancelada.')
-  bajar(r.blob, `${limpio(e.nombre)}.${r.ext}`); avisa(`Descargado: ${limpio(e.nombre)}.${r.ext}, ${r.w} × ${r.h}, ${r.cuadros} cuadros${r.mudo ? ', sin sonido: el navegador no ha dejado grabarlo' : ''}.`)
+  bajar(r.blob, `${limpio(e.nombre)}.${r.ext}`); avisa(`Descargado: ${limpio(e.nombre)}.${r.ext}, ${ogv ? 'como mucho 1280 × 720 y a 30 cuadros por segundo' : `${r.w} × ${r.h}, ${r.cuadros} cuadros`}${r.mudo ? ', sin sonido: el navegador no ha dejado grabarlo' : ''}.`)
 }
-$('cancelar').onclick = () => { for (const m of Object.values(marcos)) m.enviar('cancelar') }
+$('cancelar').onclick = () => { cortarOgv?.abort(); for (const m of Object.values(marcos)) m.enviar('cancelar') }
 
 // ───────── Pintar los paneles
 function pintarElementos() {
@@ -392,7 +401,7 @@ $('pestanas').append(...Object.entries(HERRAMIENTAS).map(([k, x]) => { const b =
 const aTexto = b => new Promise(ok => { const l = new FileReader(); l.onload = () => ok(l.result); l.readAsDataURL(b) })
 async function hacerCopia() {
   await volcar(); const imagenes = [], fuera = []; let peso = 0
-  for (const i of await almacen('imagenes', 'readonly', s => s.getAll()) ?? []) if (elementos.has(i.id)) {
+  for (const i of await almacen('imagenes', 'readonly', s => s.getAll()) ?? []) if (elementos.has(i.id) && i.blob) {
     const e = elementos.get(i.id); if (e.video && (peso += i.blob.size) > 150e6) { peso -= i.blob.size; fuera.push(e.nombre); continue } // un JSON más grande no cabe en el navegador
     imagenes.push({ id: i.id, datos: await aTexto(i.blob) })
   }
@@ -403,12 +412,15 @@ $('copia').onclick = async () => {
   avisa(fuera.length ? `Copia descargada, pero estos vídeos pesan demasiado y no van dentro: ${fuera.join(', ')}. Guarda aparte los originales.` : 'Copia descargada: elementos, estilos, ediciones, imágenes y vídeos. Los personajes ya están en sus carpetas.')
 }
 async function abrirCopia(x) {
-  for (const i of x.imagenes ?? []) await almacen('imagenes', 'readwrite', s => s.put({ id: i.id, blob: aBlob(i.datos) }))
+  for (const i of x.imagenes ?? []) if (i?.id && /^data:[^,]*;base64,/.test(i.datos)) await almacen('imagenes', 'readwrite', s => s.put({ id: i.id, blob: aBlob(i.datos) }))
   for (const s of x.estilos ?? []) if (s?.id && !s.fijo) { estilos.set(s.id, s); guardar('estilos', s) }
   let n = 0
   for (const e of x.elementos ?? []) { // si ya está, gana el más reciente
-    if (!HERRAMIENTAS[e?.herramienta] || (elementos.get(e.id)?.cambiado ?? 0) > (e.cambiado ?? 0)) continue
-    elementos.set(e.id, e); guardar('elementos', e); n++; const h = x.historias?.find(q => q.id === e.id); if (h) { historias.set(h.id, h); guardar('historias', h) }
+    if (!HERRAMIENTAS[e?.herramienta]?.pagina || typeof e.id !== 'string' || (elementos.get(e.id)?.cambiado ?? 0) > (e.cambiado ?? 0)) continue
+    // una copia antigua o hecha a mano puede venir incompleta: sin esto, el Taller no volvería a abrirla
+    Object.assign(e, { nombre: e.nombre ?? 'Sin nombre', cambios: e.cambios ?? {}, propios: e.propios ?? {}, creado: e.creado ?? Date.now(), anim: { ...Linea.nueva(), ...e.anim, pistas: e.anim?.pistas ?? {} } })
+    if (e.foto && !/^data:image\//.test(e.foto)) delete e.foto
+    elementos.set(e.id, e); guardar('elementos', e); n++; const h = x.historias?.find(q => q?.id === e.id); if (Array.isArray(h?.entradas)) { historias.set(h.id, h); guardar('historias', h) }
   }
   HERRAMIENTAS[her].panel ? await cambiarHerramienta('imagenes') : elegir(actual()); avisa(`Copia abierta: ${n} elementos.`)
 }
@@ -418,6 +430,7 @@ async function abrirArchivos(l) {
   for (const a of l) {
     if (!/\.json$/i.test(a.name)) { imagenes.push(a); continue }
     let x; try { x = JSON.parse(await a.text()) } catch { avisa(`${a.name} no es un JSON válido.`); continue }
+    if (!x || typeof x !== 'object') { avisa(`No reconozco ${a.name}: abro copias del taller, estilos, recetas e imágenes.`); continue }
     const nombre = typeof x?.nombre === 'string' ? x.nombre : a.name.replace(/\.json$/i, '')
     if (x?.taller) await abrirCopia(x)
     else if (x && 'patron' in x || x && 'alto' in x && 'contorno' in x) {

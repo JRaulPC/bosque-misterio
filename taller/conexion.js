@@ -10,6 +10,8 @@ const Local = location.protocol !== 'http:' || location.hostname !== 'localhost'
   const enviar = async (camino, x) => (await pedir(camino, x === undefined ? {} : { method: 'POST', body: x instanceof Blob ? x : JSON.stringify(x) })).json()
   /** La imagen sin fondo, en PNG. No la guarda. */
   const sinFondo = async blob => (await pedir('sinfondo', { method: 'POST', body: blob })).blob()
+  /** El vídeo en .ogv, el que lee Godot. */
+  const ogv = async (blob, signal) => (await pedir('ogv', { method: 'POST', body: blob, signal })).blob()
   /** Claude ve bien hasta unos 1500 px: más grande solo tarda más. */
   async function encoger(blob) {
     const b = await createImageBitmap(blob), k = Math.min(1, 1500 / Math.max(b.width, b.height))
@@ -34,5 +36,5 @@ const Local = location.protocol !== 'http:' || location.hostname !== 'localhost'
       try { return JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)) } catch { throw fallo('invalid_json') }
     } catch (e) { if (signal?.aborted) throw fallo('cancelled'); throw typeof e.code === 'string' ? e : fallo('local', e.message) }
   }
-  return { enviar, sinFondo, claude: { json, limits: async () => ({ images: { maxCount: 4 } }) } }
+  return { enviar, sinFondo, ogv, claude: { json, limits: async () => ({ images: { maxCount: 4 } }) } }
 })()

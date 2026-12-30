@@ -313,7 +313,7 @@ const puente = crearPuente({
   poner(v, ligero) {
     const antes = anim; giro = v['p.giro'] ?? giro; acerca = v['p.acerca'] ?? acerca; anim = v['p.anim'] ?? anim
     if (Object.keys(v).some(k => k.startsWith('e.'))) estilo = Px.sanear({ ...estilo, ...Linea.quitar('e', v) })
-    if (Object.keys(v).some(k => k.startsWith('r.'))) { R = As.sanear(Linea.receta(v, R)); montar(); if (!ligero) mandos() }
+    if (Object.keys(v).some(k => k.startsWith('r.'))) { R = As.sanear(Linea.receta(v, ligero ? R : {})); /* al cargar no se hereda nada del anterior, como su luz */ montar(); if (!ligero) mandos() }
     else { encuadrar(); if (anim !== antes && !ligero) mandos() }
   },
   antes(x) { rasgos = x.rasgos ?? [] },

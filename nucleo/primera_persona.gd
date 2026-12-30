@@ -172,7 +172,13 @@ func _alternar() -> void:
 	if _dentro:
 		_fundir(1.0, 0.12, salir)
 	elif activable and _pintor_libre():
-		_fundir(1.0, 0.12, entrar)
+		_fundir(1.0, 0.12, _entrar_o_aclarar)
+
+
+## Al acabar de oscurecer, otro puede haberse llevado la cámara (una cutscene): si no se entra, el velo se retira.
+func _entrar_o_aclarar() -> void:
+	if not entrar():
+		_fundir(0.0, 0.2)
 
 
 func _pintor_libre() -> bool:

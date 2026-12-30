@@ -3,7 +3,7 @@
 //   npm run taller -- --sin-abrir   sin navegador, y sin cerrar el que hubiera
 // Solo atiende a este ordenador. Claude es el programa `claude` ya instalado, con la cuenta claudejota y sin herramientas: solo contesta.
 import { execFileSync, spawn } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { homedir, tmpdir } from 'node:os'
 import { extname, join, normalize, sep } from 'node:path'
@@ -22,9 +22,11 @@ async function cuerpo(q, tope = 45e6) {
   for await (const b of q) { n += b.length; if (n > tope) throw malo('Es demasiado grande.', 413); l.push(b) }
   return Buffer.concat(l)
 }
-const pideJson = async q => { try { return JSON.parse(await cuerpo(q)) } catch (e) { throw e.claro ? e : malo('No se entiende la petición.') } }
+const pideJson = async q => { let x; try { x = JSON.parse(await cuerpo(q)) } catch (e) { if (e.claro) throw e } if (!x || typeof x !== 'object') throw malo('No se entiende la petición.'); return x }
 
-let ocupado = 0
+let ocupado = 0, soltarOgv = null
+const hijos = new Set() // si el servidor se cierra, se para también lo que esté haciendo Claude
+for (const s of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(s, () => { for (const h of hijos) h.kill(); soltarOgv?.(); process.exit(0) })
 async function claude(q, r) {
   const { peticion, imagenes = [] } = await pideJson(q)
   if (typeof peticion !== 'string' || !peticion.trim() || !Array.isArray(imagenes) || imagenes.length > 6) throw malo('Falta la petición.')
@@ -35,6 +37,7 @@ async function claude(q, r) {
   const sitio = join(tmpdir(), 'taller-claude'), env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDE|ANTHROPIC_)/.test(k)))
   mkdirSync(sitio, { recursive: true })
   const p = spawn('claude', ['-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--include-partial-messages', '--tools', '', '--strict-mcp-config', '--setting-sources', '', '--disable-slash-commands', '--no-session-persistence', '--no-chrome', '--system-prompt', SISTEMA], { cwd: sitio, env: { ...env, CLAUDE_CONFIG_DIR: CUENTA } })
+  hijos.add(p); p.on('close', () => hijos.delete(p))
   ocupado++; r.writeHead(200, { 'content-type': 'application/x-ndjson', 'cache-control': 'no-store' })
   const di = x => { if (!r.writableEnded && !r.destroyed) r.write(JSON.stringify(x) + '\n') }
   let resto = '', error = '', fin = null, acabado = false
@@ -61,10 +64,32 @@ function explicar(t) {
   return `Claude no ha podido contestar${t.trim() ? `: ${t.trim().slice(0, 200)}` : '.'}`
 }
 
+/** Un vídeo (MP4 o WebM) convertido a .ogv, el único que lee Godot. Lo hace la misma orden que se usa a mano: juego.mjs video. */
+async function aOgv(q, r) {
+  const video = await cuerpo(q, 4e8)
+  if (!video.length) throw malo('Falta el vídeo.')
+  if (soltarOgv) throw malo('Ya se está convirtiendo otro vídeo. Espera a que acabe.', 429)
+  const dir = mkdtempSync(join(tmpdir(), 'taller-ogv-'))
+  try {
+    writeFileSync(join(dir, 'video.mp4'), video)
+    // Grupo propio, para parar también a ffmpeg y Godot, y con los temporales dentro de `dir`, para que no quede nada si se para.
+    const p = spawn(process.execPath, [join(RAIZ, 'herramientas/juego.mjs'), 'video', join(dir, 'video.mp4'), '--a', dir], { detached: true, env: { ...process.env, TMPDIR: dir }, stdio: ['ignore', 'ignore', 'pipe'] })
+    const matar = () => { try { process.kill(-p.pid, 'SIGKILL') } catch {} } // puede haber acabado ya
+    soltarOgv = () => { matar(); rmSync(dir, { recursive: true, force: true }) }
+    r.on('close', matar) // «Cancelar», o se cerró la página
+    let error = ''; p.stderr.setEncoding('utf8'); p.stderr.on('data', d => { error = (error + d).slice(-2000) })
+    const codigo = await new Promise((ok, mal) => { p.on('error', mal); p.on('close', ok) })
+    if (r.destroyed) return
+    if (codigo !== 0 || !existsSync(join(dir, 'video.ogv'))) { console.error('ogv:', error); throw malo(/ffmpeg|Godot/.test(error) ? error.trim().split('\n')[0].slice(0, 200) : 'No se ha podido convertir a .ogv. El detalle está en la ventana del servidor.', 500) }
+    r.writeHead(200, { 'content-type': 'video/ogg', 'cache-control': 'no-store' }); r.end(readFileSync(join(dir, 'video.ogv')))
+  } finally { soltarOgv = null; rmSync(dir, { recursive: true, force: true }) }
+}
+
 async function api(q, r, partes, url) {
   const manda = x => { r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); r.end(JSON.stringify(x)) }
   const [que, id, sub, papel] = partes, envia = q.method === 'POST'
   if (que === 'claude' && envia) return claude(q, r)
+  if (que === 'ogv' && envia) return aOgv(q, r)
   if (que === 'sinfondo' && envia) { const png = await quitarFondo(await cuerpo(q, 25e6)); r.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'no-store' }); return r.end(png) }
   if (que !== 'personajes' || !['GET', 'POST'].includes(q.method)) throw malo('No existe.', 404)
   if (!id) { if (!envia) return manda(Gente.listar()); const x = await pideJson(q); return manda(Gente.crear(x.nombre, { tipo: x.tipo, descripcion: x.descripcion })) }
@@ -83,7 +108,7 @@ const servidor = createServer(async (q, r) => {
   try {
     // Otra página abierta en el navegador no puede usar esto: ni con otro nombre de sitio, ni desde otro origen, ni sin la cabecera.
     if (q.headers.host !== `localhost:${PUERTO}`) throw malo('No.', 403)
-    const url = new URL(q.url, AQUI), camino = decodeURIComponent(url.pathname)
+    let url, camino; try { url = new URL(q.url, AQUI); camino = decodeURIComponent(url.pathname) } catch { throw malo('Dirección no válida.') }
     if (camino.startsWith('/api/')) {
       if (q.headers['x-taller'] !== '1' || (q.headers.origin && q.headers.origin !== AQUI)) throw malo('No.', 403)
       return await api(q, r, camino.slice(5).split('/'), url)
