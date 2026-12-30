@@ -39,6 +39,8 @@ El mundo es el anfitrión y cada mecánica se le enchufa. Así se pueden añadir
 | Mapa como dato | El suelo deja de ser una fórmula en el código: cada mapa guarda el suyo | Acordado |
 | Qué guarda un mapa | Lo de [Mapas](#mapas) | Acordado |
 | Casas | Construidas en Godot por tipo y semilla (`nucleo/casa.gd`), con texturas pixeladas y más nítidas que el resto del decorado. Lo demás sigue en aerógrafo | Acordado |
+| Interiores de las casas | En una escena aparte, algo más grandes que por fuera, con la misma forma, puertas, ventanas y materiales: exterior e interior leen el mismo plano | Acordado |
+| Memoria del mundo | Una sola, para diálogos, objetos y puertas, y se guarda en la partida | Acordado |
 | Personaje y pistas | Más nítidos que el resto, para que se lean y guíen la mirada | Acordado |
 | Estilo general | Pintado con aerógrafo: bordes difuminados, grano de tela y formas menos poligonales, en personajes y mundo. Sustituye a Noche pintada; los objetos se definen después | Descartado: Raúl prescinde de esa versión del aerógrafo |
 | Estilo por defecto | [Fantasma: luna](estilos/fantasma-luna.json), con noche azulada y suelo de losas | Acordado |
@@ -87,6 +89,8 @@ Además, cada terreno lleva su tamaño, su nivel del agua y su semilla.
 
 1. **Referencias y estilo.** Hecho: aerógrafo, en el taller y en Godot. El banco sigue creciendo.
 2. **Un claro del bosque en Godot** con ese estilo: cámara, aerógrafo, niebla, luz y caminar. Montado; falta probarlo y afinarlo.
-3. **Herramientas de mapas:** el mapa como dato, el generador y el editor, por ese orden.
-4. **Un misterio pequeño** con un diálogo y un puzzle 2D, para probar el enchufe.
-5. **Ampliar el mundo.**
+3. **Herramientas de mapas:** el mapa como dato y el generador. Montados; falta que los pruebe Raúl.
+4. **Casas por dentro:** memoria del mundo, interiores, muebles, interacción con objetos y diálogos con respuestas. En curso; Raúl lo adelantó al editor de mapas.
+5. **Editor de mapas.**
+6. **Un misterio pequeño** con un diálogo y un puzzle 2D, para probar el enchufe.
+7. **Ampliar el mundo.**
