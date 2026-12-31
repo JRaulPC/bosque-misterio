@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Cambia de estilo y de personaje con el juego en marcha, con lo que haya en las carpetas del proyecto.
 ## Solo existe al jugar desde el editor: en el juego exportado se quita solo.
 ##
-## Q / E estilo · Z / C personaje · T / G gesto · V pega un estilo copiado del laboratorio · H esconde el panel
+## B / N estilo · Z / C personaje · T / G gesto · V pega un estilo copiado del laboratorio · H esconde el panel
 
 const ESTILOS := "res://estilos"
 const MODELOS := "res://assets/modelos"
@@ -35,8 +35,8 @@ func _unhandled_key_input(evento: InputEvent) -> void:
 	if not evento.is_pressed() or evento.is_echo():
 		return
 	match (evento as InputEventKey).keycode:
-		KEY_Q: cambiar_estilo(-1)
-		KEY_E: cambiar_estilo(1)
+		KEY_B: cambiar_estilo(-1)
+		KEY_N: cambiar_estilo(1)
 		KEY_Z: cambiar_personaje(-1)
 		KEY_C: cambiar_personaje(1)
 		KEY_T: cambiar_gesto(-1)
@@ -161,11 +161,11 @@ func _montar() -> void:
 	var filas := VBoxContainer.new()
 	filas.add_theme_constant_override("separation", roundi(6 * k))
 	_panel.add_child(filas)
-	_texto_estilo = _fila(filas, "Estilo", "Q", "E", cambiar_estilo, k)
+	_texto_estilo = _fila(filas, "Estilo", "B", "N", cambiar_estilo, k)
 	_texto_personaje = _fila(filas, "Personaje", "Z", "C", cambiar_personaje, k)
 	_texto_gesto = _fila(filas, "Gesto", "T", "G", cambiar_gesto, k)
 	var ayuda := Label.new()
-	ayuda.text = "Rueda o + / − acerca y aleja\nV pega un estilo del laboratorio · H esconde esto"
+	ayuda.text = "Rueda o + / − acerca y aleja · Q / E o arrastrar con el derecho gira\nEsc menú y guardar · I bolsa\nV pega un estilo del laboratorio · H esconde esto"
 	ayuda.modulate.a = 0.7
 	filas.add_child(ayuda)
 	_aviso = Label.new()

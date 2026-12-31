@@ -24,7 +24,7 @@ func _hacer(pedido: Dictionary) -> void:
 		if img == null:
 			_fallos += 1
 			continue
-		var nombre: String = f.get("nombre", "foto-%d" % hechas.size())
+		var nombre: String = str(f.get("nombre", "foto-%d" % hechas.size())).replace("/", "-") # «interiores/torre»
 		if pedido.contra != "":
 			_comparar(img, "%s/%s.png" % [pedido.contra, nombre], nombre)
 		img.save_png("%s/%s.png" % [_dir, nombre])
@@ -100,11 +100,28 @@ func _foto(f: Dictionary) -> Image:
 	if f.has("en") and c:
 		c.global_position = Vector3(f.en[0], 0, f.en[1])
 		p.foco = c.global_position
+	if f.has("con") and c: # objetos junto al personaje: {"asset", "en": [x, z] desde el personaje, "giro", "abre"}
+		for o: Dictionary in f.con:
+			var ruta := _modelo(o.asset)
+			if not ResourceLoader.exists(ruta):
+				print("> ✗ no se puede poner %s: ¿está generado e importado?" % o.asset)
+				return null
+			var m := (load(ruta) as PackedScene).instantiate() as Node3D
+			m.position = c.global_position + Vector3(o.en[0], o.en[2] if o.en.size() > 2 else 0.0, o.en[1])
+			m.rotation.y = _de_frente(p) + deg_to_rad(o.get("giro", 25.0))
+			current_scene.add_child(m)
+			p.vestir(m)
+			_abrir(m, o.get("abre", 0.0))
+		for estorbo: String in ["Plantas", "Pistas", "Pueblo"]:
+			var n := current_scene.get_node_or_null(estorbo) as Node3D
+			if n:
+				n.visible = false
 	if asset: # ocupa el sitio del personaje, sin nada que lo tape
 		asset.position = c.global_position
 		asset.rotation.y = _de_frente(p) + deg_to_rad(f.get("giro", 25.0))
 		current_scene.add_child(asset)
 		p.vestir(asset)
+		_abrir(asset, f.get("abre", 0.0))
 		for estorbo: String in ["Plantas", "Pistas", "Pueblo"]:
 			var n := current_scene.get_node_or_null(estorbo) as Node3D
 			if n:
@@ -143,6 +160,21 @@ func _foto(f: Dictionary) -> Image:
 	var img := root.get_texture().get_image()
 	img.convert(Image.FORMAT_RGB8)
 	return img
+
+
+## Abre las partes móviles de un modelo (nodos con extras «mueve», «eje» y «hasta»): `abre` es 0 a 1 para todas, o un diccionario {id: 0 a 1}.
+## Es lo mismo que tiene que hacer el guion del juego: girar o desplazar el nodo.
+func _abrir(modelo: Node, abre: Variant) -> void:
+	for n: Node in modelo.find_children("*", "Node3D", true, false):
+		var e: Variant = n.get_meta("extras") if n.has_meta("extras") else null
+		if not (e is Dictionary and e.has("mueve")):
+			continue
+		var k: float = abre.get(str(n.name), 0.0) if abre is Dictionary else float(abre)
+		var eje := Vector3(e.eje[0], e.eje[1], e.eje[2])
+		if e.mueve == "giro":
+			(n as Node3D).rotate_object_local(eje, deg_to_rad(e.hasta * k))
+		else:
+			(n as Node3D).position += eje * e.hasta * k
 
 
 func _de_frente(p: Pintor) -> float:

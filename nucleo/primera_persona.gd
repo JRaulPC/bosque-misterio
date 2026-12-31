@@ -317,6 +317,9 @@ func _actualizar_raton() -> void:
 	if not _vineta or not is_instance_valid(_vineta):
 		_vineta = Vista.primero(self, "vineta")
 	var abierta: bool = _vineta != null and _vineta.call("abierta")
+	# Una carta a pantalla grande también necesita el ratón suelto, para pasar las páginas.
+	for lector in Vista.grupo(self, "lector"):
+		abierta = abierta or lector.call("abierto")
 	if abierta and _quiere_raton:
 		_quiere_raton = false
 		_por_vineta = true

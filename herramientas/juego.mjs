@@ -1,6 +1,14 @@
 // Abre el juego en Godot para mirarlo sin jugar: fotos, comprobaciones y fluidez.
 //   node herramientas/juego.mjs foto [ajustes]      una foto, o varias con --plan
 //   node herramientas/juego.mjs revisar [escena...] que todo cargue y se pueda llegar a los sitios
+//   node herramientas/juego.mjs memoria             pruebas de la Memoria (nucleo/memoria.gd)
+//   node herramientas/juego.mjs dialogos            pruebas de los diálogos y sus respuestas en pantalla (con --fotos, las fotos)
+//   node herramientas/juego.mjs objetos [--fotos]   pruebas de la interacción con las cosas (mundo/prueba-objetos.tscn)
+//   node herramientas/juego.mjs menu [--fotos]     girar la cámara, zoom, menú de pausa, guardar y cargar, y bolsa, con teclas de verdad
+//   node herramientas/juego.mjs andar [--personaje ...] cuánto patina cada pie al caminar y correr (a 60 y a 15 cuadros), sentarse y levantarse
+//   node herramientas/juego.mjs casa                recorre la casa amueblada (mundo/interiores/casa-tobias.tscn) caminando y usando todo
+//   node herramientas/juego.mjs interiores          pruebas de los interiores de las casas y de entrar y salir
+//   node herramientas/juego.mjs interior <nombre> --tipo torre --semilla 3   crea mundo/interiores/<nombre>.tscn
 //   node herramientas/juego.mjs medir [escena...]   milisegundos por cuadro a tres distancias
 //   node herramientas/juego.mjs mapa <ajustes.json>  crea un mapa con el generador
 //   node herramientas/juego.mjs skin [skin...]     fotos de la interfaz con cada skin, y si se lee bien
@@ -15,6 +23,7 @@ import { homedir, tmpdir } from 'node:os'
 import { basename, extname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import { ids } from './comun/personajes.mjs'
 
 const RAIZ = fileURLToPath(new URL('..', import.meta.url))
 const AYUDA = `node herramientas/juego.mjs <orden>
@@ -30,10 +39,31 @@ foto       Una foto por cada escena, estilo, personaje y gesto pedidos. Si hay v
   --metros 12               metros de alto que se ven
   --giro 40                 grados que se gira el personaje respecto a la cámara (0 = de frente)
   --espera 40               cuadros antes de la foto (30 por segundo)
-  --plan fotos.json         lista de fotos: [{"nombre","escena","estilo","personaje","asset","gesto","en":[x,z],"mira","metros","giro","espera"}]
+  --plan fotos.json         lista de fotos: [{"nombre","escena","estilo","personaje","asset","gesto","en":[x,z],"mira","metros","giro","espera","abre","con":[{"asset","en":[x,z,y],"giro","abre"}]}]
+                            "abre": 0 a 1, o {"puertaI": 1}: abre las partes móviles del modelo. "con": objetos junto al personaje
   --contra <carpeta>        compara con las fotos del mismo nombre de otra vez y dice cuánto cambian
-revisar    Guiones, escenas, mapas, estilos y modelos. Falla si algo está mal.
+revisar    Guiones, escenas, mapas, estilos, modelos y planos de casa. Falla si algo está mal.
   --plano                   además, un plano de cada escena; en rojo, lo pisable a lo que no se llega
+memoria    Pruebas de la Memoria del mundo (nucleo/memoria.gd): datos, bolsa, condiciones, efectos y partidas. Falla si algo está mal
+dialogos   Pruebas del motor de diálogos (nucleo/dialogo.gd, conversacion.gd): recorrido, archivos mal escritos, una conversación entera con teclas, ratón y mando simulados, y todos los personajes/*/dialogos/*.json. Falla si algo está mal
+  --fotos                   en vez de las pruebas, fotos de las respuestas (3 y 5, una apagada, fondo claro y oscuro) a --tamano 1280x720 (por defecto)
+objetos    Pruebas de la interacción (Interactor, Investigable y nucleo/cosas): qué cosa se elige, cada comportamiento con teclado, ratón y mando, y el estado al volver y al cargar. Falla si algo está mal
+  --fotos                   además, fotos del botón, el armario, la carta y el aviso de la bolsa, a 1280x720 y 1920x1080
+menu       Cámara (giro y zoom), menú de pausa, guardar, cargar y bolsa, en mundo/prueba-pueblo-vivo.tscn. Falla si algo está mal
+  --fotos                   además, una foto de cada pantalla y del pueblo con la cámara a 0, 90, 180 y 270 grados
+andar      Cómo anda el personaje en el juego (mundo/prueba-objetos.tscn): cuánto patina el pie de apoyo por paso y cuánto se hunde o flota, caminando y corriendo, a 60 y a 15 cuadros, y sentarse, levantarse, asiento ocupado o borrado, hablar sentado. Falla si algo se pasa del tope
+  --personaje marga,...     personajes/ (por defecto, todos los que saben caminar)
+  --velocidades 1.5,3.3     m/s con tope, caminando y corriendo (por defecto, 1.5 y 3.3); se miden además 2.4 y 4.6, sin tope
+  --cuadros 60,15           cuadros por segundo del estilo (por defecto, los dos; 60 es sin saltos)
+  --solo-andar | --solo-sentar   una sola parte
+  --medir                   no comprueba topes: solo da los números (para comparar con otra versión)
+casa       Recorre la casa amueblada de Tobías (mundo/interiores/casa-tobias.tscn) con físicas y teclas reales: que todo se alcanza, que ningún mueble tapa la puerta ni la escalera ni se atraviesa, los tres cajones, la llave y la carta cerradas, el camino del paraguas con guardado y carga, y que la luz se lee. Falla si algo está mal
+interiores Pruebas de los 8 interiores (nucleo/interior.gd) y de entrar y salir (nucleo/viaje.gd): que cada puerta, ventana, chimenea, paso
+           y escalera del plano esté en su pared, que se llegue a todas las estancias y pisos, que no se salga por ningún muro y el viaje de ida y vuelta
+interior   Crea mundo/interiores/<nombre>.tscn, lista para jugar. Nunca pisa otra. Luego, en el editor, ponle los muebles dentro de Muebles
+  --tipo torre              piedra, entramado, troncos, encalada, torre, paja, granero u horreo (por defecto, piedra)
+  --semilla 3               la semilla de la casa (por defecto, 1)
+  --vacia                   sin nadie: sin fuego ni luz dentro
 medir      Fluidez con la ventana a --tamano 1920x1080 (por defecto)
 mapa       Crea la escena, su terreno y sus ajustes en mundo/, con el nombre del archivo. Nunca pisa otro
 skin       Fotos de la interfaz con cada skin de interfaz/skins (por defecto, todas). Falla si algo cuesta leer
@@ -53,8 +83,13 @@ try {
   args = parseArgs({
     allowPositionals: true,
     options: {
-      ...Object.fromEntries(['escena', 'estilo', 'personaje', 'asset', 'gesto', 'en', 'mira', 'metros', 'giro', 'espera', 'plan', 'contra', 'a', 'tamano', 'pantalla'].map(k => [k, { type: 'string' }])),
+      ...Object.fromEntries(['escena', 'estilo', 'personaje', 'asset', 'gesto', 'en', 'mira', 'metros', 'giro', 'espera', 'plan', 'contra', 'a', 'tamano', 'pantalla', 'tipo', 'semilla', 'velocidades', 'cuadros'].map(k => [k, { type: 'string' }])),
       plano: { type: 'boolean' },
+      fotos: { type: 'boolean' },
+      vacia: { type: 'boolean' },
+      medir: { type: 'boolean' },
+      'solo-andar': { type: 'boolean' },
+      'solo-sentar': { type: 'boolean' },
       lab: { type: 'boolean' },
     },
   })
@@ -82,7 +117,7 @@ function sinFoco() {
 }
 
 /** Ejecuta un guion de herramientas/juego. Devuelve si ha ido bien; los errores de Godot cuentan como fallo. */
-function lanzar(guion, datos, opciones = []) {
+function lanzar(guion, datos, opciones = [], previstos = null) {
   const pedido = join(salida, `.${guion}.json`)
   writeFileSync(pedido, JSON.stringify(datos))
   const r = spawnSync(godot(), ['--path', RAIZ, ...opciones, '-s', join(RAIZ, `herramientas/juego/${guion}.gd`), '--', pedido, salida],
@@ -91,7 +126,11 @@ function lanzar(guion, datos, opciones = []) {
   const lineas = `${r.stdout}\n${r.stderr}`.split('\n')
   for (const l of lineas) if (l.startsWith('> ') && l !== '> FIN') console.log(l.slice(2))
   const errores = []
-  lineas.forEach((l, i) => { if (/^(SCRIPT |SHADER |USER )?ERROR:/.test(l)) errores.push(l + (/^\s+at:/.test(lineas[i + 1] ?? '') ? ` (${lineas[i + 1].trim()})` : '')) })
+  // Errores que el guion provoca a propósito: no son fallos, pero tienen que salir tantos como dice «> previstos N».
+  const dicho = previstos && lineas.find(l => l.startsWith('> previstos '))
+  const salieron = previstos ? lineas.filter(l => previstos.test(l)).length : 0
+  if (previstos && dicho && salieron !== +dicho.slice(12)) errores.push(`ERROR: salieron ${salieron} avisos esperados y la prueba preveía ${+dicho.slice(12)}`)
+  lineas.forEach((l, i) => { if (!(previstos && previstos.test(l)) && /^(SCRIPT |SHADER |USER )?ERROR:/.test(l)) errores.push(l + (/^\s+at:/.test(lineas[i + 1] ?? '') ? ` (${lineas[i + 1].trim()})` : '')) })
   for (const e of [...new Set(errores)].slice(0, 15)) console.error(e)
   const acabado = lineas.includes('> FIN')
   if (!acabado) console.error(`El guion no ha llegado al final (salida ${r.status}, señal ${r.signal}). Lo último que ha dicho Godot:\n${lineas.filter(l => l.trim()).slice(-12).join('\n')}`)
@@ -178,12 +217,53 @@ if (orden === 'foto') {
   const bien = lanzar('revisar', { escenas, plano: !!v.plano }, ['--headless'])
   let modelos = true
   if (!escenas.length) {
+    modelos = lanzar('planos', {}, ['--headless']) && modelos
     if (existsSync(join(RAIZ, 'node_modules/three'))) {
       for (const h of ['assets', 'banco']) modelos = spawnSync(process.execPath, [join(RAIZ, `herramientas/${h}.mjs`), '--revisar'], { stdio: 'inherit' }).status === 0 && modelos
     } else console.log('Modelos sin revisar: falta npm install')
   }
   console.log(bien && modelos ? 'Todo bien' : 'Hay cosas que arreglar')
   process.exitCode = bien && modelos ? 0 : 1
+} else if (orden === 'memoria') {
+  process.exitCode = lanzar('memoria', {}, ['--headless'], /^(ERROR|WARNING): Memoria:/) ? 0 : 1
+} else if (orden === 'dialogos') {
+  const tamano = v.tamano ?? '1280x720'
+  if (!/^\d+x\d+$/.test(tamano)) salir('--tamano se escribe 1280x720')
+  const previstos = /^(ERROR|WARNING): (Dialogo|Conversacion|Memoria|Npc)/
+  process.exitCode = (v.fotos ? lanzar('dialogos', { fotos: true }, ['--fixed-fps', '30', '--resolution', tamano]) : lanzar('dialogos', { fotos: false }, ['--headless'], previstos)) ? 0 : 1
+} else if (orden === 'objetos') {
+  // La lógica necesita una ventana de verdad (sin ella el tamaño es 64x64 y los clics no aciertan). Los avisos «Cosa:» que provoca a propósito los cuenta (`previstos`).
+  let bien = lanzar('objetos', { fotos: false }, ['--resolution', '1280x720'], /^WARNING: Cosa:/)
+  if (v.fotos) for (const t of ['1280x720', '1920x1080']) bien = lanzar('objetos', { fotos: true }, ['--fixed-fps', '30', '--resolution', t]) && bien
+  process.exitCode = bien ? 0 : 1
+} else if (orden === 'andar') {
+  const [vc = 1.5, vr = 3.3] = (v.velocidades ?? '').split(',').filter(Boolean).map(Number)
+  const velocidades = { caminar: [{ v: vc, tope: true }, { v: 2.4 }], correr: [{ v: vr, tope: true }, { v: 4.6 }] }
+  const personajes = v.personaje ? lista(v.personaje) : ids()
+  const cuadros = (v.cuadros ?? '60,15').split(',').map(x => +x === 60 ? 0 : +x)
+  // Con 60 cuadros por segundo no hay saltos: el estilo lo llama 0. El ritmo del motor va fijo para que dos medidas sean iguales.
+  const pedido = { personajes, velocidades, cuadros, solo_medir: !!v.medir, andar: !v['solo-sentar'], sentar: !v['solo-andar'], carpeta: salida }
+  process.exitCode = lanzar('andar', pedido, ['--headless', '--fixed-fps', '60', '--resolution', '1280x720'], /^WARNING: (Cosa|Npc|Asiento)/) ? 0 : 1
+} else if (orden === 'menu') {
+  process.exitCode = lanzar('menu', { fotos: !!v.fotos }, ['--fixed-fps', '60', '--resolution', '1280x720']) ? 0 : 1
+} else if (orden === 'casa') {
+  // Camina con teclas de verdad y mira la imagen: necesita ventana, no vale --headless.
+  process.exitCode = lanzar('casa', {}, ['--fixed-fps', '60', '--resolution', '1280x720']) ? 0 : 1
+} else if (orden === 'interiores') {
+  process.exitCode = lanzar('interiores', {}, ['--headless', '--fixed-fps', '60'], /^(ERROR|WARNING): (Memoria|Viaje):/) ? 0 : 1
+} else if (orden === 'interior') {
+  const TIPOS = ['piedra', 'entramado', 'troncos', 'encalada', 'torre', 'paja', 'granero', 'horreo']
+  const nombre = escenas[0]
+  if (!nombre || !/^[a-z0-9][a-z0-9-]*$/.test(nombre)) salir('Falta el nombre (minúsculas, números y guiones): interior <nombre> --tipo torre')
+  const tipo = TIPOS.includes(v.tipo ?? 'piedra') ? TIPOS.indexOf(v.tipo ?? 'piedra') : salir(`--tipo es uno de: ${TIPOS.join(', ')}`)
+  const semilla = v.semilla === undefined ? 1 : /^\d+$/.test(v.semilla) ? +v.semilla : salir('--semilla tiene que ser un entero')
+  const destino = join(RAIZ, 'mundo/interiores', `${nombre}.tscn`)
+  if (existsSync(destino)) salir(`Ya existe ${destino}. Elige otro nombre o bórrala.`)
+  let texto = readFileSync(join(RAIZ, 'mundo/interiores/plantilla.tscn'), 'utf8')
+  texto = texto.replace(/^tipo = \d+$/m, `tipo = ${tipo}`).replace(/^semilla = \d+$/m, `semilla = ${semilla}${v.vacia ? '\nhabitada = false' : ''}`)
+  // wx: si otra orden la creó entre tanto, falla en vez de pisarla.
+  try { writeFileSync(destino, texto, { flag: 'wx' }) } catch (e) { salir(`No se ha podido crear ${destino}: ${e.message}`) }
+  console.log(destino)
 } else if (orden === 'medir') {
   const tamano = v.tamano ?? '1920x1080'
   if (!/^\d+x\d+$/.test(tamano)) salir('--tamano se escribe 1920x1080')

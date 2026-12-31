@@ -27,18 +27,27 @@ const MAX_PINCELADAS := 60000
 ## Lo más cerca: metros de alto que se ven.
 @export_range(4.0, 60.0, 0.5) var metros_min := 4.0
 ## Lo más lejos: metros de alto que se ven.
-@export_range(4.0, 60.0, 0.5) var metros_max := 28.0
+@export_range(4.0, 60.0, 0.5) var metros_max := 18.0
+## Con cuánto se empieza: metros de alto que se ven.
+@export_range(4.0, 60.0, 0.5) var metros_inicio := 14.0
+@export_group("Giro")
+## Grados por segundo con Q y E o con el stick derecho.
+@export_range(30.0, 360.0, 5.0) var giro_tecla := 130.0
+## Grados por píxel al arrastrar con el botón derecho o el central.
+@export_range(0.05, 1.0, 0.05) var giro_raton := 0.3
 
 var estilo: Dictionary
+## Valores que mandan sobre los del estilo sin cambiarlo (un interior apaga la niebla, por ejemplo). `aplicar()` los pone.
+var ajustes := {}
 var derecha := Vector3.RIGHT
-## Tiempo a saltos, según los cuadros por segundo del estilo. Lo usan las animaciones.
+## Tiempo a saltos, según los cuadros por segundo del estilo. Lo usan el viento y el agua; los personajes van fluidos.
 var tiempo := 0.0
-## Metros de alto que se ven ahora. Empieza en el zoom del estilo.
+## Metros de alto que se ven ahora. Empieza en `metros_inicio`.
 var metros := 0.0
 
 ## Quién manda en la cámara (o null). Con mando, `foco` y `metros` se usan tal cual.
 var mando_de: Object
-## Grados que se suman al giro y a la inclinación del estilo.
+## Grados que se suman al giro y a la inclinación del estilo. Sin mando tomado, `giro_extra` va hacia lo que haya girado quien juega.
 var giro_extra := 0.0
 var inclinacion_extra := 0.0
 ## Con perspectiva, las cámaras miran desde `ojo` (transformación global, mira por -Z) con `campo` grados de fov vertical.
@@ -53,6 +62,8 @@ var foco_recuadro := Vector3.ZERO
 
 var _metros_meta := 0.0
 var _metros_jugador := 0.0
+## Lo que ha girado la cámara quien juega, en grados.
+var _giro_meta := 0.0
 var _foco_antes := Vector3.ZERO
 var _soltando := false
 var _escala := 1.0
@@ -81,10 +92,9 @@ var _res := Vector2i.ZERO
 func _ready() -> void:
 	add_to_group("pintor")
 	estilo = Estilo.leer(archivo_estilo)
-	metros = clampf(estilo.zoom, metros_min, metros_max)
-	_metros_meta = metros
+	encuadrar(metros_inicio)
 	if seguir:
-		foco = seguir.global_position
+		foco = _punto_seguido()
 	var mundo := get_viewport().find_world_3d()
 	get_viewport().disable_3d = true
 
@@ -133,6 +143,29 @@ func acercar(factor: float) -> void:
 	_metros_meta = clampf(_metros_meta / factor, metros_min, metros_max)
 
 
+## Pone el zoom al momento, dentro de los límites.
+func encuadrar(m: float) -> void:
+	metros = clampf(m, metros_min, metros_max)
+	_metros_meta = metros
+
+
+## Gira la cámara alrededor de lo que mira, en grados. Con mando tomado no hace nada.
+func girar(grados: float) -> void:
+	if not _manda():
+		_giro_meta += grados
+
+
+## Cuánto ha girado la cámara quien juega.
+func giro_jugador() -> float:
+	return _giro_meta
+
+
+## Pone el giro al momento (al cambiar de escena, para conservarlo).
+func poner_giro(grados: float) -> void:
+	_giro_meta = wrapf(grados, -180.0, 180.0)
+	giro_extra = _giro_meta
+
+
 ## Toma el mando de la cámara. Falso si ya manda otro que sigue vivo.
 func tomar(quien: Object) -> bool:
 	if _manda() and mando_de != quien:
@@ -140,6 +173,10 @@ func tomar(quien: Object) -> bool:
 	if mando_de != quien:
 		mando_de = quien
 		_metros_jugador = _metros_meta
+		# Sin vueltas enteras de más: la cutscene gira por el camino corto.
+		var vueltas := roundf(_giro_meta / 360.0) * 360.0
+		_giro_meta -= vueltas
+		giro_extra -= vueltas
 		if not _soltando:
 			_foco_antes = foco
 		_soltando = false
@@ -167,14 +204,22 @@ func _manda() -> bool:
 	return mando_de != null
 
 
-## Rueda, panel táctil (dos dedos o pellizco), teclas + y −, y botones superiores del mando.
+## Zoom: rueda, panel táctil (dos dedos arriba y abajo, o pellizco), teclas + y −, y botones superiores del mando.
+## Giro: arrastrar con el botón derecho o el central, o dos dedos de lado en el panel táctil (Q, E y el stick, en `_girar_con_teclas`).
 func _unhandled_input(evento: InputEvent) -> void:
 	if _manda():
 		return
 	if evento is InputEventMagnifyGesture:
 		acercar(maxf(evento.factor, 0.1))
 	elif evento is InputEventPanGesture:
-		acercar(exp(-evento.delta.y * 0.04))
+		# Manda la dirección dominante: al hacer zoom no se gira sin querer, ni al revés.
+		if absf(evento.delta.x) > absf(evento.delta.y):
+			girar(evento.delta.x * 2.0)
+		else:
+			acercar(exp(-evento.delta.y * 0.04))
+	elif evento is InputEventMouseMotion:
+		if evento.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE):
+			girar(-evento.relative.x * giro_raton)
 	elif evento is InputEventMouseButton and evento.pressed:
 		match evento.button_index:
 			MOUSE_BUTTON_WHEEL_UP: acercar(1.1)
@@ -189,6 +234,20 @@ func _unhandled_input(evento: InputEvent) -> void:
 			JOY_BUTTON_LEFT_SHOULDER: acercar(1.0 / 1.25)
 
 
+func _girar_con_teclas(delta: float) -> void:
+	var v := float(Input.is_physical_key_pressed(KEY_E)) - float(Input.is_physical_key_pressed(KEY_Q))
+	var stick := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
+	if absf(stick) > 0.2:
+		v += signf(stick) * inverse_lerp(0.2, 1.0, absf(stick))
+	if v != 0.0:
+		_giro_meta += clampf(v, -1.0, 1.0) * giro_tecla * delta
+
+
+## El punto que sigue la cámara: donde se ve al personaje, que entre dos pasos de física no es donde está su cuerpo.
+func _punto_seguido() -> Vector3:
+	return (seguir as Caminante).punto_visto() if seguir is Caminante else seguir.global_position
+
+
 ## Pone los materiales del mundo a un nodo y a todo lo que cuelga de él.
 func vestir(nodo: Node) -> void:
 	var destacado := false
@@ -198,6 +257,17 @@ func vestir(nodo: Node) -> void:
 		padre = padre.get_parent()
 	_vestir(nodo, destacado, 0.0)
 	aplicar()
+
+
+## Enciende o apaga una pieza de «brillo» (la que emite su propio color) ya vestida, sin tocar el resto de su material.
+func brillo(malla: MeshInstance3D, brilla: bool) -> void:
+	var m := malla.material_override as ShaderMaterial
+	if m == null:
+		return
+	var nuevo := not _materiales.has([m.get_shader_parameter("marca") > 0.5, m.get_shader_parameter("mece"), brilla, m.get_shader_parameter("es_suelo") > 0.5])
+	malla.material_override = _material(m.get_shader_parameter("marca") > 0.5, m.get_shader_parameter("mece"), brilla, m.get_shader_parameter("es_suelo") > 0.5)
+	if nuevo:
+		aplicar() # el material nuevo aún no tiene la niebla ni el estilo
 
 
 func _vestir(nodo: Node, destacado: bool, mece: float) -> void:
@@ -211,7 +281,11 @@ func _vestir(nodo: Node, destacado: bool, mece: float) -> void:
 		_agua.material_override = _mat_agua
 	elif nodo is MeshInstance3D and nodo.mesh:
 		var original: Material = nodo.mesh.surface_get_material(0)
-		nodo.material_override = _material(destacado, mece, original != null and original.resource_name == "brillo", nodo is Terreno)
+		if original != null and original.resource_name == "cristal":
+			nodo.material_override = _material_cristal()
+			nodo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		else:
+			nodo.material_override = _material(destacado, mece, original != null and original.resource_name == "brillo", nodo is Terreno)
 		if nodo.skin and nodo.mesh is ArrayMesh and not nodo in _con_huesos:
 			_con_huesos.append(nodo)
 			nodo.tree_exiting.connect(_con_huesos.erase.bind(nodo), CONNECT_ONE_SHOT)
@@ -229,7 +303,7 @@ func _vestir(nodo: Node, destacado: bool, mece: float) -> void:
 
 
 func aplicar() -> void:
-	var e := estilo
+	var e := estilo.merged(ajustes, true)
 	var a := deg_to_rad(e.luzGiro)
 	_sol.look_at_from_position(Vector3(sin(a) * 34, 40, cos(a) * 34), Vector3.ZERO)
 	_sol.light_color = _color("luzColor")
@@ -326,19 +400,22 @@ func _process(delta: float) -> void:
 	_reloj += delta
 	tiempo = floorf(_reloj * estilo.cuadros) / estilo.cuadros if estilo.cuadros > 0 else _reloj
 	if not _manda():
+		_girar_con_teclas(delta)
 		if seguir:
-			foco = foco.lerp(seguir.global_position, 1.0 - exp(-3.0 * delta))
+			foco = foco.lerp(_punto_seguido(), 1.0 - exp(-4.0 * delta))
 		elif _soltando:
 			foco = foco.lerp(_foco_antes, 1.0 - exp(-3.0 * delta))
 		if _soltando:
 			var k := 1.0 - exp(-4.0 * delta)
-			giro_extra = lerpf(giro_extra, 0.0, k)
+			giro_extra = lerpf(giro_extra, _giro_meta, k)
 			inclinacion_extra = lerpf(inclinacion_extra, 0.0, k)
-			if absf(giro_extra) < 0.01 and absf(inclinacion_extra) < 0.01 and absf(metros - _metros_meta) < 0.01 \
+			if absf(giro_extra - _giro_meta) < 0.01 and absf(inclinacion_extra) < 0.01 and absf(metros - _metros_meta) < 0.01 \
 					and (seguir != null or foco.distance_to(_foco_antes) < 0.01):
-				giro_extra = 0.0
+				giro_extra = _giro_meta
 				inclinacion_extra = 0.0
 				_soltando = false
+		else:
+			giro_extra = lerpf(giro_extra, _giro_meta, 1.0 - exp(-14.0 * delta))
 		metros = lerpf(metros, _metros_meta, 1.0 - exp(-10.0 * delta))
 		if absf(metros - _metros_meta) < 0.01:
 			metros = _metros_meta
@@ -662,12 +739,21 @@ func _material(destacado: bool, mece: float, brilla: bool, suelo := false) -> Sh
 	return _materiales[clave]
 
 
+## El cristal de los modelos (material «cristal»): se ve la escena detrás y no entra en datos ni normales.
+func _material_cristal() -> ShaderMaterial:
+	if not _materiales.has("cristal"):
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://nucleo/sombreadores/cristal.gdshader")
+		_materiales["cristal"] = m
+	return _materiales["cristal"]
+
+
 func _nitidez() -> float:
 	return estilo.nitidez if estilo.pincel > 0.0 or estilo.aero > 0.0 else 0.0
 
 
 func _color(clave: String) -> Color:
-	return Color(estilo[clave])
+	return Color(ajustes.get(clave, estilo[clave]))
 
 
 func _lineal(clave: String) -> Vector3:

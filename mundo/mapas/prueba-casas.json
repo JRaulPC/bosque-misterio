@@ -1,0 +1,18 @@
+{
+  "tamano": 40.0,
+  "semilla": 11.0,
+  "relieve": 0.0,
+  "agua": "ninguna",
+  "agua_tamano": 0.2,
+  "caminos": 0.0,
+  "curvas": 0.0,
+  "casas": 0.0,
+  "reparto": "juntas",
+  "luces": 0.0,
+  "bosque": 0.0,
+  "claro": 40.0,
+  "arboles": [],
+  "flores": 0.0,
+  "setas": 0.0,
+  "piedras": 0.0
+}

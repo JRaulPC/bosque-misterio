@@ -22,12 +22,27 @@ enum Textura { LISA, SILLERIA, LADRILLO, TABLAS, TRONCOS, CAL, TEJA, PIZARRA, PA
 	set(v):
 		habitada = v
 		_rehacer()
+## Escena de su interior (`mundo/interiores/`). Vacío: la casa no se puede abrir; con una, la puerta ofrece «Entrar».
+@export_file("*.tscn") var interior := "":
+	set(v):
+		interior = v
+		_rehacer()
+## Condición de `Memoria` para poder entrar, como `lleva:llave-vieja`. Vacío: la puerta está siempre abierta.
+@export var llave := "":
+	set(v):
+		llave = v
+		if is_inside_tree():
+			_al_cambiar_memoria()
+## Qué se dice si falta la llave.
+@export var texto_cerrada := "Está cerrada con llave."
 
 var _st: SurfaceTool
 var _luz: SurfaceTool
 var _hay_luz := false
 var _cuerpo: StaticBody3D
 var _azar := RandomNumberGenerator.new()
+## Las medidas, puertas y ventanas del tipo actual: las mismas que usa el interior.
+var plano: PlanoCasa
 
 
 func _ready() -> void:
@@ -46,6 +61,7 @@ func construir() -> void:
 			remove_child(h)
 			h.queue_free()
 	_azar.seed = semilla
+	plano = PlanoCasa.de(tipo, semilla, habitada)
 	_st = SurfaceTool.new()
 	_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_luz = SurfaceTool.new()
@@ -66,6 +82,49 @@ func construir() -> void:
 	if _hay_luz:
 		_malla(_luz, "brillo")
 	add_child(_cuerpo, false, Node.INTERNAL_MODE_BACK)
+	if interior != "" and not Engine.is_editor_hint():
+		_acceso()
+
+
+## El botón de la puerta: «Entrar», o «Probar la puerta» mientras no se cumpla la condición de la llave.
+func _acceso() -> void:
+	var puerta: Dictionary = plano.puertas[0]
+	var n := Investigable.new()
+	n.set_meta("casa", true)
+	n.alcance = 2.0
+	n.altura = puerta.alto + 0.4
+	n.position = puerta.pie + Vector3(0, 0, 0.9)
+	n.usado.connect(_abrir.bind(n))
+	add_child(n, false, Node.INTERNAL_MODE_BACK)
+	_etiquetar(n)
+	if not Memoria.avisos.cambiado.is_connected(_al_cambiar_memoria):
+		Memoria.avisos.cambiado.connect(_al_cambiar_memoria)
+		Memoria.avisos.cargada.connect(_al_cambiar_memoria)
+
+
+func _al_cambiar_memoria(_clave := "", _valor: Variant = null) -> void:
+	for h in get_children(true):
+		if h is Investigable:
+			_etiquetar(h)
+
+
+func _etiquetar(n: Investigable) -> void:
+	n.accion = "Entrar" if _abierta() else "Probar la puerta"
+
+
+func _abierta() -> bool:
+	return llave == "" or Memoria.cumple(llave)
+
+
+## Al usar el botón: entra, o deja dicho (el Interactor lo enseña si hay líneas) que está cerrada.
+func _abrir(n: Investigable) -> void:
+	n.lineas = PackedStringArray()
+	if not _abierta():
+		n.lineas = PackedStringArray([texto_cerrada])
+	elif not ResourceLoader.exists(interior):
+		n.lineas = PackedStringArray(["Por dentro no se puede pasar todavía."])
+	else:
+		Viaje.entrar(self)
 
 
 func _malla(st: SurfaceTool, nombre: String) -> void:
@@ -82,30 +141,31 @@ func _malla(st: SurfaceTool, nombre: String) -> void:
 # --- Tipos
 
 func _piedra() -> void:
-	var muro := "#8d877c"
-	_base(Vector3(0, 0, 0), Vector2(5.6, 3.8))
-	_bloque(Vector3(0, 0.3, 0), Vector3(5.4, 2.5, 3.6), muro, Textura.SILLERIA)
-	_dos_aguas(Vector3(0, 2.8, 0), Vector2(5.4, 3.6), 1.7, "#4d5466", Textura.PIZARRA, muro, Textura.SILLERIA)
+	var sala: Dictionary = plano.estancias[0]
+	var ala: Dictionary = plano.estancias[1]
+	_zocalo_de(0)
+	_cuerpo_de(0)
+	_dos_aguas(_cm(sala.pie + Vector3(0, sala.tam.y, 0)), _cm2(Vector2(sala.tam.x, sala.tam.z)), sala.alto_techo, "#4d5466", Textura.PIZARRA, sala.muro, sala.textura, sala.de_frente)
 	# Ala que sale hacia delante.
-	_base(Vector3(1.6, 0, 2.6), Vector2(2.4, 2.0))
-	_bloque(Vector3(1.6, 0.3, 2.6), Vector3(2.2, 2.0, 1.8), muro, Textura.SILLERIA)
-	_dos_aguas(Vector3(1.6, 2.3, 2.4), Vector2(2.2, 2.2), 1.1, "#4d5466", Textura.PIZARRA, muro, Textura.SILLERIA, true)
-	_chimenea(Vector3(-2.0, 2.8, -0.4), 2.4, "#77716a")
-	_puerta(Vector3(-0.6, 0.3, 1.8), "#5b3f30")
-	_ventana(Vector3(-1.9, 1.6, 1.8), 0.0, habitada)
-	_ventana(Vector3(1.6, 1.3, 3.5), 0.0, false)
-	_ventana(Vector3(2.7, 1.6, -0.2), PI / 2, habitada)
+	_zocalo_de(1)
+	_cuerpo_de(1)
+	_dos_aguas(_cm(ala.pie + Vector3(0, ala.tam.y, -0.2)), _cm2(Vector2(ala.tam.x, 2.2)), ala.alto_techo, "#4d5466", Textura.PIZARRA, ala.muro, ala.textura, ala.de_frente)
+	_chimenea_de(0)
+	_puerta_de(0)
+	_ventana_de(0)
+	_ventana_de(1)
+	_ventana_de(2)
 	_lenia(Vector3(-3.2, 0, 0.2))
 
 
 func _entramado() -> void:
-	var cal := "#d8cbae"
+	var cal: String = plano.estancias[1].muro
 	var viga := "#4a3328"
-	_base(Vector3.ZERO, Vector2(4.6, 3.6))
-	_bloque(Vector3(0, 0.3, 0), Vector3(4.4, 2.0, 3.4), "#857d70", Textura.SILLERIA)
+	_zocalo_de(0)
+	_cuerpo_de(0)
 	# El piso de arriba vuela sobre el de abajo.
 	_caja(Vector3(0, 2.4, 0), Vector3(5.0, 0.22, 4.0), viga, Textura.TABLAS)
-	_caja(Vector3(0, 3.55, 0), Vector3(4.8, 2.1, 3.8), cal, Textura.CAL)
+	_cuerpo_de(1)
 	for x: float in [-2.38, -0.8, 0.8, 2.38]:
 		_caja(Vector3(x, 3.55, 1.92), Vector3(0.18, 2.1, 0.08), viga, Textura.LISA)
 	for x: float in [-1.6, 1.6]:
@@ -113,119 +173,174 @@ func _entramado() -> void:
 	for z: float in [-1.88, 0.0, 1.88]:
 		_caja(Vector3(2.42, 3.55, z), Vector3(0.08, 2.1, 0.18), viga, Textura.LISA)
 	_caja(Vector3(0, 4.62, 0), Vector3(5.0, 0.18, 4.0), viga, Textura.LISA)
-	_dos_aguas(Vector3(0, 4.7, 0), Vector2(4.8, 3.8), 2.1, "#9a4a36", Textura.TEJA, cal, Textura.CAL)
-	_chimenea(Vector3(1.5, 5.0, -0.9), 2.2, "#8a5446")
-	_puerta(Vector3(-0.9, 0.3, 1.7), "#3f5a4a")
-	_ventana(Vector3(1.0, 1.4, 1.7), 0.0, habitada)
-	_ventana(Vector3(-1.6, 3.55, 1.9), 0.0, false)
-	_ventana(Vector3(0.0, 3.55, 1.9), 0.0, habitada)
-	_ventana(Vector3(2.4, 3.55, -0.9), PI / 2, false)
+	var arriba: Dictionary = plano.estancias[1]
+	_dos_aguas(_cm(arriba.pie + Vector3(0, arriba.tam.y + 0.1, 0)), _cm2(Vector2(arriba.tam.x, arriba.tam.z)), arriba.alto_techo, "#9a4a36", Textura.TEJA, cal, arriba.textura)
+	_chimenea_de(0)
+	_puerta_de(0)
+	_ventana_de(0)
+	_ventana_de(1)
+	_ventana_de(2)
+	_ventana_de(3)
 
 
 func _troncos() -> void:
-	var madera := "#7a5238"
+	var cab: Dictionary = plano.estancias[0]
 	_base(Vector3(0, 0, 0.6), Vector2(5.4, 4.8))
-	_bloque(Vector3(0, 0.3, -0.3), Vector3(4.8, 2.2, 3.0), madera, Textura.TRONCOS)
+	_cuerpo_de(0)
 	for x: float in [-2.4, 2.4]:
 		for z: float in [-1.8, 1.2]:
 			_caja(Vector3(x, 1.4, z), Vector3(0.34, 2.2, 0.34), "#5e3e2c", Textura.TRONCOS)
-	_dos_aguas(Vector3(0, 2.5, -0.3), Vector2(4.8, 3.0), 1.9, "#5d5348", Textura.PIZARRA, madera, Textura.TABLAS)
+	_dos_aguas(_cm(cab.pie + Vector3(0, cab.tam.y, 0)), _cm2(Vector2(cab.tam.x, cab.tam.z)), cab.alto_techo, "#5d5348", Textura.PIZARRA, cab.muro, Textura.TABLAS)
 	# Porche con su tejadillo.
 	_caja(Vector3(0, 0.36, 2.0), Vector3(5.0, 0.14, 1.6), "#6d5240", Textura.TABLAS)
 	for x: float in [-2.3, -0.2, 2.3]:
 		_bloque(Vector3(x, 0.4, 2.65), Vector3(0.18, 1.8, 0.18), "#4f3628", Textura.LISA)
 	_caja(Vector3(0, 2.35, 2.05), Vector3(5.4, 0.14, 1.9), "#5d5348", Textura.PIZARRA, Vector3(0.22, 0, 0))
-	_chimenea(Vector3(-2.6, 0.3, -0.5), 4.6, "#77716a")
-	_puerta(Vector3(1.0, 0.4, 1.2), "#3d2a22")
-	_ventana(Vector3(-1.1, 1.5, 1.2), 0.0, habitada)
-	_ventana(Vector3(2.4, 1.5, -0.3), PI / 2, false)
+	_chimenea_de(0)
+	_puerta_de(0)
+	_ventana_de(0)
+	_ventana_de(1)
 
 
 func _encalada() -> void:
-	var cal := "#e2d9c4"
-	_base(Vector3.ZERO, Vector2(6.4, 3.4))
-	_bloque(Vector3(0, 0.3, 0), Vector3(6.2, 2.0, 3.2), cal, Textura.CAL)
+	var sala: Dictionary = plano.estancias[0]
+	var anexo: Dictionary = plano.estancias[1]
+	_zocalo_de(0)
+	_cuerpo_de(0)
 	_caja(Vector3(0, 0.55, 0), Vector3(6.28, 0.5, 3.28), "#5a6f96", Textura.CAL)
-	_cuatro_aguas(Vector3(0, 2.3, 0), Vector2(6.8, 3.8), 1.3, 3.0, "#b0603c", Textura.TEJA)
-	_base(Vector3(-2.2, 0, -2.4), Vector2(2.2, 1.8))
-	_bloque(Vector3(-2.2, 0.3, -2.4), Vector3(2.0, 1.6, 1.8), cal, Textura.CAL)
+	_cuatro_aguas(_cm(sala.pie + Vector3(0, sala.tam.y, 0)), Vector2(6.8, 3.8), sala.alto_techo, sala.cumbrera, "#b0603c", Textura.TEJA)
+	_zocalo_de(1, 0.0)
+	_cuerpo_de(1)
 	_caja(Vector3(-2.2, 2.0, -2.45), Vector3(2.4, 0.16, 2.2), "#b0603c", Textura.TEJA, Vector3(-0.28, 0, 0))
-	_chimenea(Vector3(1.8, 2.4, -0.4), 1.7, cal)
-	_puerta(Vector3(0.2, 0.3, 1.6), "#35618a")
-	_ventana(Vector3(-1.9, 1.4, 1.6), 0.0, habitada, "#35618a")
-	_ventana(Vector3(2.0, 1.4, 1.6), 0.0, false, "#35618a")
-	_ventana(Vector3(3.1, 1.4, 0.0), PI / 2, habitada, "#35618a")
+	_chimenea_de(0)
+	_puerta_de(0)
+	_ventana_de(0)
+	_ventana_de(1)
+	_ventana_de(2)
 	for x: float in [-1.0, 1.3, 2.8]:
 		_maceta(Vector3(x, 0.3, 1.9))
 
 
 func _torre() -> void:
-	var muro := "#93513f"
-	_base(Vector3.ZERO, Vector2(3.4, 3.4))
-	_bloque(Vector3(0, 0.3, 0), Vector3(3.2, 1.2, 3.2), "#807a70", Textura.SILLERIA)
-	_bloque(Vector3(0, 1.5, 0), Vector3(3.0, 4.4, 3.0), muro, Textura.LADRILLO)
+	var alto: Dictionary = plano.estancias[2]
+	_zocalo_de(0)
+	_cuerpo_de(0)
+	_cuerpo_de(1)
 	_caja(Vector3(0, 5.95, 0), Vector3(3.5, 0.2, 3.5), "#cbbd9e", Textura.SILLERIA)
-	_cuatro_aguas(Vector3(0, 6.05, 0), Vector2(3.6, 3.6), 2.6, 0.0, "#3f4658", Textura.PIZARRA)
-	_puerta(Vector3(0, 0.3, 1.6), "#3d2a22")
-	_ventana(Vector3(0.0, 3.0, 1.5), 0.0, false)
-	_ventana(Vector3(0.0, 4.8, 1.5), 0.0, habitada)
-	_ventana(Vector3(1.5, 3.8, 0.0), PI / 2, false)
+	_cuatro_aguas(Vector3(0, 6.05, 0), Vector2(3.6, 3.6), alto.alto_techo, alto.cumbrera, "#3f4658", Textura.PIZARRA)
+	_puerta_de(0)
+	_ventana_de(0)
+	_ventana_de(1)
+	_ventana_de(2)
 
 
 func _paja() -> void:
-	var barro := "#b08a66"
-	_base(Vector3.ZERO, Vector2(4.4, 3.6))
-	_bloque(Vector3(0, 0.3, 0), Vector3(4.2, 1.6, 3.4), barro, Textura.CAL)
+	var choza: Dictionary = plano.estancias[0]
+	_zocalo_de(0)
+	_cuerpo_de(0)
 	for x: float in [-2.1, 2.1]:
 		for z: float in [-1.7, 1.7]:
 			_caja(Vector3(x, 1.1, z), Vector3(0.24, 1.7, 0.24), "#5e4330", Textura.LISA)
 	# Dos faldones gruesos, uno sobre otro.
-	_cuatro_aguas(Vector3(0, 1.75, 0), Vector2(5.6, 4.8), 1.7, 1.8, "#b39352", Textura.PAJA)
+	_cuatro_aguas(Vector3(0, 1.75, 0), Vector2(5.6, 4.8), choza.alto_techo, choza.cumbrera, "#b39352", Textura.PAJA)
 	_cuatro_aguas(Vector3(0, 2.75, 0), Vector2(3.9, 3.0), 1.45, 1.6, "#a38346", Textura.PAJA)
 	_caja(Vector3(0, 4.22, 0), Vector3(1.9, 0.2, 0.3), "#7d6436", Textura.PAJA)
-	_puerta(Vector3(-0.7, 0.3, 1.7), "#4a3426", 1.35)
-	_ventana(Vector3(1.0, 1.15, 1.7), 0.0, habitada)
+	_puerta_de(0)
+	_ventana_de(0)
 	_lenia(Vector3(2.7, 0, -0.4))
 
 
 func _granero() -> void:
-	var tabla := "#8a3f34"
+	var tabla: String = plano.estancias[0].muro
 	var teja := "#4a4440"
-	_base(Vector3.ZERO, Vector2(4.8, 5.4))
-	_bloque(Vector3(0, 0.3, 0), Vector3(4.6, 2.6, 5.2), tabla, Textura.TABLAS)
+	var nave: Dictionary = plano.estancias[0]
+	var pajar: Dictionary = plano.estancias[1]
+	var puerta: Dictionary = plano.puertas[0]
+	_zocalo_de(0)
+	_cuerpo_de(0)
 	# Tejado quebrado, visto desde la fachada.
-	var perfil: Array[Vector2] = [Vector2(-2.6, 2.8), Vector2(-1.7, 4.3), Vector2(0, 5.0), Vector2(1.7, 4.3), Vector2(2.6, 2.8)]
+	var perfil: Array[Vector2] = pajar.perfil
+	var zt := _m(nave.tam.z / 2 + 0.3)
 	for i in 4:
 		var a := perfil[i]
 		var b := perfil[i + 1]
-		_cuad(Vector3(a.x, a.y, 2.9), Vector3(b.x, b.y, 2.9), Vector3(b.x, b.y, -2.9), Vector3(a.x, a.y, -2.9), teja, Textura.PIZARRA)
-	for z: float in [2.6, -2.6]:
+		_cuad(Vector3(a.x, a.y, zt), Vector3(b.x, b.y, zt), Vector3(b.x, b.y, -zt), Vector3(a.x, a.y, -zt), teja, Textura.PIZARRA)
+	for z: float in [nave.tam.z / 2, -nave.tam.z / 2]:
 		for i in range(1, 3 + 1):
 			var c := [perfil[0], perfil[i], perfil[i + 1]]
 			if z < 0.0:
 				c.reverse()
 			_tri(Vector3(c[0].x, c[0].y, z), Vector3(c[1].x, c[1].y, z), Vector3(c[2].x, c[2].y, z), tabla, Textura.TABLAS)
-	for x: float in [-0.75, 0.75]:
-		_caja(Vector3(x, 1.4, 2.64), Vector3(1.4, 2.2, 0.08), "#6b3029", Textura.TABLAS)
-		_caja(Vector3(x, 1.4, 2.7), Vector3(0.14, 2.5, 0.05), "#d8cbae", Textura.LISA, Vector3(0, 0, 0.55 * signf(x)))
-	_caja(Vector3(0, 2.6, 2.68), Vector3(3.2, 0.14, 0.08), "#d8cbae", Textura.LISA)
-	_ventana(Vector3(0, 3.6, 2.6), 0.0, habitada)
+	# Portón doble: dos hojas y un dintel.
+	var hoja := _m(puerta.ancho / 2 - 0.05)
+	var cy := _m(puerta.pie.y + puerta.alto / 2)
+	var fz := _m(puerta.pie.z + 0.04)
+	for x: float in [-_m(hoja / 2 + 0.05), _m(hoja / 2 + 0.05)]:
+		_caja(Vector3(x, cy, fz), Vector3(hoja, puerta.alto, 0.08), puerta.color, Textura.TABLAS)
+		_caja(Vector3(x, cy, _m(fz + 0.06)), Vector3(0.14, _m(puerta.alto + 0.3), 0.05), "#d8cbae", Textura.LISA, Vector3(0, 0, 0.55 * signf(x)))
+	_caja(Vector3(0, _m(puerta.pie.y + puerta.alto + 0.1), _m(fz + 0.04)), Vector3(_m(puerta.ancho + 0.3), 0.14, 0.08), "#d8cbae", Textura.LISA)
+	_ventana_de(0)
 	_lenia(Vector3(-3.0, 0, 1.0))
 
 
 func _horreo() -> void:
-	var tabla := "#8b6a48"
+	var troje: Dictionary = plano.estancias[0]
 	for x: float in [-1.9, 0.0, 1.9]:
 		for z: float in [-0.9, 0.9]:
 			_bloque(Vector3(x, -0.6, z), Vector3(0.34, 1.9, 0.34), "#8d877c", Textura.SILLERIA)
 			_caja(Vector3(x, 1.38, z), Vector3(0.8, 0.16, 0.8), "#a59e90", Textura.SILLERIA)
-	_bloque(Vector3(0, 1.45, 0), Vector3(4.6, 1.7, 2.4), tabla, Textura.TABLAS)
-	_dos_aguas(Vector3(0, 3.15, 0), Vector2(4.6, 2.4), 1.2, "#a4563a", Textura.TEJA, tabla, Textura.TABLAS)
-	_puerta(Vector3(0, 1.45, 1.2), "#4a3426", 1.4)
-	_ventana(Vector3(-1.4, 2.35, 1.2), 0.0, habitada)
+	_cuerpo_de(0)
+	_dos_aguas(_cm(troje.pie + Vector3(0, troje.tam.y, 0)), _cm2(Vector2(troje.tam.x, troje.tam.z)), troje.alto_techo, "#a4563a", Textura.TEJA, troje.muro, troje.textura)
+	_puerta_de(0)
+	_ventana_de(0)
 	for i in 4:
 		_caja(Vector3(0, 0.15 + i * 0.34, 2.6 - i * 0.36), Vector3(1.1, 0.22, 0.4), "#8d877c", Textura.SILLERIA)
 	_choque(Vector3(0, 1.0, 0.2), Vector3(4.6, 2.0, 2.8))
+
+
+# --- Del plano
+
+## Redondea a centímetros: lo que sale de sumar medidas del plano cae en el mismo número que escrito a mano.
+func _cm(v: Vector3) -> Vector3:
+	return Vector3(snappedf(v.x, 0.01), snappedf(v.y, 0.01), snappedf(v.z, 0.01))
+
+
+func _m(x: float) -> float:
+	return snappedf(x, 0.01)
+
+
+func _cm2(v: Vector2) -> Vector2:
+	return Vector2(snappedf(v.x, 0.01), snappedf(v.y, 0.01))
+
+
+## Zócalo de piedra de un sólido, un poco más grande (`sobra` es lo que sobresale de fondo).
+func _zocalo_de(i: int, sobra := 0.2) -> void:
+	var c: Dictionary = plano.cuerpos[i]
+	_base(Vector3(c.pie.x, 0, c.pie.z), _cm2(Vector2(c.tam.x + 0.2, c.tam.z + sobra)))
+
+
+## El sólido `i` del plano; si es de muro, también corta el paso.
+func _cuerpo_de(i: int) -> void:
+	var c: Dictionary = plano.cuerpos[i]
+	if c.choca:
+		_bloque(c.pie, c.tam, c.color, c.textura)
+	else:
+		_caja(c.pie + Vector3(0, c.tam.y / 2, 0), c.tam, c.color, c.textura)
+
+
+func _puerta_de(i: int) -> void:
+	var d: Dictionary = plano.puertas[i]
+	_puerta(d.pie, d.color, d.alto, d.ancho)
+
+
+func _ventana_de(i: int) -> void:
+	var v: Dictionary = plano.ventanas[i]
+	_ventana(v.centro, v.giro, v.encendida, v.hojas)
+
+
+func _chimenea_de(i: int) -> void:
+	var c: Dictionary = plano.chimeneas[i]
+	_chimenea(c.pie, c.alto, c.color)
 
 
 # --- Piezas
@@ -250,15 +365,15 @@ func _choque(c: Vector3, tam: Vector3) -> void:
 	_cuerpo.add_child(n)
 
 
-func _puerta(pie: Vector3, color: String, alto := 1.7) -> void:
-	_caja(pie + Vector3(0, alto / 2, 0.03), Vector3(1.15, alto + 0.16, 0.08), "#cbbd9e", Textura.SILLERIA)
-	_caja(pie + Vector3(0, alto / 2 - 0.04, 0.09), Vector3(0.9, alto - 0.04, 0.08), color, Textura.TABLAS)
+func _puerta(pie: Vector3, color: String, alto: float, ancho: float) -> void:
+	_caja(pie + Vector3(0, alto / 2, 0.03), Vector3(ancho, alto + 0.16, 0.08), "#cbbd9e", Textura.SILLERIA)
+	_caja(pie + Vector3(0, alto / 2 - 0.04, 0.09), Vector3(ancho - 0.25, alto - 0.04, 0.08), color, Textura.TABLAS)
 	_caja(pie + Vector3(0.26, alto / 2, 0.16), Vector3(0.1, 0.1, 0.08), "#d9b25a", Textura.LISA)
-	_caja(pie + Vector3(0, -0.12, 0.34), Vector3(1.3, 0.18, 0.6), "#8d877c", Textura.SILLERIA)
+	_caja(pie + Vector3(0, -0.12, 0.34), Vector3(ancho + 0.15, 0.18, 0.6), "#8d877c", Textura.SILLERIA)
 
 
 ## `c` está sobre el muro; `giro` es hacia dónde mira.
-func _ventana(c: Vector3, giro: float, encendida: bool, hojas := "#4f6650") -> void:
+func _ventana(c: Vector3, giro: float, encendida: bool, hojas: String) -> void:
 	var b := Basis(Vector3.UP, giro)
 	_caja(c + b * Vector3(0, 0, 0.03), Vector3(0.95, 0.95, 0.08), "#cbbd9e", Textura.LISA, Vector3(0, giro, 0))
 	if encendida:
@@ -331,22 +446,12 @@ func _caja(c: Vector3, tam: Vector3, color: String, textura: int, giro := Vector
 
 
 func _prisma(st: SurfaceTool, c: Vector3, tam: Vector3, color: Color, b: Basis) -> void:
-	var h := tam / 2
-	var v: Array[Vector3] = []
-	for i in 8:
-		v.append(c + b * Vector3(h.x if i & 1 else -h.x, h.y if i & 2 else -h.y, h.z if i & 4 else -h.z))
-	if st == _luz:
-		color = color.srgb_to_linear()
-	for f: Array in [[4, 5, 7, 6], [1, 0, 2, 3], [5, 1, 3, 7], [0, 4, 6, 2], [6, 7, 3, 2], [0, 1, 5, 4]]:
-		_poner(st, [v[f[0]], v[f[1]], v[f[2]]], color)
-		_poner(st, [v[f[0]], v[f[2]], v[f[3]]], color)
+	Geometria.prisma(st, c, tam, color, b, st == _luz)
 
 
 ## Color en lineal, con la textura escondida en el alfa.
 func _color(hex: String, textura: int) -> Color:
-	var c := Color(hex).srgb_to_linear()
-	c.a = 1.0 if textura == Textura.LISA else textura / 16.0
-	return c
+	return Geometria.color(hex, textura)
 
 
 ## Vértices en sentido contrario a las agujas del reloj, vistos desde fuera.
@@ -361,9 +466,4 @@ func _cuad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, color: String, textur
 
 
 func _poner(st: SurfaceTool, p: Array, color: Color) -> void:
-	var n: Vector3 = (p[1] - p[0]).cross(p[2] - p[0]).normalized()
-	# Godot toma como cara delantera la que gira con las agujas del reloj.
-	for i: int in [0, 2, 1]:
-		st.set_normal(n)
-		st.set_color(color)
-		st.add_vertex(p[i])
+	Geometria.poner(st, p, color)

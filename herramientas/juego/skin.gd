@@ -21,7 +21,7 @@ func _hacer(pedido: Dictionary, dir: String) -> void:
 			if x.valor < SkinUI.CONTRASTE_MINIMO:
 				print("> ✗ %s: la letra «%s» sobre «%s» tiene %.1f:1 de contraste; el mínimo es %d:1" % [s, x.letra, x.caja, x.valor, int(SkinUI.CONTRASTE_MINIMO)])
 				fallos += 1
-		for p: String in pedido.pantallas if not pedido.pantallas.is_empty() else ["muestra", "pausa"]:
+		for p: String in pedido.pantallas if not pedido.pantallas.is_empty() else ["muestra", "pausa", "partidas", "bolsa"]:
 			if not Pantalla.PANTALLAS.has(p):
 				print("> ✗ no existe la pantalla %s. Hay: %s" % [p, ", ".join(Pantalla.PANTALLAS.keys())])
 				fallos += 1

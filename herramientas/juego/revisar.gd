@@ -28,9 +28,13 @@ func _hacer() -> void:
 		_guiones("res://addons")
 		_guiones("res://interfaz")
 		_estilos()
+		_dialogos()
 		for f in DirAccess.get_files_at("res://mundo"):
 			if f.get_extension() == "tscn":
 				escenas.append(f.get_basename())
+		for f in DirAccess.get_files_at("res://mundo/interiores"):
+			if f.get_extension() == "tscn":
+				escenas.append("interiores/" + f.get_basename())
 	for e: String in escenas:
 		await _escena(e)
 	print("> FIN")
@@ -51,6 +55,21 @@ func _estilos() -> void:
 	for f in DirAccess.get_files_at("res://estilos"):
 		if f.get_extension() == "json" and Estilo.interpretar(FileAccess.get_file_as_string("res://estilos/" + f)) == null:
 			_mal("estilos/%s no es un estilo" % f)
+
+
+## Que todos los diálogos de personajes/*/dialogos estén bien escritos; los avisos se dicen pero no fallan.
+func _dialogos() -> void:
+	var n := 0
+	for quien in Personaje.todos():
+		for archivo in Dialogo.lista(quien):
+			n += 1
+			var r := Dialogo.errores_de(Dialogo.ruta_de(quien, archivo))
+			for t in r:
+				if Dialogo.hay_errores(PackedStringArray([t])):
+					_mal("personajes/%s/dialogos/%s.json: %s" % [quien, archivo, t])
+				else:
+					print("> personajes/%s/dialogos/%s.json: %s" % [quien, archivo, t])
+	print("> %d diálogos revisados" % n)
 
 
 func _escena(nombre: String) -> void:

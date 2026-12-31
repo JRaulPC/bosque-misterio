@@ -20,8 +20,11 @@ El mundo es el anfitrión y cada mecánica se le enchufa. Así se pueden añadir
 | Cómo se modela una persona | Desde un cuerpo humano ya modelado (datos libres de MakeHuman, CC0) que se deforma por sexo, edad, peso, músculo y rasgos; la ropa y el pelo salen de su superficie (`taller/humano.js`) | Propuesto |
 | Estilo | Se busca en el laboratorio y se guarda en `estilos/` | Acordado |
 | Personajes y elementos | Se generan desde imágenes o descripciones: Claude escribe una receta y un constructor hace el modelo | Acordado |
-| Zoom | Quien juega acerca y aleja la cámara, entre un mínimo y un máximo | Acordado |
-| Ángulo de cámara | Isométrico y fijo al jugar, con cada lugar compuesto como un cuadro | Propuesto |
+| Zoom | Quien juega acerca y aleja la cámara, entre un mínimo y un máximo (de 4 a 18 m de alto; el máximo era 28 y Raúl pidió menos) | Acordado |
+| Ángulo de cámara | Isométrico, y quien juega puede girarlo alrededor del personaje (lo pidió Raúl) | Acordado |
+| Ritmo de los personajes | Animación fluida en todos los estilos; solo el viento y el agua van a los cuadros del estilo | Propuesto |
+| Velocidad | 1,5 m/s al caminar y 3,3 al correr | Acordado |
+| Menú y bolsa | Pausa con Esc, tres partidas y bolsa con I; el juego se para mientras están abiertos | Propuesto |
 | Cutscenes, primera persona y recuadros con escenas | Dentro del juego: la cámara se sale de la isométrica solo mientras dura la cutscene o en primera persona, y un recuadro puede enseñar otra escena o un punto del mundo. Una cutscene puede enseñar imágenes y vídeos, a pantalla completa o en un sitio (lo pidió Raúl) | Acordado |
 | Tecla de primera persona | P, o pulsar el stick derecho del mando | Propuesto |
 | Destino | PC primero | Propuesto |
@@ -40,6 +43,7 @@ El mundo es el anfitrión y cada mecánica se le enchufa. Así se pueden añadir
 | Qué guarda un mapa | Lo de [Mapas](#mapas) | Acordado |
 | Casas | Construidas en Godot por tipo y semilla (`nucleo/casa.gd`), con texturas pixeladas y más nítidas que el resto del decorado. Lo demás sigue en aerógrafo | Acordado |
 | Interiores de las casas | En una escena aparte, algo más grandes que por fuera, con la misma forma, puertas, ventanas y materiales: exterior e interior leen el mismo plano | Acordado |
+| Estilo de los objetos | El del armario de muestra: madera vieja y medidas reales, silueta clara, molduras, herrajes y desgaste; se abre y tiene cosas dentro | Acordado |
 | Memoria del mundo | Una sola, para diálogos, objetos y puertas, y se guarda en la partida | Acordado |
 | Personaje y pistas | Más nítidos que el resto, para que se lean y guíen la mirada | Acordado |
 | Estilo general | Pintado con aerógrafo: bordes difuminados, grano de tela y formas menos poligonales, en personajes y mundo. Sustituye a Noche pintada; los objetos se definen después | Descartado: Raúl prescinde de esa versión del aerógrafo |

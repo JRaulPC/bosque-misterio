@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://nucleo/interior.gd" id="interior"]
+[ext_resource type="Script" path="res://nucleo/interactor.gd" id="interactor"]
+[ext_resource type="Script" path="res://nucleo/vineta.gd" id="vineta"]
+[ext_resource type="Script" path="res://nucleo/caminante.gd" id="2"]
+[ext_resource type="PackedScene" path="res://personajes/marga/modelo.glb" id="3"]
+[ext_resource type="Script" path="res://nucleo/pintor.gd" id="4"]
+[ext_resource type="Script" path="res://nucleo/probador.gd" id="5"]
+[ext_resource type="Script" path="res://nucleo/primera_persona.gd" id="primera"]
+
+[sub_resource type="CylinderShape3D" id="cuerpo"]
+height = 1.6
+radius = 0.28
+
+[node name="Interior" type="Node3D" node_paths=PackedStringArray("caminante")]
+script = ExtResource("interior")
+tipo = 6
+semilla = 1
+caminante = NodePath("Caminante")
+
+[node name="Muebles" type="Node3D" parent="."]
+
+[node name="Caminante" type="CharacterBody3D" parent="." groups=["destacado"] node_paths=PackedStringArray("modelo")]
+script = ExtResource("2")
+modelo = NodePath("Modelo")
+
+[node name="Modelo" parent="Caminante" instance=ExtResource("3")]
+
+[node name="Cuerpo" type="CollisionShape3D" parent="Caminante"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("cuerpo")
+
+[node name="Pintor" type="Node" parent="." node_paths=PackedStringArray("seguir")]
+script = ExtResource("4")
+seguir = NodePath("../Caminante")
+
+[node name="Probador" type="CanvasLayer" parent="." node_paths=PackedStringArray("pintor", "caminante")]
+script = ExtResource("5")
+pintor = NodePath("../Pintor")
+caminante = NodePath("../Caminante")
+
+[node name="Interactor" type="CanvasLayer" parent="." node_paths=PackedStringArray("caminante")]
+script = ExtResource("interactor")
+caminante = NodePath("../Caminante")
+
+[node name="Vineta" type="CanvasLayer" parent="."]
+script = ExtResource("vineta")
+
+[node name="PrimeraPersona" type="Node" parent="."]
+script = ExtResource("primera")

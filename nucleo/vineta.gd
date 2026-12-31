@@ -5,6 +5,8 @@ extends CanvasLayer
 ## Se construye por código; basta un nodo en la escena.
 
 signal cerrada
+## Ha acabado de escribirse una línea (la conversación espera a la última para sacar las respuestas).
+signal escrita
 
 const FUENTE := "res://assets/fuentes/Fraunces.ttf"
 const FUENTE_CURSIVA := "res://assets/fuentes/Fraunces-Italic.ttf"
@@ -31,6 +33,9 @@ var tecla := "F":
 		tecla = v
 		if _marca:
 			_marca.text = tecla + " »"
+
+## Verdadero: el rectángulo usa siempre el ancho máximo, para que debajo de él quepan las respuestas.
+var ancho_completo := false
 
 var fuente: Font
 var fuente_nombre: Font
@@ -127,6 +132,21 @@ func abierta() -> bool:
 	return _abierta
 
 
+## Se está escribiendo la línea de ahora.
+func escribiendo() -> bool:
+	return _escribiendo
+
+
+## La línea de ahora es la última.
+func en_ultima() -> bool:
+	return _indice + 1 >= _lineas.size()
+
+
+## El rectángulo amarillo, en píxeles de ventana.
+func marco() -> Rect2:
+	return Rect2(_placa.position, _placa.size)
+
+
 func _process(delta: float) -> void:
 	if not _escribiendo:
 		return
@@ -152,6 +172,7 @@ func _mostrar_linea() -> void:
 func _acabar_de_escribir() -> void:
 	_escribiendo = false
 	_hablar("quieto")
+	escrita.emit()
 
 
 func _hablar(animacion: String) -> void:
@@ -355,7 +376,7 @@ func _colocar() -> void:
 	_marca.add_theme_font_size_override("font_size", roundi(NOMBRE * k))
 	# El tamaño sale de todas las líneas de la conversación, para que el rectángulo no salte al pasar de una a otra.
 	var maximo := _largo(MUESTRA, fs)
-	var ancho := _largo(MUESTRA_MINIMA, fs)
+	var ancho := maximo if ancho_completo else _largo(MUESTRA_MINIMA, fs)
 	for linea in _lineas:
 		ancho = clampf(_largo(linea, fs), ancho, maximo)
 	_renglones = 1

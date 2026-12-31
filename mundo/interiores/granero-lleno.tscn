@@ -1,0 +1,180 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://nucleo/interior.gd" id="interior"]
+[ext_resource type="Script" path="res://nucleo/interactor.gd" id="interactor"]
+[ext_resource type="Script" path="res://nucleo/vineta.gd" id="vineta"]
+[ext_resource type="Script" path="res://nucleo/caminante.gd" id="2"]
+[ext_resource type="PackedScene" path="res://personajes/marga/modelo.glb" id="3"]
+[ext_resource type="Script" path="res://nucleo/pintor.gd" id="4"]
+[ext_resource type="Script" path="res://nucleo/probador.gd" id="5"]
+[ext_resource type="Script" path="res://nucleo/primera_persona.gd" id="primera"]
+[ext_resource type="PackedScene" path="res://assets/modelos/barril.glb" id="m_barril"]
+[ext_resource type="PackedScene" path="res://assets/modelos/saco.glb" id="m_saco"]
+[ext_resource type="PackedScene" path="res://assets/modelos/heno.glb" id="m_heno"]
+[ext_resource type="PackedScene" path="res://assets/modelos/aperos.glb" id="m_aperos"]
+[ext_resource type="PackedScene" path="res://assets/modelos/banco.glb" id="m_banco"]
+[ext_resource type="PackedScene" path="res://assets/modelos/quinque.glb" id="m_quinque"]
+[ext_resource type="PackedScene" path="res://assets/modelos/arcon.glb" id="m_arcon"]
+[ext_resource type="PackedScene" path="res://assets/modelos/libro.glb" id="m_libro"]
+[ext_resource type="Script" path="res://nucleo/cosas/encendible.gd" id="enc"]
+[ext_resource type="Script" path="res://nucleo/investigable.gd" id="inv"]
+
+[sub_resource type="CylinderShape3D" id="cuerpo"]
+height = 1.6
+radius = 0.28
+
+[node name="Interior" type="Node3D" node_paths=PackedStringArray("caminante")]
+script = ExtResource("interior")
+tipo = 6
+semilla = 1
+caminante = NodePath("Caminante")
+
+[node name="Muebles" type="Node3D" parent="."]
+
+[node name="AperosA" parent="Muebles" instance=ExtResource("m_aperos")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0.2, 0, -3.88)
+
+[node name="AperosB" parent="Muebles" instance=ExtResource("m_aperos")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 2.1, 0, -3.88)
+
+[node name="Banco" parent="Muebles" instance=ExtResource("m_banco")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -0.9, 0, -3.68)
+
+[node name="Quinque" parent="Muebles" groups=["destacado"] instance=ExtResource("m_quinque")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -0.9, 0.5, -3.68)
+
+[node name="Encendible" type="Node3D" parent="Muebles/Quinque"]
+script = ExtResource("enc")
+altura = 0.6
+alcance = 2.4
+
+[node name="BarrilE" parent="Muebles" instance=ExtResource("m_barril")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 1.2, 0, -3.55)
+
+[node name="BarrilA" parent="Muebles" instance=ExtResource("m_barril")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 3.0, 0, -3.5)
+
+[node name="BarrilB" parent="Muebles" instance=ExtResource("m_barril")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 2.4, 0, -3.1)
+
+[node name="SacoA" parent="Muebles" instance=ExtResource("m_saco")]
+transform = Transform3D(0.8192, 0, -0.5736, 0, 1, 0, 0.5736, 0, 0.8192, 3.05, 0, -2.6)
+
+[node name="HenoE1" parent="Muebles" instance=ExtResource("m_heno")]
+transform = Transform3D(0.0000, 0, 1.0000, 0, 1, 0, -1.0000, 0, 0.0000, 3.04, 0, -1.7)
+
+[node name="HenoE2" parent="Muebles" instance=ExtResource("m_heno")]
+transform = Transform3D(0.0000, 0, 1.0000, 0, 1, 0, -1.0000, 0, 0.0000, 3.04, 0, -0.9)
+
+[node name="HenoE3" parent="Muebles" instance=ExtResource("m_heno")]
+transform = Transform3D(0.1736, 0, 0.9848, 0, 1, 0, -0.9848, 0, 0.1736, 3.0, 0.45, -1.3)
+
+[node name="Arcon" parent="Muebles" instance=ExtResource("m_arcon")]
+transform = Transform3D(0.0000, 0, -1.0000, 0, 1, 0, 1.0000, 0, 0.0000, 3.05, 0, 1.0)
+
+[node name="BarrilC" parent="Muebles" instance=ExtResource("m_barril")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -3.0, 0, 3.4)
+
+[node name="SacoB" parent="Muebles" instance=ExtResource("m_saco")]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, -2.4, 0, 3.5)
+
+[node name="SacoC" parent="Muebles" instance=ExtResource("m_saco")]
+transform = Transform3D(0.9397, 0, -0.3420, 0, 1, 0, 0.3420, 0, 0.9397, -1.95, 0, 3.55)
+
+[node name="HenoS" parent="Muebles" instance=ExtResource("m_heno")]
+transform = Transform3D(-1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, -1.0000, 2.7, 0, 3.45)
+
+[node name="BarrilD" parent="Muebles" instance=ExtResource("m_barril")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 3.05, 0, 2.7)
+
+[node name="HenoSuelto1" parent="Muebles" groups=["pasable"] instance=ExtResource("m_heno")]
+transform = Transform3D(0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, 0.9063, 0.7, 0, 1.3)
+
+[node name="HenoSuelto2" parent="Muebles" groups=["pasable"] instance=ExtResource("m_heno")]
+transform = Transform3D(0.7660, 0, -0.6428, 0, 1, 0, 0.6428, 0, 0.7660, 2.0, 0, 2.3)
+
+[node name="BancoCentro" parent="Muebles" instance=ExtResource("m_banco")]
+transform = Transform3D(0.0000, 0, 1.0000, 0, 1, 0, -1.0000, 0, 0.0000, 1.0, 0, -0.6)
+
+[node name="SacoD" parent="Muebles" instance=ExtResource("m_saco")]
+transform = Transform3D(-0.9397, 0, 0.3420, 0, 1, 0, -0.3420, 0, -0.9397, 0.1, 0, -1.3)
+
+[node name="PajarHeno1" parent="Muebles" instance=ExtResource("m_heno")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 2.6, 3.9, -3.4)
+
+[node name="PajarHeno2" parent="Muebles" instance=ExtResource("m_heno")]
+transform = Transform3D(0.0000, 0, 1.0000, 0, 1, 0, -1.0000, 0, 0.0000, 3.04, 3.9, -2.5)
+
+[node name="PajarHeno3" parent="Muebles" instance=ExtResource("m_heno")]
+transform = Transform3D(0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, 0.9063, 2.9, 4.35, -3.2)
+
+[node name="PajarHeno4" parent="Muebles" instance=ExtResource("m_heno")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0.2, 3.9, -3.5)
+
+[node name="Cuaderno" parent="Muebles" groups=["destacado"] instance=ExtResource("m_libro")]
+transform = Transform3D(0.8660, 0, 0.5000, 0, 1, 0, -0.5000, 0, 0.8660, 0.1, 4.35, -3.45)
+
+[node name="Investigable" type="Node3D" parent="Muebles/Cuaderno"]
+script = ExtResource("inv")
+lineas = PackedStringArray("Un cuaderno de cuentas, medio hundido en el heno.", "Las últimas hojas están arrancadas.")
+altura = 0.3
+alcance = 2.0
+
+[node name="PajarHeno5" parent="Muebles" instance=ExtResource("m_heno")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -1.0, 3.9, -3.4)
+
+[node name="PajarHeno7" parent="Muebles" instance=ExtResource("m_heno")]
+transform = Transform3D(0.0000, 0, 1.0000, 0, 1, 0, -1.0000, 0, 0.0000, 3.04, 3.9, -1.4)
+
+[node name="PajarHeno8" parent="Muebles" instance=ExtResource("m_heno")]
+transform = Transform3D(0.0000, 0, 1.0000, 0, 1, 0, -1.0000, 0, 0.0000, 3.04, 3.9, -0.6)
+
+[node name="PajarHeno9" parent="Muebles" instance=ExtResource("m_heno")]
+transform = Transform3D(0.3420, 0, 0.9397, 0, 1, 0, -0.9397, 0, 0.3420, 3.0, 4.35, -1.0)
+
+[node name="PajarHeno6" parent="Muebles" instance=ExtResource("m_heno")]
+transform = Transform3D(-1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, -1.0000, 1.0, 3.9, 3.4)
+
+[node name="PajarSuelto1" parent="Muebles" groups=["pasable"] instance=ExtResource("m_heno")]
+transform = Transform3D(0.8660, 0, 0.5000, 0, 1, 0, -0.5000, 0, 0.8660, 0.6, 3.9, -0.8)
+
+[node name="PajarSuelto2" parent="Muebles" groups=["pasable"] instance=ExtResource("m_heno")]
+transform = Transform3D(0.9397, 0, -0.3420, 0, 1, 0, 0.3420, 0, 0.9397, 1.7, 3.9, 0.6)
+
+[node name="PajarSaco" parent="Muebles" instance=ExtResource("m_saco")]
+transform = Transform3D(0.9397, 0, 0.3420, 0, 1, 0, -0.3420, 0, 0.9397, -2.9, 3.9, 3.4)
+
+[node name="PajarBarril" parent="Muebles" instance=ExtResource("m_barril")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -0.3, 3.9, 3.45)
+
+[node name="PajarSaco2" parent="Muebles" instance=ExtResource("m_saco")]
+transform = Transform3D(0.9848, 0, -0.1736, 0, 1, 0, 0.1736, 0, 0.9848, 2.9, 3.9, 3.3)
+
+[node name="Caminante" type="CharacterBody3D" parent="." groups=["destacado"] node_paths=PackedStringArray("modelo")]
+script = ExtResource("2")
+modelo = NodePath("Modelo")
+
+[node name="Modelo" parent="Caminante" instance=ExtResource("3")]
+
+[node name="Cuerpo" type="CollisionShape3D" parent="Caminante"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("cuerpo")
+
+[node name="Pintor" type="Node" parent="." node_paths=PackedStringArray("seguir")]
+script = ExtResource("4")
+seguir = NodePath("../Caminante")
+
+[node name="Probador" type="CanvasLayer" parent="." node_paths=PackedStringArray("pintor", "caminante")]
+script = ExtResource("5")
+pintor = NodePath("../Pintor")
+caminante = NodePath("../Caminante")
+
+[node name="Interactor" type="CanvasLayer" parent="." node_paths=PackedStringArray("caminante")]
+script = ExtResource("interactor")
+caminante = NodePath("../Caminante")
+
+[node name="Vineta" type="CanvasLayer" parent="."]
+script = ExtResource("vineta")
+
+[node name="PrimeraPersona" type="Node" parent="."]
+script = ExtResource("primera")
