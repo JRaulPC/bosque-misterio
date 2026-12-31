@@ -34,6 +34,35 @@ aside.suelta{outline:4px dashed var(--tinta);outline-offset:-8px}
 label.t{display:block;margin-bottom:4px}
 @media(max-width:760px){#ficha{left:8px;top:8px;padding:6px 10px}#ficha h2{font-size:20px}#ficha p{display:none}#barra{right:0;flex-wrap:nowrap;overflow-x:auto;padding-right:8px}#barra button,#anims{flex:none;flex-wrap:nowrap}}
 .dentro .suelta-sola{display:none}
+body.editando .noed{display:none!important}
+#editor{display:block}
+#editor .ed-intro{margin:10px 0}
+#editor .ed-sec{border-top:2px solid var(--linea)}
+#editor .ed-ayuda{border:0}
+#editor .ed-ayuda summary{font-size:15px}
+#editor .ed-archivo{margin:6px 0}
+#editor .ed-archivo output{display:block;font:14px ui-monospace,monospace;color:var(--tinta);overflow-wrap:anywhere}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.trio .n{display:grid;gap:2px;font-size:14px;color:var(--suave)}
+.trio input{width:100%;min-height:40px;padding:4px 6px;border:2px solid var(--linea);border-radius:4px;background:var(--hondo);color:var(--tinta);font:16px inherit}
+.tit{font-weight:700;margin:10px 0 4px}
+#ed-lista{display:grid;gap:4px;max-height:250px;overflow:auto;padding:2px;margin-bottom:8px}
+#ed-lista .pieza{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:center;text-align:left;min-height:36px;padding:2px 8px}
+#ed-lista .pieza i{width:20px;height:20px;border-radius:3px;border:1px solid var(--tinta)}
+#ed-lista .grupo{font-size:14px;color:var(--suave);margin-top:6px}
+#ed-partes{display:grid;gap:4px;margin-bottom:8px}
+#editor .fila{margin:6px 0}
+#editor .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#editor .c{grid-template-columns:minmax(0,1fr);gap:4px 0}
+#editor .c.lado{grid-template-columns:minmax(0,1fr) auto}
+#editor input[type=number],#editor input[type=text],#editor select{width:100%;min-height:40px;padding:4px 8px;border:2px solid var(--linea);border-radius:4px;background:var(--hondo);color:var(--tinta);font:16px inherit}
+#editor .trio input{padding:4px 6px}
+#editor .c input[type=checkbox]{width:26px;height:26px}
+#editor .c input[type=color]{width:64px;height:40px}
+#ed-ov{pointer-events:none;cursor:default}
+#herr{position:absolute;right:16px;top:16px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:calc(100% - 32px)}
+#herr button{min-height:40px;padding:4px 12px}
+body:not(.editando) #herr{display:none}
 </style>
 <script src="mugre.js"></script>
 <script src="pixel.js"></script>
@@ -42,6 +71,7 @@ label.t{display:block;margin-bottom:4px}
 <script src="humano-datos.js"></script>
 <script src="humano.js"></script>
 <script src="asset.js"></script>
+<script src="editor.js"></script>
 <script src="ejemplos.js"></script>
 <script src="linea.js"></script>
 <script src="puente.js"></script>
@@ -52,11 +82,14 @@ label.t{display:block;margin-bottom:4px}
 <div id="vista">
   <canvas id="lienzo" aria-label="Modelo pixelado. Arrastra para girarlo y usa la rueda para acercar."></canvas>
   <div id="ficha"><h2 id="titulo">Cargando…</h2><p id="descripcion"></p><button class="pliega" data-que="descripción">Ocultar descripción</button></div>
+  <div id="herr" role="toolbar" aria-label="Herramientas del editor"><button id="ed-h-mover" aria-pressed="true" title="Mover (tecla 1)">Mover</button><button id="ed-h-girar" aria-pressed="false" title="Girar (tecla 2)">Girar</button><button id="ed-h-tamano" aria-pressed="false" title="Cambiar de tamaño (tecla 3)">Tamaño</button><button id="ed-deshacer" title="Deshacer (Ctrl Z)">Deshacer</button><button id="ed-rehacer" title="Rehacer (Ctrl Mayús Z)">Rehacer</button></div>
   <div id="barra"><button class="pliega" data-que="acciones">Ocultar acciones</button><span class="fila" id="anims"></span><button id="lejos" aria-pressed="false">Tamaño en el juego</button><button id="persona" aria-pressed="false">Comparar con una persona</button></div>
 </div>
 <aside>
   <h1>Generador</h1>
-  <div class="pedir">
+  <div class="noed" id="modo"><p>¿Un mueble u otro objeto? También puedes modelarlo tú, pieza a pieza.</p><button id="editar">Editar a mano</button></div>
+  <section id="editor" hidden aria-label="Editor de objetos"></section>
+  <div class="pedir noed">
     <label class="t" for="pide">Describe un personaje, un animal o un objeto, o suelta aquí una imagen.</label>
     <textarea id="pide" placeholder="Una cartera anciana con un farol, abrigo largo y el pelo blanco recogido"></textarea>
     <div id="fotos"></div>
@@ -70,19 +103,19 @@ label.t{display:block;margin-bottom:4px}
   <div id="retoque">
     <h2>Cambiar algo</h2>
     <textarea id="cambio" aria-label="Qué cambiar" placeholder="Más encorvada, bufanda roja y una bolsa de cartas"></textarea>
-    <div class="fila" style="margin-top:8px"><button id="cambiar">Aplicar cambio</button><button id="deshacer" class="suelta-sola">Deshacer</button></div>
+    <div class="fila" style="margin-top:8px"><button id="cambiar">Aplicar cambio</button><button id="deshacer" class="suelta-sola">Deshacer</button><button id="rehacer" class="suelta-sola">Rehacer</button></div>
   </div>
   <h2 class="suelta-sola">Guardar</h2>
   <div class="fila"><button id="guardar" class="fuerte suelta-sola">Guardar en la biblioteca</button><button id="copia" class="suelta-sola" hidden>Guardar como nuevo</button><button id="bajar">Descargar para Godot</button></div>
   <p id="aviso" role="status"></p>
-  <h2>Ajustes a mano</h2>
-  <div id="controles"></div>
-  <div class="suelta-sola"><h2>Biblioteca</h2>
+  <h2 class="noed">Ajustes a mano</h2>
+  <div id="controles" class="noed"></div>
+  <div class="suelta-sola noed"><h2>Biblioteca</h2>
   <p id="vacia">Todavía no has guardado nada.</p>
   <div id="variantes"></div></div>
-  <h2>Ejemplos</h2>
-  <div class="fila" id="ejemplos"></div>
-  <details style="margin-top:22px"><summary>Estilo y receta</summary>
+  <h2 class="noed">Ejemplos</h2>
+  <div class="fila noed" id="ejemplos"></div>
+  <details style="margin-top:22px" class="noed"><summary>Estilo y receta</summary>
     <div class="c suelta-sola"><label for="estilo">Ver con el estilo</label><select id="estilo"></select></div>
     <p>Aquí está la receta del modelo. También puedes pegar una receta, o un estilo copiado del laboratorio, y aplicarlo.</p>
     <textarea id="texto" aria-label="Receta o estilo en JSON" spellcheck="false"></textarea>
@@ -99,9 +132,9 @@ const avisa = t => { $('aviso').textContent = t }, estado = t => { $('estado').t
 
 // ───────── Escena
 const lienzo = $('lienzo'), escena = new T.Scene(), rampa = Px.crearRampa()
-const toon = suelo => Px.ensuciar(new T.MeshToonMaterial({ vertexColors: true, gradientMap: rampa }), suelo), mat = toon(false), brillo = new T.MeshBasicMaterial({ vertexColors: true })
+const toon = suelo => Px.ensuciar(new T.MeshToonMaterial({ vertexColors: true, gradientMap: rampa }), suelo), mat = toon(false), brillo = new T.MeshBasicMaterial({ vertexColors: true }), vidrio = Px.vidrio()
 const foco = new T.PointLight('#fff', 0, 12, 1.4); escena.add(foco)
-const ponMalla = r => { const m = As.construir(r, mat, brillo); escena.add(m.raiz); return m }
+const ponMalla = r => { const m = As.construir(r, mat, brillo, vidrio); escena.add(m.raiz); return m }
 const E3 = (piezas, alto) => ({ tipo: 'elemento', alto, piezas })
 { // suelo y algo de bosque para juzgar el modelo en su sitio
   const g = new T.CircleGeometry(60, 40).rotateX(-Math.PI / 2).toNonIndexed(), n = g.attributes.position.count, c = new T.Color('#3f5d3c'), col = []
@@ -114,13 +147,15 @@ const deco = [[PINO, -1, -.15], [PINO, -.75, -.9], [PINO, .1, -1.15], [PINO, -1.
 const testigo = ponMalla({ tipo: 'personaje', alto: 1.7, cuerpo: { pelo: 'calvo' }, colores: Object.fromEntries(Object.keys(As.COLORES.personaje).map(k => [k, '#8d948f'])) })
 testigo.raiz.visible = false
 
-let px, modelo, R, anim = 'quieto', lejos = false, acerca = 1, giro = 45, idGuardado = null
+let editor = null, px, modelo, R, anim = 'quieto', lejos = false, acerca = 1, giro = 45, idGuardado = null
 const ESTILOS = { ...Px.INICIOS }, delLab = leeLocal('pixel-actual'); if (delLab) ESTILOS['El del laboratorio'] = delLab
 let estilo = Px.sanear({ ...Px.BASE, ...(delLab ?? Px.INICIOS['Fantasma: luna']) })
 function encuadrar() {
   if (!modelo || !px) return
   const e = { ...estilo, giro }
-  if (!lejos) Object.assign(e, { zoom: Math.max(modelo.alto * 1.5, modelo.ancho * 1.35, .7) * acerca, cierre: 60, niebla: estilo.niebla * .35 })
+  if (!lejos) Object.assign(e, { zoom: Math.max(modelo.alto * 1.5, modelo.ancho * 1.35, .7, editor?.activo && editor.verPersona ? 3 : 0) * acerca, cierre: 60, niebla: estilo.niebla * .35 })
+  if (editor?.activo) Object.assign(e, { luzColor: '#fff1d6', ambienteColor: '#cfd9e8', luzFuerza: 2.6, ambienteFuerza: 2.2, nieblaColor: '#7d9a98', niebla: 0, cierre: 90, tinte: 0, saturacion: 1.05, contraste: 1.05, aero: 0, pincel: 0, lamparas: 0 }) // al editar se ve claro y limpio, no como en el juego
+  for (const x of deco) x.m.raiz.visible = !editor?.activo
   e.trazo = Math.max(.02, estilo.trazo * e.zoom / 25); e.difuso = estilo.difuso * e.zoom / 25; e.estela = estilo.estela * e.zoom / 25
   px.aplicar(e)
   px.U.umbral.value = Math.min(.5, e.zoom * .035); puente.mirar()
@@ -138,11 +173,13 @@ function montar() {
   encuadrar()
   $('titulo').textContent = R.nombre; $('descripcion').textContent = R.descripcion; $('texto').value = JSON.stringify(R, null, 1)
   guardaLocal('generador-actual', R)
+  if (modelo.partes?.length) modelo.abre = editor?.abre ?? {}
+  editor?.refrescar()
 }
 
 // ───────── Receta: historia y mandos
-const historia = []; let marca = 0
-function recordar(junta) { if (!R) return; if (junta && Date.now() - marca < 700) { marca = Date.now(); return } marca = junta ? Date.now() : 0; historia.push([structuredClone(R), idGuardado]); if (historia.length > 60) historia.shift() }
+const historia = [], futuro = []; let marca = 0
+function recordar(junta) { if (!R) return; if (junta && Date.now() - marca < 700) { marca = Date.now(); return } marca = junta ? Date.now() : 0; futuro.length = 0; historia.push([structuredClone(R), idGuardado]); if (historia.length > 60) historia.shift() }
 function poner(receta, id = null, cambio = false, imagenes = []) {
   if (puente.dentro && !cambio) { const r = As.sanear(receta); return puente.nuevo(r.nombre, Linea.aplanar(r), { fotos: imagenes }) }
   recordar(); R = As.sanear(receta); idGuardado = id; montar(); mandos(); $('copia').hidden = !id }
@@ -177,7 +214,12 @@ function mandos() {
   $('anims').replaceChildren(...(R.tipo === 'elemento' ? [] : As.ANIMACIONES[R.tipo].map(k => { const x = nuevo('button', { textContent: As.NOMBRES[k] }); x.setAttribute('aria-pressed', String(k === anim)); x.onclick = () => { anim = k; puente.mirar(); for (const y of $('anims').children) y.setAttribute('aria-pressed', String(y === x)) }; return x })))
   $('anims').hidden = R.tipo === 'elemento'
 }
-$('deshacer').onclick = () => { const h = historia.pop(); if (!h) return avisa('No hay nada que deshacer.'); [R, idGuardado] = h; marca = 0; $('copia').hidden = !idGuardado; montar(); mandos() }
+function volver(de, a, vacio) { const h = de.pop(); if (!h) return avisa(vacio); a.push([structuredClone(R), idGuardado]); [R, idGuardado] = h; marca = 0; $('copia').hidden = !idGuardado; montar(); mandos() }
+const deshacer = () => volver(historia, futuro, 'No hay nada que deshacer.'), rehacer = () => volver(futuro, historia, 'No hay nada que rehacer.')
+$('deshacer').onclick = deshacer; $('rehacer').onclick = rehacer
+// Dentro de la aplicación el historial es el suyo: se le pide a ella, como con Ctrl Z
+const atras = () => DENTRO ? puente.enviar('tecla', { z: true, mayus: false }) : deshacer(), adelante = () => DENTRO ? puente.enviar('tecla', { z: true, mayus: true }) : rehacer()
+$('ed-deshacer').onclick = atras; $('ed-rehacer').onclick = adelante
 
 // ───────── Claude: de imagen o texto a receta
 let sample = Local?.claude ?? null, limites = Local ? { images: { maxCount: 4 } } : null, fotos = [], enCurso = null, rasgos = []
@@ -298,18 +340,18 @@ $('aplicar').onclick = () => {
 $('copiar').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(R, null, 1)); avisa('Receta copiada.') } catch { $('texto').select(); avisa('Está seleccionada: cópiala con Ctrl+C.') } }
 $('ejemplos').append(...EJEMPLOS.map(e => { const b = nuevo('button', { textContent: e.nombre }); b.onclick = () => poner(e); return b }))
 let arrastre = null
-lienzo.onpointerdown = e => { arrastre = e.clientX; try { lienzo.setPointerCapture(e.pointerId) } catch {} }
-lienzo.onpointermove = e => { if (arrastre === null) return; giro -= (e.clientX - arrastre) * .6; giro = DENTRO ? Math.min(720, Math.max(-720, giro)) : (giro + 720) % 360; arrastre = e.clientX; encuadrar() }
-lienzo.onpointerup = lienzo.onpointercancel = () => { arrastre = null }
+lienzo.onpointerdown = e => { if (editor?.abajo(e)) return; arrastre = e.clientX; try { lienzo.setPointerCapture(e.pointerId) } catch {} }
+lienzo.onpointermove = e => { if (editor?.activo && editor.mover(e)) return; if (arrastre === null) return; giro -= (e.clientX - arrastre) * .6; giro = DENTRO ? Math.min(720, Math.max(-720, giro)) : (giro + 720) % 360; arrastre = e.clientX; encuadrar() }
+lienzo.onpointerup = lienzo.onpointercancel = e => { editor?.arriba(e); arrastre = null }
 lienzo.addEventListener('wheel', e => { e.preventDefault(); acerca = Math.min(3, Math.max(.4, acerca * (e.deltaY > 0 ? 1.08 : .93))); encuadrar() }, { passive: false })
 
 // ───────── Conexión con la aplicación (index.html)
 let generando = null
 const puente = crearPuente({
-  params: () => [['r.nombre', 'Nombre', 'texto'], ['r.piezas', 'Piezas', 'piezas'], ['r.alto', 'Altura', 'n', [As.ALTO[R.tipo][0], As.ALTO[R.tipo][1], .01]], ...As.CUERPO[R.tipo].map(([k, n, t, o]) => [`r.cuerpo.${k}`, n, t, o]),
+  params: () => [['r.nombre', 'Nombre', 'texto'], ['r.piezas', 'Piezas', 'piezas'], ...(R.tipo === 'elemento' ? [['r.partes', 'Partes que se mueven', 'piezas'], ['r.fijo', 'Medidas reales', 'si', 0]] : []), ['r.alto', 'Altura', 'n', [As.ALTO[R.tipo][0], As.ALTO[R.tipo][1], .01]], ...As.CUERPO[R.tipo].map(([k, n, t, o]) => [`r.cuerpo.${k}`, n, t, o]),
     ...Object.entries(As.COLORES[R.tipo]).map(([k, [n]]) => [`r.colores.${k}`, `Color: ${n.toLowerCase()}`, 'color']), ['p.giro', 'Giro', 'n', [-720, 720, 1]], ['p.acerca', 'Distancia', 'n', [.4, 3, .01]],
     ['p.anim', 'Movimiento', 'lista', Object.fromEntries(As.ANIMACIONES[R.tipo].map(k => [k, As.NOMBRES[k] ?? 'El suyo']))], ...Px.LISTA.filter(c => !['zoom', 'giro'].includes(c[0])).map(([k, n, t, o]) => [`e.${k}`, n, t, o])],
-  estado: () => ({ ...Linea.aplanar(R), 'r.luz': R.luz ?? null, 'p.giro': giro, 'p.acerca': acerca, 'p.anim': anim, ...Linea.prefijar('e', estilo) }),
+  estado: () => ({ ...Linea.aplanar(R), 'r.luz': R.luz ?? null, ...(R.tipo === 'elemento' && { 'r.partes': R.partes ?? [], 'r.fijo': !!R.fijo }), 'p.giro': giro, 'p.acerca': acerca, 'p.anim': anim, ...Linea.prefijar('e', estilo) }),
   poner(v, ligero) {
     const antes = anim; giro = v['p.giro'] ?? giro; acerca = v['p.acerca'] ?? acerca; anim = v['p.anim'] ?? anim
     if (Object.keys(v).some(k => k.startsWith('e.'))) estilo = Px.sanear({ ...estilo, ...Linea.quitar('e', v) })
@@ -342,8 +384,22 @@ function dibujar() {
   As.posar(modelo, anim, t); if (testigo.raiz.visible) As.posar(testigo, 'quieto', t)
   if (modelo.luz) { modelo.raiz.updateMatrixWorld(true); modelo.luz.getWorldPosition(foco.position); foco.color.copy(modelo.luz.color); foco.distance = modelo.luz.distance; foco.intensity = modelo.luz.userData.f * Math.max(.4, estilo.lamparas) * modelo.parpadeo; px.U.luzC.value[0].copy(foco.color).multiplyScalar(Math.min(1.2, estilo.lamparas) * modelo.parpadeo * (lejos ? 1 : .5)) }
   else { foco.intensity = 0; px.U.luzC.value[0].setScalar(0) }
-  px.dibujar(centro.set(0, modelo.alto * .48, 0))
+  px.dibujar(centro.set(0, modelo.alto * .48, 0)); editor?.pintar()
 }
+// ───────── Editor de objetos (taller/editor.js): trabaja sobre la misma receta R
+editor = crearEditor({
+  T, As, Local, lienzo, panel: $('editor'),
+  R: () => R, px: () => px, modelo: () => modelo,
+  cambia(f, junta) { if (!junta) recordar(); f(R); montar() },
+  nuevoObjeto(r) { recordar(); R = As.sanear(r); idGuardado = null; $('copia').hidden = true; montar(); mandos() },
+  deshacer: atras, rehacer: adelante, dentro: DENTRO, avisa, encuadrar, dibujar: () => { if (px && !puente.manda) dibujar() },
+  entrar() { $('editor').hidden = false; $('modo').hidden = true },
+  salir() { $('editor').hidden = true; $('modo').hidden = false; mandos() },
+})
+$('editar').onclick = () => editor.entrar()
+window.__editor = editor // para las pruebas automáticas
+for (const k of ['mover', 'girar', 'tamano']) $('ed-h-' + k).onclick = () => editor.herramienta(k)
+
 try {
   px = Px.crear(lienzo, escena, [foco], rampa)
   const previo = window.claude?.hot?.data?.receta ?? leeLocal('generador-actual')

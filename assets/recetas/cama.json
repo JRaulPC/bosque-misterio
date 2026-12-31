@@ -1,0 +1,641 @@
+{
+ "version": 1,
+ "nombre": "Cama",
+ "tipo": "elemento",
+ "descripcion": "Cama individual de madera vieja, con cabecero tallado y pie bajo, colchón, sábana, colcha azul apagada con caída y almohada. 0,95 x 1,95 m. El cabecero está en -z.",
+ "alto": 1.1,
+ "cuerpo": {
+  "movimiento": "ninguno"
+ },
+ "colores": {},
+ "fijo": true,
+ "piezas": [
+  {
+   "forma": "caja",
+   "nombre": "poste del cabecero",
+   "color": "#7a5238",
+   "pos": [
+    0.445,
+    0.5,
+    -0.945
+   ],
+   "tam": [
+    0.06,
+    1,
+    0.06
+   ],
+   "textura": "madera",
+   "espejo": true,
+   "redondeo": 0.012
+  },
+  {
+   "forma": "torno",
+   "nombre": "remate del cabecero",
+   "color": "#6a4a30",
+   "pos": [
+    0.445,
+    1.05,
+    -0.945
+   ],
+   "tam": [
+    0.075,
+    0.1,
+    0.075
+   ],
+   "perfil": [
+    [
+     0.45,
+     0
+    ],
+    [
+     0.9,
+     0.3
+    ],
+    [
+     1,
+     0.55
+    ],
+    [
+     0.7,
+     0.85
+    ],
+    [
+     0.3,
+     1
+    ]
+   ],
+   "lados": 10,
+   "suave": true,
+   "textura": "madera",
+   "espejo": true
+  },
+  {
+   "forma": "caja",
+   "nombre": "larguero alto del cabecero",
+   "color": "#5e4029",
+   "pos": [
+    0,
+    0.925,
+    -0.945
+   ],
+   "tam": [
+    0.86,
+    0.09,
+    0.05
+   ],
+   "textura": "madera",
+   "redondeo": 0.014
+  },
+  {
+   "forma": "caja",
+   "nombre": "tabla del cabecero",
+   "color": "#4a3328",
+   "pos": [
+    0,
+    0.6,
+    -0.9475
+   ],
+   "tam": [
+    0.86,
+    0.6,
+    0.025
+   ],
+   "textura": "madera",
+   "veta": "y"
+  },
+  {
+   "forma": "caja",
+   "nombre": "listón del cabecero",
+   "color": "#5e4029",
+   "pos": [
+    0,
+    0.3,
+    -0.945
+   ],
+   "tam": [
+    0.86,
+    0.08,
+    0.04
+   ],
+   "textura": "madera",
+   "redondeo": 0.012
+  },
+  {
+   "forma": "caja",
+   "nombre": "junta de tablas",
+   "color": "#3b2a20",
+   "pos": [
+    -0.27,
+    0.6075,
+    -0.937
+   ],
+   "tam": [
+    0.012,
+    0.525,
+    0.005
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "junta de tablas",
+   "color": "#3b2a20",
+   "pos": [
+    -0.09,
+    0.6075,
+    -0.937
+   ],
+   "tam": [
+    0.012,
+    0.525,
+    0.005
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "junta de tablas",
+   "color": "#3b2a20",
+   "pos": [
+    0.09,
+    0.6075,
+    -0.937
+   ],
+   "tam": [
+    0.012,
+    0.525,
+    0.005
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "junta de tablas",
+   "color": "#3b2a20",
+   "pos": [
+    0.27,
+    0.6075,
+    -0.937
+   ],
+   "tam": [
+    0.012,
+    0.525,
+    0.005
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "junta del pie",
+   "color": "#3b2a20",
+   "pos": [
+    -0.27,
+    0.4375,
+    0.961
+   ],
+   "tam": [
+    0.012,
+    0.225,
+    0.005
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "junta del pie",
+   "color": "#3b2a20",
+   "pos": [
+    -0.09,
+    0.4375,
+    0.961
+   ],
+   "tam": [
+    0.012,
+    0.225,
+    0.005
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "junta del pie",
+   "color": "#3b2a20",
+   "pos": [
+    0.09,
+    0.4375,
+    0.961
+   ],
+   "tam": [
+    0.012,
+    0.225,
+    0.005
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "junta del pie",
+   "color": "#3b2a20",
+   "pos": [
+    0.27,
+    0.4375,
+    0.961
+   ],
+   "tam": [
+    0.012,
+    0.225,
+    0.005
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "moldura baja",
+   "color": "#82583b",
+   "pos": [
+    0,
+    0.41,
+    -0.93
+   ],
+   "tam": [
+    0.8,
+    0.03,
+    0.01
+   ],
+   "textura": "madera",
+   "redondeo": 0.006
+  },
+  {
+   "forma": "caja",
+   "nombre": "moldura alta",
+   "color": "#82583b",
+   "pos": [
+    0,
+    0.82,
+    -0.93
+   ],
+   "tam": [
+    0.8,
+    0.03,
+    0.01
+   ],
+   "textura": "madera",
+   "redondeo": 0.006
+  },
+  {
+   "forma": "caja",
+   "nombre": "rombo tallado",
+   "color": "#7a5238",
+   "pos": [
+    0,
+    0.72,
+    -0.931
+   ],
+   "tam": [
+    0.24,
+    0.24,
+    0.012
+   ],
+   "giro": [
+    0,
+    0,
+    45
+   ],
+   "textura": "madera",
+   "redondeo": 0.004
+  },
+  {
+   "forma": "caja",
+   "nombre": "rombo interior",
+   "color": "#3b2a20",
+   "pos": [
+    0,
+    0.72,
+    -0.9235
+   ],
+   "tam": [
+    0.12,
+    0.12,
+    0.012
+   ],
+   "giro": [
+    0,
+    0,
+    45
+   ],
+   "textura": "madera"
+  },
+  {
+   "forma": "caja",
+   "nombre": "copete bajo",
+   "color": "#82583b",
+   "pos": [
+    0,
+    0.9875,
+    -0.945
+   ],
+   "tam": [
+    0.6,
+    0.065,
+    0.04
+   ],
+   "textura": "madera",
+   "redondeo": 0.014
+  },
+  {
+   "forma": "caja",
+   "nombre": "copete alto",
+   "color": "#7a5238",
+   "pos": [
+    0,
+    1.0425,
+    -0.945
+   ],
+   "tam": [
+    0.34,
+    0.065,
+    0.03
+   ],
+   "textura": "madera",
+   "redondeo": 0.014
+  },
+  {
+   "forma": "esfera",
+   "nombre": "perla del copete",
+   "color": "#6a4a30",
+   "pos": [
+    0,
+    1.1,
+    -0.945
+   ],
+   "tam": [
+    0.055,
+    0.055,
+    0.055
+   ],
+   "textura": "madera"
+  },
+  {
+   "forma": "caja",
+   "nombre": "poste del pie",
+   "color": "#7a5238",
+   "pos": [
+    0.445,
+    0.33,
+    0.945
+   ],
+   "tam": [
+    0.06,
+    0.66,
+    0.06
+   ],
+   "textura": "madera",
+   "espejo": true,
+   "redondeo": 0.012
+  },
+  {
+   "forma": "torno",
+   "nombre": "remate del pie",
+   "color": "#6a4a30",
+   "pos": [
+    0.445,
+    0.7,
+    0.945
+   ],
+   "tam": [
+    0.07,
+    0.08,
+    0.07
+   ],
+   "perfil": [
+    [
+     0.45,
+     0
+    ],
+    [
+     0.9,
+     0.3
+    ],
+    [
+     1,
+     0.55
+    ],
+    [
+     0.7,
+     0.85
+    ],
+    [
+     0.3,
+     1
+    ]
+   ],
+   "lados": 10,
+   "suave": true,
+   "textura": "madera",
+   "espejo": true
+  },
+  {
+   "forma": "caja",
+   "nombre": "larguero del pie",
+   "color": "#5e4029",
+   "pos": [
+    0,
+    0.6,
+    0.945
+   ],
+   "tam": [
+    0.86,
+    0.08,
+    0.05
+   ],
+   "textura": "madera",
+   "redondeo": 0.014
+  },
+  {
+   "forma": "caja",
+   "nombre": "tabla del pie",
+   "color": "#4a3328",
+   "pos": [
+    0,
+    0.44,
+    0.9475
+   ],
+   "tam": [
+    0.86,
+    0.28,
+    0.025
+   ],
+   "textura": "madera",
+   "veta": "y"
+  },
+  {
+   "forma": "caja",
+   "nombre": "listón del pie",
+   "color": "#5e4029",
+   "pos": [
+    0,
+    0.28,
+    0.945
+   ],
+   "tam": [
+    0.86,
+    0.08,
+    0.04
+   ],
+   "textura": "madera",
+   "redondeo": 0.012
+  },
+  {
+   "forma": "caja",
+   "nombre": "larguero lateral",
+   "color": "#6a4a30",
+   "pos": [
+    0.448,
+    0.28,
+    0
+   ],
+   "tam": [
+    0.036,
+    0.16,
+    1.9
+   ],
+   "textura": "madera",
+   "espejo": true,
+   "redondeo": 0.008,
+   "veta": "z"
+  },
+  {
+   "forma": "caja",
+   "nombre": "somier",
+   "color": "#3b2a20",
+   "pos": [
+    0,
+    0.3125,
+    0
+   ],
+   "tam": [
+    0.87,
+    0.045,
+    1.88
+   ],
+   "textura": "madera"
+  },
+  {
+   "forma": "cojin",
+   "nombre": "colchón",
+   "color": "#9a937d",
+   "pos": [
+    0,
+    0.425,
+    0
+   ],
+   "tam": [
+    0.86,
+    0.17,
+    1.88
+   ],
+   "textura": "tela",
+   "hinchado": 0.35,
+   "lados": 4
+  },
+  {
+   "forma": "cojin",
+   "nombre": "sábana doblada",
+   "color": "#a39a80",
+   "pos": [
+    0,
+    0.515,
+    -0.6
+   ],
+   "tam": [
+    0.84,
+    0.05,
+    0.62
+   ],
+   "textura": "tela",
+   "hinchado": 0.4,
+   "lados": 3
+  },
+  {
+   "forma": "cojin",
+   "nombre": "colcha",
+   "color": "#80443c",
+   "pos": [
+    0,
+    0.5,
+    0.3
+   ],
+   "tam": [
+    0.9,
+    0.075,
+    1.3
+   ],
+   "textura": "tela",
+   "hinchado": 0.45,
+   "lados": 4
+  },
+  {
+   "forma": "pano",
+   "nombre": "caída de la colcha",
+   "color": "#80443c",
+   "pos": [
+    0.462,
+    0.355,
+    0.3
+   ],
+   "tam": [
+    1.28,
+    0.3,
+    0.05
+   ],
+   "textura": "tela",
+   "giro": [
+    0,
+    90,
+    0
+   ],
+   "pliegues": 8,
+   "caida": 0.9,
+   "grosor": 0.012,
+   "espejo": true
+  },
+  {
+   "forma": "cojin",
+   "nombre": "manta de pie",
+   "color": "#5d6a50",
+   "pos": [
+    0,
+    0.545,
+    0.6
+   ],
+   "tam": [
+    0.86,
+    0.075,
+    0.3
+   ],
+   "textura": "tela",
+   "hinchado": 0.4,
+   "lados": 3,
+   "giro": [
+    0,
+    2,
+    0
+   ]
+  },
+  {
+   "forma": "cojin",
+   "nombre": "almohada",
+   "color": "#b0a68a",
+   "pos": [
+    0.01,
+    0.585,
+    -0.73
+   ],
+   "tam": [
+    0.58,
+    0.14,
+    0.36
+   ],
+   "textura": "tela",
+   "hinchado": 0.75,
+   "hundido": 0.4,
+   "giro": [
+    0,
+    3,
+    0
+   ]
+  }
+ ]
+}

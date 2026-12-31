@@ -1,0 +1,752 @@
+{
+ "version": 1,
+ "nombre": "Arcón",
+ "tipo": "elemento",
+ "descripcion": "Arcón de madera vieja con herrajes de hierro y cerradura de latón. La tapa (tapa) se abre hacia atrás; dentro hay mantas, un paquete de cartas atadas y una caja de música.",
+ "alto": 0.62,
+ "cuerpo": {
+  "movimiento": "ninguno"
+ },
+ "colores": {},
+ "fijo": true,
+ "piezas": [
+  {
+   "forma": "torno",
+   "nombre": "pie",
+   "color": "#3b2a20",
+   "pos": [
+    0.42,
+    0.035,
+    0.19
+   ],
+   "tam": [
+    0.09,
+    0.07,
+    0.09
+   ],
+   "perfil": [
+    [
+     0.55,
+     0
+    ],
+    [
+     0.8,
+     0.12
+    ],
+    [
+     1,
+     0.45
+    ],
+    [
+     0.8,
+     0.8
+    ],
+    [
+     0.7,
+     1
+    ]
+   ],
+   "lados": 8,
+   "suave": true,
+   "textura": "madera",
+   "espejo": true
+  },
+  {
+   "forma": "torno",
+   "nombre": "pie trasero",
+   "color": "#3b2a20",
+   "pos": [
+    0.42,
+    0.035,
+    -0.19
+   ],
+   "tam": [
+    0.09,
+    0.07,
+    0.09
+   ],
+   "perfil": [
+    [
+     0.55,
+     0
+    ],
+    [
+     0.8,
+     0.12
+    ],
+    [
+     1,
+     0.45
+    ],
+    [
+     0.8,
+     0.8
+    ],
+    [
+     0.7,
+     1
+    ]
+   ],
+   "lados": 8,
+   "suave": true,
+   "textura": "madera",
+   "espejo": true
+  },
+  {
+   "forma": "caja",
+   "nombre": "zócalo",
+   "color": "#3b2a20",
+   "pos": [
+    0,
+    0.09,
+    0
+   ],
+   "tam": [
+    0.97,
+    0.06,
+    0.49
+   ],
+   "textura": "madera",
+   "redondeo": 0.01
+  },
+  {
+   "forma": "caja",
+   "nombre": "fondo",
+   "color": "#3b2a20",
+   "pos": [
+    0,
+    0.09,
+    0
+   ],
+   "tam": [
+    0.88,
+    0.06,
+    0.4
+   ],
+   "textura": "madera"
+  },
+  {
+   "forma": "caja",
+   "nombre": "tablas del frente",
+   "color": "#5e4029",
+   "pos": [
+    0,
+    0.3075,
+    0.216
+   ],
+   "tam": [
+    0.89,
+    0.385,
+    0.032
+   ],
+   "textura": "madera",
+   "veta": "x"
+  },
+  {
+   "forma": "caja",
+   "nombre": "tablas de atrás",
+   "color": "#523a2b",
+   "pos": [
+    0,
+    0.3075,
+    -0.216
+   ],
+   "tam": [
+    0.89,
+    0.385,
+    0.032
+   ],
+   "textura": "madera",
+   "veta": "x"
+  },
+  {
+   "forma": "caja",
+   "nombre": "costado",
+   "color": "#7a5238",
+   "pos": [
+    0.4575,
+    0.3075,
+    0
+   ],
+   "tam": [
+    0.035,
+    0.385,
+    0.48
+   ],
+   "textura": "madera",
+   "espejo": true,
+   "veta": "z",
+   "redondeo": 0.006
+  },
+  {
+   "forma": "caja",
+   "nombre": "junta del frente",
+   "color": "#3b2a20",
+   "pos": [
+    0,
+    0.259,
+    0.2315
+   ],
+   "tam": [
+    0.88,
+    0.008,
+    0.005
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "junta del frente",
+   "color": "#3b2a20",
+   "pos": [
+    0,
+    0.389,
+    0.2315
+   ],
+   "tam": [
+    0.88,
+    0.008,
+    0.005
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "refuerzo del frente",
+   "color": "#2d2b2c",
+   "pos": [
+    0.3225,
+    0.3,
+    0.232
+   ],
+   "tam": [
+    0.055,
+    0.4,
+    0.012
+   ],
+   "textura": "metal",
+   "mugre": 0,
+   "espejo": true,
+   "redondeo": 0.003
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "cerradura",
+   "color": "#9a7a3a",
+   "pos": [
+    0,
+    0.4,
+    0.236
+   ],
+   "tam": [
+    0.085,
+    0.012,
+    0.085
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 12,
+   "textura": "metal",
+   "mugre": 0
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "ojo de la llave",
+   "color": "#0d0b0b",
+   "pos": [
+    0,
+    0.41,
+    0.2425
+   ],
+   "tam": [
+    0.02,
+    0.004,
+    0.02
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 8
+  },
+  {
+   "forma": "tejado",
+   "nombre": "ranura de la llave",
+   "color": "#0d0b0b",
+   "pos": [
+    0,
+    0.382,
+    0.2425
+   ],
+   "tam": [
+    0.022,
+    0.04,
+    0.003
+   ]
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "remache",
+   "color": "#9a7a3a",
+   "pos": [
+    0.322,
+    0.14,
+    0.2395
+   ],
+   "tam": [
+    0.016,
+    0.01,
+    0.016
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 6,
+   "textura": "metal",
+   "mugre": 0,
+   "repite": {
+    "n": 5,
+    "paso": [
+     0,
+     0.07,
+     0
+    ]
+   },
+   "espejo": true
+  },
+  {
+   "forma": "toro",
+   "nombre": "asa",
+   "color": "#2d2b2c",
+   "pos": [
+    0.491,
+    0.34,
+    0
+   ],
+   "tam": [
+    0.085,
+    0.03,
+    0.085
+   ],
+   "giro": [
+    0,
+    0,
+    90
+   ],
+   "lados": 8,
+   "textura": "metal",
+   "mugre": 0,
+   "espejo": true
+  },
+  {
+   "forma": "caja",
+   "nombre": "placa del asa",
+   "color": "#9a7a3a",
+   "pos": [
+    0.4795,
+    0.34,
+    0
+   ],
+   "tam": [
+    0.011,
+    0.08,
+    0.06
+   ],
+   "textura": "metal",
+   "mugre": 0,
+   "espejo": true
+  },
+  {
+   "forma": "cojin",
+   "nombre": "manta verde",
+   "color": "#55654f",
+   "pos": [
+    -0.17,
+    0.165,
+    -0.06
+   ],
+   "tam": [
+    0.56,
+    0.1,
+    0.32
+   ],
+   "textura": "tela",
+   "hinchado": 0.45,
+   "lados": 3,
+   "giro": [
+    0,
+    4,
+    0
+   ]
+  },
+  {
+   "forma": "cojin",
+   "nombre": "manta ocre",
+   "color": "#8d7a4a",
+   "pos": [
+    -0.17,
+    0.25,
+    -0.05
+   ],
+   "tam": [
+    0.52,
+    0.09,
+    0.3
+   ],
+   "textura": "tela",
+   "hinchado": 0.45,
+   "lados": 3,
+   "giro": [
+    0,
+    -5,
+    0
+   ]
+  },
+  {
+   "forma": "cojin",
+   "nombre": "manta gris",
+   "color": "#6f7168",
+   "pos": [
+    -0.16,
+    0.33,
+    -0.055
+   ],
+   "tam": [
+    0.46,
+    0.08,
+    0.28
+   ],
+   "textura": "tela",
+   "hinchado": 0.45,
+   "lados": 3,
+   "giro": [
+    0,
+    6,
+    0
+   ]
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "rollo de tela",
+   "color": "#7d5a52",
+   "pos": [
+    -0.17,
+    0.43,
+    -0.08
+   ],
+   "tam": [
+    0.11,
+    0.4,
+    0.11
+   ],
+   "giro": [
+    0,
+    0,
+    90
+   ],
+   "lados": 10,
+   "textura": "tela",
+   "suave": true
+  },
+  {
+   "forma": "caja",
+   "nombre": "libro grande",
+   "color": "#4d3a30",
+   "pos": [
+    0.24,
+    0.14,
+    -0.035
+   ],
+   "tam": [
+    0.24,
+    0.06,
+    0.23
+   ],
+   "textura": "cuero",
+   "redondeo": 0.004,
+   "giro": [
+    0,
+    8,
+    0
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "libro menor",
+   "color": "#3f4a3e",
+   "pos": [
+    0.24,
+    0.1925,
+    -0.035
+   ],
+   "tam": [
+    0.2,
+    0.045,
+    0.19
+   ],
+   "textura": "cuero",
+   "redondeo": 0.004,
+   "giro": [
+    0,
+    -6,
+    0
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "cartas",
+   "color": "#b9ac8a",
+   "pos": [
+    0.23,
+    0.2475,
+    -0.105
+   ],
+   "tam": [
+    0.14,
+    0.065,
+    0.11
+   ],
+   "textura": "tela",
+   "giro": [
+    0,
+    12,
+    0
+   ],
+   "redondeo": 0.003
+  },
+  {
+   "forma": "caja",
+   "nombre": "cordel",
+   "color": "#7a2f2f",
+   "pos": [
+    0.2275,
+    0.248,
+    -0.105
+   ],
+   "tam": [
+    0.015,
+    0.07,
+    0.12
+   ],
+   "giro": [
+    0,
+    12,
+    0
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "caja de música",
+   "color": "#6a4a30",
+   "pos": [
+    0.26,
+    0.31,
+    0.065
+   ],
+   "tam": [
+    0.18,
+    0.18,
+    0.17
+   ],
+   "textura": "madera",
+   "redondeo": 0.008,
+   "giro": [
+    0,
+    -10,
+    0
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "esquina de latón",
+   "color": "#9a7a3a",
+   "pos": [
+    0.26,
+    0.396,
+    0.065
+   ],
+   "tam": [
+    0.19,
+    0.012,
+    0.18
+   ],
+   "textura": "metal",
+   "mugre": 0,
+   "giro": [
+    0,
+    -10,
+    0
+   ]
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "manivela",
+   "color": "#9a7a3a",
+   "pos": [
+    0.36,
+    0.3,
+    0.07
+   ],
+   "tam": [
+    0.012,
+    0.05,
+    0.012
+   ],
+   "giro": [
+    0,
+    0,
+    90
+   ],
+   "lados": 6,
+   "textura": "metal",
+   "mugre": 0
+  }
+ ],
+ "partes": [
+  {
+   "id": "tapa",
+   "piezas": [
+    {
+     "forma": "caja",
+     "nombre": "tapa",
+     "color": "#7a5238",
+     "pos": [
+      0,
+      0.52,
+      0
+     ],
+     "tam": [
+      0.97,
+      0.05,
+      0.49
+     ],
+     "textura": "madera",
+     "redondeo": 0.012,
+     "veta": "x"
+    },
+    {
+     "forma": "caja",
+     "nombre": "copete de la tapa",
+     "color": "#82583b",
+     "pos": [
+      0,
+      0.5725,
+      0
+     ],
+     "tam": [
+      0.93,
+      0.065,
+      0.43
+     ],
+     "textura": "madera",
+     "redondeo": 0.02,
+     "punta": 0.9,
+     "veta": "x"
+    },
+    {
+     "forma": "caja",
+     "nombre": "forro de la tapa",
+     "color": "#5c3c3a",
+     "pos": [
+      0,
+      0.489,
+      0
+     ],
+     "tam": [
+      0.86,
+      0.022,
+      0.38
+     ],
+     "textura": "tela",
+     "redondeo": 0.004
+    },
+    {
+     "forma": "caja",
+     "nombre": "banda de la tapa",
+     "color": "#2d2b2c",
+     "pos": [
+      0.3225,
+      0.5675,
+      0.0025
+     ],
+     "tam": [
+      0.055,
+      0.095,
+      0.435
+     ],
+     "textura": "metal",
+     "mugre": 0,
+     "espejo": true,
+     "redondeo": 0.003
+    },
+    {
+     "forma": "caja",
+     "nombre": "banda del frente de la tapa",
+     "color": "#2d2b2c",
+     "pos": [
+      0.3225,
+      0.5375,
+      0.239
+     ],
+     "tam": [
+      0.055,
+      0.135,
+      0.014
+     ],
+     "textura": "metal",
+     "mugre": 0,
+     "espejo": true,
+     "redondeo": 0.003
+    },
+    {
+     "forma": "caja",
+     "nombre": "pasador",
+     "color": "#9a7a3a",
+     "pos": [
+      0,
+      0.475,
+      0.2465
+     ],
+     "tam": [
+      0.09,
+      0.15,
+      0.011
+     ],
+     "textura": "metal",
+     "mugre": 0,
+     "redondeo": 0.004
+    },
+    {
+     "forma": "caja",
+     "nombre": "bisagra",
+     "color": "#2d2b2c",
+     "pos": [
+      0.23,
+      0.515,
+      -0.245
+     ],
+     "tam": [
+      0.06,
+      0.09,
+      0.02
+     ],
+     "textura": "metal",
+     "mugre": 0,
+     "espejo": true
+    }
+   ],
+   "pivote": [
+    0,
+    0.5,
+    -0.235
+   ],
+   "mueve": "giro",
+   "eje": "x",
+   "hasta": 118
+  }
+ ]
+}

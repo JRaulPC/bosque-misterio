@@ -1,0 +1,583 @@
+{
+ "version": 1,
+ "nombre": "Espejo de pie",
+ "tipo": "elemento",
+ "descripcion": "Espejo de pie (psique) con marco basculante entre dos montantes torneados, patines con bolas y frontón. El cristal es azul oscuro y turbio, con la plata comida por los bordes y una mancha pálida que no se sabe qué es.",
+ "alto": 1.78,
+ "cuerpo": {
+  "movimiento": "ninguno"
+ },
+ "colores": {},
+ "fijo": true,
+ "piezas": [
+  {
+   "forma": "caja",
+   "nombre": "patín",
+   "color": "#3b2a20",
+   "pos": [
+    0.3125,
+    0.0525,
+    0
+   ],
+   "tam": [
+    0.065,
+    0.065,
+    0.6
+   ],
+   "textura": "madera",
+   "espejo": true,
+   "redondeo": 0.018,
+   "veta": "z"
+  },
+  {
+   "forma": "torno",
+   "nombre": "bola del patín",
+   "color": "#4a3328",
+   "pos": [
+    0.3125,
+    0.015,
+    0.3
+   ],
+   "tam": [
+    0.07,
+    0.03,
+    0.07
+   ],
+   "perfil": [
+    [
+     0.6,
+     0
+    ],
+    [
+     1,
+     0.4
+    ],
+    [
+     0.8,
+     0.8
+    ],
+    [
+     0.7,
+     1
+    ]
+   ],
+   "lados": 8,
+   "suave": true,
+   "textura": "madera",
+   "espejo": true
+  },
+  {
+   "forma": "torno",
+   "nombre": "bola del patín",
+   "color": "#4a3328",
+   "pos": [
+    0.3125,
+    0.015,
+    -0.3
+   ],
+   "tam": [
+    0.07,
+    0.03,
+    0.07
+   ],
+   "perfil": [
+    [
+     0.6,
+     0
+    ],
+    [
+     1,
+     0.4
+    ],
+    [
+     0.8,
+     0.8
+    ],
+    [
+     0.7,
+     1
+    ]
+   ],
+   "lados": 8,
+   "suave": true,
+   "textura": "madera",
+   "espejo": true
+  },
+  {
+   "forma": "caja",
+   "nombre": "travesaño bajo",
+   "color": "#5e4029",
+   "pos": [
+    0,
+    0.115,
+    0
+   ],
+   "tam": [
+    0.62,
+    0.05,
+    0.06
+   ],
+   "textura": "madera",
+   "redondeo": 0.01,
+   "veta": "x"
+  },
+  {
+   "forma": "torno",
+   "nombre": "montante",
+   "color": "#7a5238",
+   "pos": [
+    0.3125,
+    0.875,
+    0
+   ],
+   "tam": [
+    0.065,
+    1.61,
+    0.065
+   ],
+   "perfil": [
+    [
+     0.55,
+     0
+    ],
+    [
+     0.8,
+     0.08
+    ],
+    [
+     1,
+     0.2
+    ],
+    [
+     0.7,
+     0.3
+    ],
+    [
+     0.85,
+     0.45
+    ],
+    [
+     0.7,
+     0.6
+    ],
+    [
+     0.9,
+     0.78
+    ],
+    [
+     0.7,
+     0.92
+    ],
+    [
+     0.85,
+     1
+    ]
+   ],
+   "lados": 10,
+   "suave": true,
+   "textura": "madera",
+   "espejo": true
+  },
+  {
+   "forma": "torno",
+   "nombre": "remate",
+   "color": "#6a4a30",
+   "pos": [
+    0.3125,
+    1.72,
+    0
+   ],
+   "tam": [
+    0.07,
+    0.1,
+    0.07
+   ],
+   "perfil": [
+    [
+     0.5,
+     0
+    ],
+    [
+     0.9,
+     0.25
+    ],
+    [
+     1,
+     0.5
+    ],
+    [
+     0.7,
+     0.8
+    ],
+    [
+     0.25,
+     1
+    ]
+   ],
+   "lados": 10,
+   "suave": true,
+   "textura": "madera",
+   "espejo": true
+  },
+  {
+   "forma": "caja",
+   "nombre": "larguero del marco",
+   "color": "#7a5238",
+   "pos": [
+    0.2375,
+    0.98,
+    0.0075
+   ],
+   "tam": [
+    0.075,
+    1.28,
+    0.065
+   ],
+   "textura": "madera",
+   "espejo": true,
+   "redondeo": 0.012,
+   "veta": "y"
+  },
+  {
+   "forma": "caja",
+   "nombre": "travesaño alto del marco",
+   "color": "#82583b",
+   "pos": [
+    0,
+    1.5925,
+    0.0075
+   ],
+   "tam": [
+    0.56,
+    0.105,
+    0.065
+   ],
+   "textura": "madera",
+   "redondeo": 0.012
+  },
+  {
+   "forma": "caja",
+   "nombre": "travesaño bajo del marco",
+   "color": "#82583b",
+   "pos": [
+    0,
+    0.3575,
+    0.0075
+   ],
+   "tam": [
+    0.56,
+    0.095,
+    0.065
+   ],
+   "textura": "madera",
+   "redondeo": 0.012
+  },
+  {
+   "forma": "caja",
+   "nombre": "moldura interior",
+   "color": "#a07c3e",
+   "pos": [
+    0.1975,
+    0.975,
+    0.0425
+   ],
+   "tam": [
+    0.015,
+    1.15,
+    0.015
+   ],
+   "textura": "madera",
+   "espejo": true,
+   "redondeo": 0.004
+  },
+  {
+   "forma": "caja",
+   "nombre": "moldura interior alta",
+   "color": "#a07c3e",
+   "pos": [
+    0,
+    1.545,
+    0.0425
+   ],
+   "tam": [
+    0.4,
+    0.02,
+    0.015
+   ],
+   "textura": "madera",
+   "redondeo": 0.004
+  },
+  {
+   "forma": "caja",
+   "nombre": "moldura interior baja",
+   "color": "#a07c3e",
+   "pos": [
+    0,
+    0.405,
+    0.0425
+   ],
+   "tam": [
+    0.4,
+    0.02,
+    0.015
+   ],
+   "textura": "madera",
+   "redondeo": 0.004
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "pivote",
+   "color": "#9a7a3a",
+   "pos": [
+    0.3,
+    1,
+    0
+   ],
+   "tam": [
+    0.034,
+    0.1,
+    0.034
+   ],
+   "giro": [
+    0,
+    0,
+    90
+   ],
+   "lados": 8,
+   "textura": "metal",
+   "mugre": 0,
+   "espejo": true
+  },
+  {
+   "forma": "torno",
+   "nombre": "perilla",
+   "color": "#9a7a3a",
+   "pos": [
+    0.325,
+    1,
+    0
+   ],
+   "tam": [
+    0.07,
+    0.06,
+    0.07
+   ],
+   "perfil": [
+    [
+     0.3,
+     0
+    ],
+    [
+     0.9,
+     0.3
+    ],
+    [
+     1,
+     0.5
+    ],
+    [
+     0.9,
+     0.7
+    ],
+    [
+     0.4,
+     1
+    ]
+   ],
+   "lados": 8,
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0,
+   "giro": [
+    0,
+    0,
+    90
+   ],
+   "espejo": true
+  },
+  {
+   "forma": "caja",
+   "nombre": "base del copete",
+   "color": "#6a4a30",
+   "pos": [
+    0,
+    1.655,
+    0.01
+   ],
+   "tam": [
+    0.53,
+    0.05,
+    0.06
+   ],
+   "textura": "madera",
+   "redondeo": 0.012
+  },
+  {
+   "forma": "tejado",
+   "nombre": "frontón",
+   "color": "#82583b",
+   "pos": [
+    0,
+    1.715,
+    0.01
+   ],
+   "tam": [
+    0.5,
+    0.1,
+    0.05
+   ],
+   "textura": "madera"
+  },
+  {
+   "forma": "esfera",
+   "nombre": "perla del frontón",
+   "color": "#6a4a30",
+   "pos": [
+    0,
+    1.77,
+    0.01
+   ],
+   "tam": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "textura": "madera"
+  },
+  {
+   "forma": "caja",
+   "nombre": "cristal",
+   "color": "#1a3149",
+   "pos": [
+    0,
+    0.975,
+    0.0125
+   ],
+   "tam": [
+    0.4,
+    1.15,
+    0.015
+   ],
+   "textura": "metal",
+   "mugre": 0.4
+  },
+  {
+   "forma": "esfera",
+   "nombre": "niebla del cristal",
+   "color": "#223b57",
+   "pos": [
+    -0.03,
+    0.95,
+    0.0205
+   ],
+   "tam": [
+    0.3,
+    0.7,
+    0.004
+   ],
+   "textura": "metal",
+   "mugre": 0,
+   "irregular": 0.4
+  },
+  {
+   "forma": "esfera",
+   "nombre": "cabeza pálida",
+   "color": "#3a5b7a",
+   "pos": [
+    0.05,
+    1.18,
+    0.0225
+   ],
+   "tam": [
+    0.1,
+    0.14,
+    0.004
+   ],
+   "irregular": 0.25
+  },
+  {
+   "forma": "esfera",
+   "nombre": "hombros pálidos",
+   "color": "#34526f",
+   "pos": [
+    0.05,
+    0.98,
+    0.0225
+   ],
+   "tam": [
+    0.3,
+    0.2,
+    0.004
+   ],
+   "irregular": 0.3
+  },
+  {
+   "forma": "esfera",
+   "nombre": "plata comida",
+   "color": "#0a131d",
+   "pos": [
+    -0.16,
+    0.45,
+    0.0235
+   ],
+   "tam": [
+    0.09,
+    0.07,
+    0.004
+   ],
+   "irregular": 0.5
+  },
+  {
+   "forma": "esfera",
+   "nombre": "plata comida",
+   "color": "#0a131d",
+   "pos": [
+    0.15,
+    1.5,
+    0.0235
+   ],
+   "tam": [
+    0.08,
+    0.08,
+    0.004
+   ],
+   "irregular": 0.5
+  },
+  {
+   "forma": "esfera",
+   "nombre": "plata comida",
+   "color": "#0c1621",
+   "pos": [
+    0.17,
+    0.62,
+    0.0235
+   ],
+   "tam": [
+    0.05,
+    0.12,
+    0.004
+   ],
+   "irregular": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "rayadura",
+   "color": "#2c4a68",
+   "pos": [
+    -0.0975,
+    0.85,
+    0.0245
+   ],
+   "tam": [
+    0.005,
+    0.5,
+    0.002
+   ],
+   "giro": [
+    0,
+    0,
+    14
+   ]
+  }
+ ]
+}

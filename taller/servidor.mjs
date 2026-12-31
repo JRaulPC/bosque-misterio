@@ -1,14 +1,15 @@
-// El taller conectado: sirve la página, habla con Claude y guarda los personajes en sus carpetas.
+// El taller conectado: sirve la página, habla con Claude y guarda los personajes y los objetos en sus carpetas.
 //   npm run taller            lo pone en marcha y abre el navegador. Si ya había uno abierto, lo cierra y ocupa su sitio: así siempre es la última versión
 //   npm run taller -- --sin-abrir   sin navegador, y sin cerrar el que hubiera
 // Solo atiende a este ordenador. Claude es el programa `claude` ya instalado, con la cuenta claudejota y sin herramientas: solo contesta.
 import { execFileSync, spawn } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { homedir, tmpdir } from 'node:os'
 import { extname, join, normalize, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as Gente from '../herramientas/comun/personajes.mjs'
+import { As, construir } from '../herramientas/comun/modelos.mjs'
 import { quitarFondo } from '../herramientas/comun/sinfondo.mjs'
 
 const PUERTO = Number(process.env.TALLER_PUERTO) || 4317, AQUI = `http://localhost:${PUERTO}`, RAIZ = fileURLToPath(new URL('..', import.meta.url))
@@ -85,12 +86,52 @@ async function aOgv(q, r) {
   } finally { soltarOgv = null; rmSync(dir, { recursive: true, force: true }) }
 }
 
+// ───────── Objetos del juego: las recetas de assets/recetas/ y sus modelos de assets/modelos/. Solo se escribe ahí.
+const ASSETS = join(RAIZ, 'assets'), RECETAS = join(ASSETS, 'recetas'), COPIAS = join(RECETAS, 'copias')
+/** Nombre de archivo seguro: letras, números y guiones. */
+const limpiar = t => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40)
+const idObjeto = t => { const id = limpiar(t); if (!id || id !== t) throw malo('Ese nombre no vale: usa letras, números y guiones.'); return id }
+function objetos() {
+  return readdirSync(RECETAS).filter(f => f.endsWith('.json')).flatMap(f => {
+    try { const r = JSON.parse(readFileSync(join(RECETAS, f), 'utf8')); return r?.tipo === 'elemento' ? [{ id: f.slice(0, -5), nombre: String(r.nombre ?? f), piezas: Array.isArray(r.piezas) ? r.piezas.length : 0 }] : [] } catch { return [] }
+  }).sort((a, b) => a.id < b.id ? -1 : 1)
+}
+function objeto(id) {
+  const f = join(RECETAS, id + '.json')
+  if (!existsSync(f)) throw malo('No existe ese objeto.', 404)
+  return { id, receta: JSON.parse(readFileSync(f, 'utf8')) }
+}
+/** Escribe la receta y genera su .glb con la misma orden que `npm run assets`. Si ya existía, guarda antes una copia de la receta anterior. */
+async function guardarObjeto(id, x) {
+  if (Gente.ids().includes(id)) throw malo('Ese nombre es el de un personaje. Elige otro.')
+  const receta = As.sanear(x?.receta)
+  if (receta.tipo !== 'elemento') throw malo('Aquí solo se guardan objetos.')
+  const f = join(RECETAS, id + '.json'), previa = existsSync(f) ? readFileSync(f) : null
+  if (previa && x.sobrescribir !== true) throw Object.assign(malo('Ya hay un objeto con ese nombre.', 409), { existe: true })
+  try { await construir(receta) } catch (e) { throw malo('No se ha podido construir el modelo: ' + e.message, 422) }
+  let copia = null
+  if (previa) { mkdirSync(COPIAS, { recursive: true }); copia = `${id}.${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}.json`; writeFileSync(join(COPIAS, copia), previa) }
+  const tmp = f + '.nuevo'; writeFileSync(tmp, JSON.stringify(receta, null, 1) + '\n'); renameSync(tmp, f)
+  const { codigo, salida } = await new Promise(ok => {
+    let o = ''; const p = spawn(process.execPath, [join(RAIZ, 'herramientas/assets.mjs'), id], { cwd: RAIZ, stdio: ['ignore', 'pipe', 'pipe'] })
+    const t = setTimeout(() => p.kill(), 6e4); p.stdout.on('data', d => { o += d }); p.stderr.on('data', d => { o += d })
+    p.on('close', c => { clearTimeout(t); ok({ codigo: c, salida: o }) }); p.on('error', e => { clearTimeout(t); ok({ codigo: 1, salida: e.message }) })
+  })
+  if (codigo !== 0) { if (previa) writeFileSync(f, previa); else rmSync(f, { force: true }); throw malo('No se ha podido generar el modelo: ' + salida.trim().split('\n')[0].slice(0, 200), 500) }
+  return { id, receta: `assets/recetas/${id}.json`, modelo: `assets/modelos/${id}.glb`, copia: copia && `assets/recetas/copias/${copia}`, existia: !!previa }
+}
+
 async function api(q, r, partes, url) {
   const manda = x => { r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); r.end(JSON.stringify(x)) }
   const [que, id, sub, papel] = partes, envia = q.method === 'POST'
   if (que === 'claude' && envia) return claude(q, r)
   if (que === 'ogv' && envia) return aOgv(q, r)
   if (que === 'sinfondo' && envia) { const png = await quitarFondo(await cuerpo(q, 25e6)); r.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'no-store' }); return r.end(png) }
+  if (que === 'objetos' && ['GET', 'POST'].includes(q.method)) {
+    if (!id) return manda(objetos())
+    const nombre = idObjeto(id)
+    return manda(envia ? await guardarObjeto(nombre, await pideJson(q)) : objeto(nombre))
+  }
   if (que !== 'personajes' || !['GET', 'POST'].includes(q.method)) throw malo('No existe.', 404)
   if (!id) { if (!envia) return manda(Gente.listar()); const x = await pideJson(q); return manda(Gente.crear(x.nombre, { tipo: x.tipo, descripcion: x.descripcion })) }
   if (!sub) return manda(envia ? Gente.aplicar(id, await pideJson(q)) : Gente.leer(id))
@@ -119,7 +160,7 @@ const servidor = createServer(async (q, r) => {
     if (!e.claro) console.error(e)
     if (r.headersSent) return r.end()
     r.writeHead(e.codigo ?? (e.claro ? 400 : 500), { 'content-type': 'application/json' })
-    r.end(JSON.stringify({ error: e.claro ? e.message : 'Algo ha fallado. El detalle está en la ventana del servidor.' }))
+    r.end(JSON.stringify({ error: e.claro ? e.message : 'Algo ha fallado. El detalle está en la ventana del servidor.', ...(e.existe && { existe: true }) }))
   }
 })
 const sinAbrir = process.argv.includes('--sin-abrir')

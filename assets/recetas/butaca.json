@@ -1,0 +1,608 @@
+{
+ "version": 1,
+ "nombre": "Butaca",
+ "tipo": "elemento",
+ "descripcion": "Butaca orejera tapizada en tela verde musgo desteñida, con el asiento hundido, rollos en los brazos y una manta roja echada sobre uno.",
+ "alto": 1.1,
+ "fijo": true,
+ "cuerpo": {
+  "movimiento": "ninguno"
+ },
+ "colores": {},
+ "piezas": [
+  {
+   "forma": "torno",
+   "color": "#3e2a20",
+   "pos": [
+    0.34,
+    0.09,
+    0.33
+   ],
+   "tam": [
+    0.075,
+    0.18,
+    0.075
+   ],
+   "perfil": [
+    [
+     0.55,
+     0
+    ],
+    [
+     0.8,
+     0.1
+    ],
+    [
+     0.6,
+     0.4
+    ],
+    [
+     0.8,
+     0.72
+    ],
+    [
+     1,
+     0.9
+    ],
+    [
+     0.85,
+     1
+    ]
+   ],
+   "lados": 10,
+   "suave": true,
+   "textura": "madera",
+   "nombre": "pata"
+  },
+  {
+   "forma": "torno",
+   "color": "#3e2a20",
+   "pos": [
+    0.34,
+    0.09,
+    -0.33
+   ],
+   "tam": [
+    0.075,
+    0.18,
+    0.075
+   ],
+   "perfil": [
+    [
+     0.55,
+     0
+    ],
+    [
+     0.8,
+     0.1
+    ],
+    [
+     0.6,
+     0.4
+    ],
+    [
+     0.8,
+     0.72
+    ],
+    [
+     1,
+     0.9
+    ],
+    [
+     0.85,
+     1
+    ]
+   ],
+   "lados": 10,
+   "suave": true,
+   "textura": "madera",
+   "nombre": "pata"
+  },
+  {
+   "forma": "torno",
+   "color": "#3e2a20",
+   "pos": [
+    -0.34,
+    0.09,
+    0.33
+   ],
+   "tam": [
+    0.075,
+    0.18,
+    0.075
+   ],
+   "perfil": [
+    [
+     0.55,
+     0
+    ],
+    [
+     0.8,
+     0.1
+    ],
+    [
+     0.6,
+     0.4
+    ],
+    [
+     0.8,
+     0.72
+    ],
+    [
+     1,
+     0.9
+    ],
+    [
+     0.85,
+     1
+    ]
+   ],
+   "lados": 10,
+   "suave": true,
+   "textura": "madera",
+   "nombre": "pata"
+  },
+  {
+   "forma": "torno",
+   "color": "#3e2a20",
+   "pos": [
+    -0.34,
+    0.09,
+    -0.33
+   ],
+   "tam": [
+    0.075,
+    0.18,
+    0.075
+   ],
+   "perfil": [
+    [
+     0.55,
+     0
+    ],
+    [
+     0.8,
+     0.1
+    ],
+    [
+     0.6,
+     0.4
+    ],
+    [
+     0.8,
+     0.72
+    ],
+    [
+     1,
+     0.9
+    ],
+    [
+     0.85,
+     1
+    ]
+   ],
+   "lados": 10,
+   "suave": true,
+   "textura": "madera",
+   "nombre": "pata"
+  },
+  {
+   "forma": "caja",
+   "color": "#2a2012",
+   "pos": [
+    0,
+    0.205,
+    0
+   ],
+   "tam": [
+    0.8,
+    0.04,
+    0.82
+   ],
+   "redondeo": 0.015,
+   "textura": "madera",
+   "nombre": "zócalo"
+  },
+  {
+   "forma": "caja",
+   "color": "#4d5a31",
+   "pos": [
+    0,
+    0.3,
+    0
+   ],
+   "tam": [
+    0.86,
+    0.17,
+    0.88
+   ],
+   "redondeo": 0.05,
+   "textura": "tela",
+   "nombre": "base tapizada"
+  },
+  {
+   "forma": "cojin",
+   "color": "#75844c",
+   "pos": [
+    0,
+    0.385,
+    0.07
+   ],
+   "tam": [
+    0.62,
+    0.16,
+    0.66
+   ],
+   "hinchado": 0.7,
+   "hundido": 0.5,
+   "lados": 4,
+   "textura": "tela",
+   "nombre": "cojín del asiento"
+  },
+  {
+   "forma": "cilindro",
+   "color": "#4d5a31",
+   "pos": [
+    0,
+    0.335,
+    0.405
+   ],
+   "tam": [
+    0.045,
+    0.58,
+    0.045
+   ],
+   "giro": [
+    0,
+    0,
+    90
+   ],
+   "lados": 10,
+   "suave": true,
+   "textura": "tela",
+   "nombre": "ribete del asiento"
+  },
+  {
+   "forma": "caja",
+   "color": "#617243",
+   "pos": [
+    0,
+    0.7,
+    -0.355
+   ],
+   "tam": [
+    0.8,
+    0.7,
+    0.15
+   ],
+   "redondeo": 0.06,
+   "textura": "tela",
+   "giro": [
+    -7,
+    0,
+    0
+   ],
+   "nombre": "respaldo"
+  },
+  {
+   "forma": "cilindro",
+   "color": "#93a166",
+   "pos": [
+    0,
+    1.045,
+    -0.385
+   ],
+   "tam": [
+    0.14,
+    0.78,
+    0.14
+   ],
+   "giro": [
+    0,
+    0,
+    90
+   ],
+   "redondeo": 0.03,
+   "lados": 12,
+   "suave": true,
+   "textura": "tela",
+   "nombre": "copete"
+  },
+  {
+   "forma": "caja",
+   "color": "#617243",
+   "pos": [
+    0.395,
+    0.86,
+    -0.27
+   ],
+   "tam": [
+    0.12,
+    0.5,
+    0.28
+   ],
+   "redondeo": 0.05,
+   "textura": "tela",
+   "giro": [
+    0,
+    -10,
+    4
+   ],
+   "nombre": "oreja"
+  },
+  {
+   "forma": "caja",
+   "color": "#617243",
+   "pos": [
+    -0.395,
+    0.86,
+    -0.27
+   ],
+   "tam": [
+    0.12,
+    0.5,
+    0.28
+   ],
+   "redondeo": 0.05,
+   "textura": "tela",
+   "giro": [
+    0,
+    10,
+    -4
+   ],
+   "nombre": "oreja"
+  },
+  {
+   "forma": "cojin",
+   "color": "#75844c",
+   "pos": [
+    0,
+    0.66,
+    -0.25
+   ],
+   "tam": [
+    0.62,
+    0.46,
+    0.17
+   ],
+   "hinchado": 0.38,
+   "hundido": 0.15,
+   "lados": 4,
+   "giro": [
+    -10,
+    0,
+    0
+   ],
+   "textura": "tela",
+   "nombre": "cojín del respaldo"
+  },
+  {
+   "forma": "caja",
+   "color": "#4d5a31",
+   "pos": [
+    0.385,
+    0.42,
+    0.0
+   ],
+   "tam": [
+    0.17,
+    0.34,
+    0.8
+   ],
+   "redondeo": 0.05,
+   "textura": "tela",
+   "nombre": "brazo"
+  },
+  {
+   "forma": "cilindro",
+   "color": "#8a9960",
+   "pos": [
+    0.385,
+    0.615,
+    0.0
+   ],
+   "tam": [
+    0.19,
+    0.8,
+    0.19
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "redondeo": 0.03,
+   "lados": 14,
+   "suave": true,
+   "textura": "tela",
+   "nombre": "rollo del brazo"
+  },
+  {
+   "forma": "cilindro",
+   "color": "#4d5a31",
+   "pos": [
+    0.385,
+    0.615,
+    0.405
+   ],
+   "tam": [
+    0.15,
+    0.02,
+    0.15
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 14,
+   "textura": "tela",
+   "mugre": 0,
+   "nombre": "frente del rollo"
+  },
+  {
+   "forma": "caja",
+   "color": "#4d5a31",
+   "pos": [
+    -0.385,
+    0.42,
+    0.0
+   ],
+   "tam": [
+    0.17,
+    0.34,
+    0.8
+   ],
+   "redondeo": 0.05,
+   "textura": "tela",
+   "nombre": "brazo"
+  },
+  {
+   "forma": "cilindro",
+   "color": "#8a9960",
+   "pos": [
+    -0.385,
+    0.615,
+    0.0
+   ],
+   "tam": [
+    0.19,
+    0.8,
+    0.19
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "redondeo": 0.03,
+   "lados": 14,
+   "suave": true,
+   "textura": "tela",
+   "nombre": "rollo del brazo"
+  },
+  {
+   "forma": "cilindro",
+   "color": "#4d5a31",
+   "pos": [
+    -0.385,
+    0.615,
+    0.405
+   ],
+   "tam": [
+    0.15,
+    0.02,
+    0.15
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 14,
+   "textura": "tela",
+   "mugre": 0,
+   "nombre": "frente del rollo"
+  },
+  {
+   "forma": "caja",
+   "color": "#7d3434",
+   "pos": [
+    0.385,
+    0.7,
+    0.02
+   ],
+   "tam": [
+    0.22,
+    0.035,
+    0.52
+   ],
+   "redondeo": 0.014,
+   "textura": "tela",
+   "giro": [
+    0,
+    0,
+    0
+   ],
+   "nombre": "manta sobre el brazo"
+  },
+  {
+   "forma": "pano",
+   "color": "#7d3434",
+   "pos": [
+    0.5,
+    0.5,
+    0.02
+   ],
+   "tam": [
+    0.5,
+    0.4,
+    0.1
+   ],
+   "pliegues": 4,
+   "caida": 0.7,
+   "grosor": 0.012,
+   "giro": [
+    0,
+    90,
+    0
+   ],
+   "textura": "tela",
+   "nombre": "manta colgando"
+  },
+  {
+   "forma": "cilindro",
+   "color": "#b8974a",
+   "pos": [
+    -0.32,
+    0.3,
+    0.442
+   ],
+   "tam": [
+    0.026,
+    0.014,
+    0.026
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 8,
+   "repite": {
+    "n": 9,
+    "paso": [
+     0.08,
+     0,
+     0
+    ]
+   },
+   "textura": "metal",
+   "mugre": 0,
+   "nombre": "clavos"
+  },
+  {
+   "forma": "caja",
+   "color": "#3a2c14",
+   "pos": [
+    -0.4,
+    0.205,
+    0.445
+   ],
+   "tam": [
+    0.015,
+    0.07,
+    0.012
+   ],
+   "repite": {
+    "n": 21,
+    "paso": [
+     0.04,
+     0,
+     0
+    ]
+   },
+   "nombre": "flecos"
+  }
+ ]
+}

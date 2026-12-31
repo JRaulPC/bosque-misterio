@@ -10,7 +10,7 @@ Es el contrato entre el laboratorio y el juego: Godot lee estos mismos valores, 
 | `nitidez` | Cuánto respeta la pintura al personaje y a las pistas: trazo fino, contorno y menos niebla |
 | `aero`, `difuso`, `estela`, `grano` | Aerógrafo: cantidad, difuminado y estela en metros, y grano de tela. Con `aero` 0 no hay. En el juego, el difuminado y la estela se ajustan al zoom |
 | `aguaColor`, `reflejo`, `ondas` | Agua |
-| `alto`, `estable`, `cuadros` | Resolución vertical, estabilización y ritmo de la animación |
+| `alto`, `estable`, `cuadros` | Resolución vertical, estabilización y ritmo de la animación (en el juego, solo del viento y el agua: los personajes van fluidos) |
 | `zoom`, `inclinacion`, `giro` | Encuadre: metros visibles y grados |
 | `contorno`, `arista` | Trazo oscuro en las siluetas y claro en los cantos |
 | `pasos`, `luz*`, `ambiente*`, `lamparas` | Luz y sombras |

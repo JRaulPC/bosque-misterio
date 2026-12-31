@@ -1,0 +1,532 @@
+{
+ "version": 1,
+ "nombre": "Llave",
+ "tipo": "elemento",
+ "descripcion": "Llave vieja y grande de hierro con brillos en el metal, tumbada, con anilla en cruz, caña torneada y paletón de tres guardas, atada con una cinta roja. 0,64 x 0,26 m, plana.",
+ "alto": 0.05,
+ "cuerpo": {
+  "movimiento": "ninguno"
+ },
+ "colores": {},
+ "piezas": [
+  {
+   "forma": "toro",
+   "color": "#2e2c2a",
+   "pos": [
+    -0.22,
+    0.023,
+    0
+   ],
+   "tam": [
+    0.13,
+    0.13,
+    0.13
+   ],
+   "lados": 14,
+   "textura": "metal",
+   "mugre": 0.5,
+   "suave": false
+  },
+  {
+   "forma": "caja",
+   "color": "#4a3a30",
+   "pos": [
+    -0.22,
+    0.023,
+    0
+   ],
+   "tam": [
+    0.116,
+    0.018,
+    0.02
+   ],
+   "textura": "metal",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "color": "#4a3a30",
+   "pos": [
+    -0.22,
+    0.023,
+    0
+   ],
+   "tam": [
+    0.02,
+    0.018,
+    0.116
+   ],
+   "textura": "metal",
+   "mugre": 0.5
+  },
+  {
+   "forma": "esfera",
+   "color": "#2e2c2a",
+   "pos": [
+    -0.22,
+    0.023,
+    0
+   ],
+   "tam": [
+    0.04,
+    0.032,
+    0.04
+   ],
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.5
+  },
+  {
+   "forma": "esfera",
+   "color": "#2e2c2a",
+   "pos": [
+    -0.152,
+    0.023,
+    0
+   ],
+   "tam": [
+    0.032,
+    0.028,
+    0.032
+   ],
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.5
+  },
+  {
+   "forma": "esfera",
+   "color": "#2e2c2a",
+   "pos": [
+    -0.22,
+    0.023,
+    0.068
+   ],
+   "tam": [
+    0.032,
+    0.028,
+    0.032
+   ],
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.5
+  },
+  {
+   "forma": "esfera",
+   "color": "#2e2c2a",
+   "pos": [
+    -0.288,
+    0.023,
+    0
+   ],
+   "tam": [
+    0.032,
+    0.028,
+    0.032
+   ],
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.5
+  },
+  {
+   "forma": "esfera",
+   "color": "#2e2c2a",
+   "pos": [
+    -0.22,
+    0.023,
+    -0.068
+   ],
+   "tam": [
+    0.032,
+    0.028,
+    0.032
+   ],
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.5
+  },
+  {
+   "forma": "torno",
+   "color": "#2e2c2a",
+   "pos": [
+    -0.14,
+    0.023,
+    0
+   ],
+   "tam": [
+    0.048,
+    0.052,
+    0.048
+   ],
+   "perfil": [
+    [
+     0.6,
+     0
+    ],
+    [
+     1,
+     0.3
+    ],
+    [
+     0.7,
+     0.5
+    ],
+    [
+     1,
+     0.7
+    ],
+    [
+     0.6,
+     1
+    ]
+   ],
+   "lados": 8,
+   "suave": true,
+   "giro": [
+    0,
+    0,
+    90
+   ],
+   "textura": "metal",
+   "mugre": 0.5
+  },
+  {
+   "forma": "cilindro",
+   "color": "#2e2c2a",
+   "pos": [
+    0,
+    0.023,
+    0
+   ],
+   "tam": [
+    0.034,
+    0.3,
+    0.034
+   ],
+   "giro": [
+    0,
+    0,
+    90
+   ],
+   "lados": 8,
+   "textura": "metal",
+   "mugre": 0.5
+  },
+  {
+   "forma": "torno",
+   "color": "#4a3a30",
+   "pos": [
+    0.02,
+    0.023,
+    0
+   ],
+   "tam": [
+    0.04,
+    0.024,
+    0.04
+   ],
+   "perfil": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "lados": 8,
+   "suave": false,
+   "giro": [
+    0,
+    0,
+    90
+   ],
+   "textura": "metal",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "color": "#4a3a30",
+   "pos": [
+    0.184,
+    0.011,
+    -0.01
+   ],
+   "tam": [
+    0.1,
+    0.022,
+    0.032
+   ],
+   "textura": "metal",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "color": "#2e2c2a",
+   "pos": [
+    0.144,
+    0.011,
+    -0.049
+   ],
+   "tam": [
+    0.02,
+    0.022,
+    0.09
+   ],
+   "textura": "metal",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "color": "#2e2c2a",
+   "pos": [
+    0.174,
+    0.011,
+    -0.034
+   ],
+   "tam": [
+    0.02,
+    0.022,
+    0.06
+   ],
+   "textura": "metal",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "color": "#2e2c2a",
+   "pos": [
+    0.204,
+    0.011,
+    -0.054
+   ],
+   "tam": [
+    0.02,
+    0.022,
+    0.1
+   ],
+   "textura": "metal",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "color": "#2e2c2a",
+   "pos": [
+    0.21,
+    0.009,
+    -0.032
+   ],
+   "tam": [
+    0.012,
+    0.018,
+    0.048
+   ],
+   "textura": "metal",
+   "mugre": 0.5
+  },
+  {
+   "forma": "esfera",
+   "color": "#c23a2e",
+   "pos": [
+    -0.29,
+    0.024,
+    0.02
+   ],
+   "tam": [
+    0.044,
+    0.032,
+    0.044
+   ],
+   "textura": "tela",
+   "irregular": 0.15,
+   "mugre": 0.1
+  },
+  {
+   "forma": "caja",
+   "color": "#c23a2e",
+   "pos": [
+    -0.35,
+    0.008,
+    0.07
+   ],
+   "tam": [
+    0.036,
+    0.008,
+    0.14
+   ],
+   "giro": [
+    0,
+    -25,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.1
+  },
+  {
+   "forma": "caja",
+   "color": "#a82c24",
+   "pos": [
+    -0.37,
+    0.007,
+    -0.05
+   ],
+   "tam": [
+    0.032,
+    0.006,
+    0.12
+   ],
+   "giro": [
+    0,
+    20,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.1
+  },
+  {
+   "forma": "caja",
+   "color": "#8f979c",
+   "pos": [
+    0.0,
+    0.0425,
+    0
+   ],
+   "tam": [
+    0.3,
+    0.006,
+    0.012
+   ],
+   "textura": "metal",
+   "mugre": 0.1
+  },
+  {
+   "forma": "caja",
+   "color": "#8f979c",
+   "pos": [
+    0.2,
+    0.0385,
+    -0.035
+   ],
+   "tam": [
+    0.012,
+    0.006,
+    0.07
+   ],
+   "textura": "metal",
+   "mugre": 0.1
+  },
+  {
+   "forma": "caja",
+   "color": "#8f979c",
+   "pos": [
+    0.18,
+    0.0385,
+    -0.07
+   ],
+   "tam": [
+    0.012,
+    0.006,
+    0.04
+   ],
+   "textura": "metal",
+   "mugre": 0.1
+  },
+  {
+   "forma": "esfera",
+   "color": "#8f979c",
+   "pos": [
+    -0.1561,
+    0.036,
+    0.0233
+   ],
+   "tam": [
+    0.012,
+    0.008,
+    0.012
+   ],
+   "textura": "metal",
+   "mugre": 0.1
+  },
+  {
+   "forma": "esfera",
+   "color": "#8f979c",
+   "pos": [
+    -0.1967,
+    0.036,
+    0.0639
+   ],
+   "tam": [
+    0.012,
+    0.008,
+    0.012
+   ],
+   "textura": "metal",
+   "mugre": 0.1
+  },
+  {
+   "forma": "esfera",
+   "color": "#8f979c",
+   "pos": [
+    -0.2433,
+    0.036,
+    0.0639
+   ],
+   "tam": [
+    0.012,
+    0.008,
+    0.012
+   ],
+   "textura": "metal",
+   "mugre": 0.1
+  },
+  {
+   "forma": "esfera",
+   "color": "#8f979c",
+   "pos": [
+    -0.2839,
+    0.036,
+    0.0233
+   ],
+   "tam": [
+    0.012,
+    0.008,
+    0.012
+   ],
+   "textura": "metal",
+   "mugre": 0.1
+  },
+  {
+   "forma": "esfera",
+   "color": "#8f979c",
+   "pos": [
+    -0.2839,
+    0.036,
+    -0.0233
+   ],
+   "tam": [
+    0.012,
+    0.008,
+    0.012
+   ],
+   "textura": "metal",
+   "mugre": 0.1
+  },
+  {
+   "forma": "esfera",
+   "color": "#8f979c",
+   "pos": [
+    -0.14,
+    0.04,
+    0.0
+   ],
+   "tam": [
+    0.014,
+    0.008,
+    0.014
+   ],
+   "textura": "metal",
+   "mugre": 0.1
+  }
+ ],
+ "fijo": true
+}

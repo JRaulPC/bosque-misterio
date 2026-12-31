@@ -116,6 +116,47 @@ globalThis.crearPixel = T => {
       float b2(vec2 a){ a = floor(a); return fract(a.x / 2. + a.y * a.y * .75); }
       float trama(vec2 a){ return (b2(a * .25) * .0625 + b2(a * .5) * .25 + b2(a)) * 1. / 1.3125; }`
 
+
+  // Texturas por cara (el alfa del color guarda cuál: número / 16). Repite `con_textura` de nucleo/sombreadores/mundo.gdshader: un cambio va en los dos.
+  // 1 a 8: las de las casas; 9 a 12: madera, tela, cuero y metal, para interiores.
+  const TEXTURAS_GLSL = `${RUIDO}
+        float texturaCara(int m, vec2 p) {
+          float azar = h(p);
+          if (m == 1 || m == 2 || m == 7) {
+            vec2 pieza = m == 1 ? vec2(5., 3.) : (m == 2 ? vec2(4., 2.) : vec2(3., 3.));
+            float fila = floor(p.y / pieza.y), x = p.x + floor(h(vec2(fila, 7.)) * pieza.x), tono = h(vec2(floor(x / pieza.x), fila));
+            bool junta = mod(p.y, pieza.y) < 1. || mod(x, pieza.x) < 1.;
+            if (junta) return m == 2 ? 1.55 : .55;
+            return .75 + .5 * tono + (azar - .5) * .15;
+          }
+          if (m == 3) { float tabla = floor(p.x / 3.); if (mod(p.x, 3.) < 1.) return .55; return .8 + .4 * h(vec2(tabla, 3.)) - .3 * step(.93, h(vec2(p.x, floor(p.y / 2.)))); }
+          if (m == 4) { float k = mod(p.y, 3.); return (k < 1. ? .5 : (k < 2. ? .95 : 1.3)) + .2 * (h(vec2(floor(p.x / 4.), floor(p.y / 3.))) - .5); }
+          if (m == 5) return h(floor(p / 4.) + 11.) > .86 && azar > .3 ? .78 : .94 + .12 * azar;
+          if (m == 6) { float fila = floor(p.y / 3.); if (mod(p.y, 3.) < 1.) return .55; return (mod(p.x + fila, 2.) < 1. ? 1.25 : .85) + .25 * (h(vec2(floor(p.x / 2.), fila)) - .5); }
+          float mechon = floor((p.y + floor(h(vec2(p.x, 5.)) * 5.)) / 5.);
+          return .65 + .7 * h(vec2(p.x, mechon));
+        }
+        float texturaMueble(int m, vec2 p) {
+          if (m == 9) { float anillo = sin((p.y + 5. * ruido(vec2(p.x * .06, p.y * .35))) * .9); return .9 + .13 * anillo + .1 * (h(vec2(p.y, floor(p.x / 7.))) - .5) - .22 * step(.97, h(vec2(p.y, floor(p.x / 17.) + 3.))); }
+          if (m == 10) { float hilo = mod(floor(p.x) + floor(p.y), 2.), gastado = smoothstep(.62, .8, ruido(p * .1)); return .86 + .1 * hilo + .1 * (h(floor(p / 3.)) - .5) + .14 * gastado; }
+          if (m == 11) { float grieta = step(.96, h(floor(vec2(p.x * .6, p.y * .25)) + 7.)); return .88 + .2 * h(floor(p / 2.)) - .35 * grieta + .1 * smoothstep(.6, .85, ruido(p * .08)); }
+          return .92 + .16 * (h(vec2(floor(p.y), 5.)) - .5) - .3 * step(.975, h(vec2(floor(p.y / 2.), floor(p.x / 11.)))) + .12 * (ruido(p * .07) - .5);
+        }
+        vec3 conTextura(vec3 c, float alfa) {
+          int m = int(alfa * 16. + .5);
+          vec3 n = normalize(vCara), an = abs(n);
+          if (m >= 9) {
+            int a = an.y >= max(an.x, an.z) ? 1 : (an.x >= an.z ? 0 : 2), g = int(vVeta + .5);
+            vec2 p;
+            if (g == a) p = a == 1 ? vLocal.xz : (a == 0 ? vLocal.zy : vLocal.xy);
+            else { int o = 3 - a - g; p = vec2(g == 0 ? vLocal.x : (g == 1 ? vLocal.y : vLocal.z), o == 0 ? vLocal.x : (o == 1 ? vLocal.y : vLocal.z)); }
+            return c * texturaMueble(m, floor(p / .04));
+          }
+          vec3 u = an.y > .99 ? vec3(1., 0., 0.) : normalize(cross(vec3(0., 1., 0.), n));
+          vec2 p = vec2(dot(vLocal, u), dot(vLocal, cross(n, u)));
+          return c * texturaCara(m, floor(p / .17));
+        }`
+
   // Texturas sucias: repite `con_mugre` de nucleo/sombreadores/mundo.gdshader. Un cambio va en los dos.
   const uMugre = { textura: { value: 0 }, mugre: { value: null } }
   /** Añade las texturas a un material con color por vértice. `suelo`: es el terreno (losa y tierra). */
@@ -124,7 +165,8 @@ globalThis.crearPixel = T => {
     mat.customProgramCacheKey = () => 'mugre' + suelo
     mat.onBeforeCompile = s => {
       Object.assign(s.uniforms, uMugre)
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLocal, vCara; varying float vHuesos;').replace('#include <begin_vertex>', `#include <begin_vertex>
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLocal, vCara; varying float vHuesos, vMugre, vVeta;').replace('#include <begin_vertex>', `#include <begin_vertex>
+        vMugre = uv.x; vVeta = floor(uv.y * 4. + .5);
         vLocal = ${suelo ? '(modelMatrix * vec4(position, 1.)).xyz' : 'position'}; vCara = normal;
         #ifdef USE_SKINNING
           vHuesos = 1.;
@@ -132,7 +174,8 @@ globalThis.crearPixel = T => {
           vHuesos = 0.;
         #endif`)
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vLocal, vCara; varying float vHuesos; uniform float textura; uniform sampler2D mugre;
+        varying vec3 vLocal, vCara; varying float vHuesos, vMugre, vVeta; uniform float textura; uniform sampler2D mugre;
+        ${suelo ? '' : TEXTURAS_GLSL}
         vec3 conMugre(vec3 c){
           vec3 n = normalize(vCara), an = abs(n); vec2 p; float que, alto = max(c.r, max(c.g, c.b)), bajo = min(c.r, min(c.g, c.b));
           ${suelo ? `que = c.r > c.g ? 0. : 1.; p = vLocal.xz / .0625; c = mix(c, c.r > c.g ? vec3(.21, .145, .075) : vec3(.055, .125, .05), textura);` : `
@@ -142,14 +185,27 @@ globalThis.crearPixel = T => {
             vec3 u = an.y > .99 ? vec3(1., 0., 0.) : normalize(cross(vec3(0., 1., 0.), n)); p = -vec2(-dot(vLocal, u), dot(vLocal, cross(n, u))) / .045;
           }`}
           vec2 q = mod(floor(p), 128.);
-          return c * mix(1., texture2D(mugre, (q + vec2(que * 128., 0.) + .5) / vec2(896., 128.)).r * 2., textura * mix(1., .55, vHuesos));
-        }`).replace('#include <color_fragment>', '#include <color_fragment>\nif (textura > 0.) diffuseColor.rgb = conMugre(diffuseColor.rgb);')
+          return c * mix(1., texture2D(mugre, (q + vec2(que * 128., 0.) + .5) / vec2(896., 128.)).r * 2., textura * mix(1., .55, vHuesos) * (1. - vMugre));
+        }`).replace('#include <color_fragment>', `#include <color_fragment>
+        ${suelo ? '' : `#ifdef USE_COLOR_ALPHA
+        if (vColor.a < .99) diffuseColor.rgb = conTextura(diffuseColor.rgb, vColor.a);
+        #endif`}
+        if (textura > 0.) diffuseColor.rgb = conMugre(diffuseColor.rgb);`)
     }
     return mat
   }
 
   /** Marca un objeto como importante: la pintura lo respeta. Uso: Px.destacar(malla) */
-  const destacar = o => { o.traverse(x => x.layers.enable(1)); return o }
+  const destacar = o => { o.traverse(x => { if (!x.userData.cristal) x.layers.enable(1) }); return o }
+
+  /** Cristal de los objetos: repite `cristal.gdshader`. Va en la capa 2: solo se ve en la imagen, no en normales ni profundidad. */
+  const vidrio = () => new T.ShaderMaterial({ transparent: true, depthWrite: false, vertexColors: true, side: T.DoubleSide, name: 'cristal',
+    vertexShader: 'varying vec3 vN, vC; void main(){ vN = normalize(normalMatrix * normal); vC = color.rgb; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `varying vec3 vN, vC; void main(){
+      vec3 n = normalize(vN), ojo = vec3(0., 0., 1.);
+      float f = pow(1. - abs(dot(n, ojo)), 2.5), destello = pow(max(dot(reflect(-normalize(vec3(.4, .6, .7)), n), ojo), 0.), 18.);
+      gl_FragColor = vec4(mix(vC * .9, vec3(1.), f * .5 + destello * .8), clamp(.2 + .45 * f + destello * .6, 0., .9));
+    }` })
 
   /** Prepara el dibujo de una escena. `focos` son las luces puntuales que dejan halo en la niebla.
       `lago`, si lo hay, es { geo, y }: una lámina plana y la altura a la que está. */
@@ -428,7 +484,7 @@ globalThis.crearPixel = T => {
       camara.updateProjectionMatrix(); camara.updateMatrixWorld()
       U.inv.value.multiplyMatrices(camara.matrixWorld, camara.projectionMatrixInverse); U.vista.value.copy(adelante); U.foco.value.copy(foco)
       if (lago) reflejar(f)
-      R.setRenderTarget(rtColor); R.render(escena, camara)
+      camara.layers.enable(2); R.setRenderTarget(rtColor); R.render(escena, camara); camara.layers.disable(2)
       escena.overrideMaterial = matNormal; const fondo = escena.background; escena.background = null; R.shadowMap.autoUpdate = false
       R.setRenderTarget(rtNormal); R.render(escena, camara)
       if (U.nitidez.value) { escena.overrideMaterial = matMarca; R.autoClear = false; camara.layers.set(1); R.render(escena, camara); camara.layers.set(0); R.autoClear = true }
@@ -445,7 +501,18 @@ globalThis.crearPixel = T => {
       cuadro.material = matAmplia; R.setRenderTarget(null); R.render(pase, camPase)
     }
 
-    return { R, U, sol, aplicar, dibujar, get escala() { return escala } }
+    /** Del mundo a la pantalla, en píxeles CSS del lienzo (con el desplazamiento fino que estabiliza los píxeles). */
+    function aPantalla(v) {
+      const p = v.clone().project(camara), pr = lienzo.width / lienzo.clientWidth, r = matAmplia.uniforms.resto.value
+      return [((p.x + 1) / 2 * ancho - 1 - r.x) * escala / pr, lienzo.clientHeight - ((p.y + 1) / 2 * alto - 1 - r.y) * escala / pr]
+    }
+    /** Del lienzo (píxeles CSS) a un rayo en el mundo. */
+    function rayo(x, y) {
+      const pr = lienzo.width / lienzo.clientWidth, r = matAmplia.uniforms.resto.value
+      const nx = ((x * pr / escala + 1 + r.x) / ancho) * 2 - 1, ny = (((lienzo.clientHeight - y) * pr / escala + 1 + r.y) / alto) * 2 - 1
+      const rc = new T.Raycaster(); rc.setFromCamera(new T.Vector2(nx, ny), camara); return rc.ray
+    }
+    return { R, U, sol, camara, aplicar, dibujar, aPantalla, rayo, get escala() { return escala } }
   }
-  return { PALETAS, GRUPOS, LISTA, BASE, INICIOS, colores, sanear, crearRampa, destacar, ensuciar, crear }
+  return { PALETAS, GRUPOS, LISTA, BASE, INICIOS, colores, sanear, crearRampa, destacar, vidrio, ensuciar, crear }
 }

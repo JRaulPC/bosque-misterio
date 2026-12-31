@@ -1,0 +1,409 @@
+{
+ "version": 1,
+ "nombre": "Saco",
+ "tipo": "elemento",
+ "descripcion": "Saco de arpillera de yute lleno de grano: cuerpo panzudo y blando que se aplasta abajo, cuello estrecho atado con cuerda y boca abierta en abanico, de borde cortado. 0,56 x 0,42 x 0,8 m.",
+ "alto": 0.8,
+ "cuerpo": {
+  "movimiento": "ninguno"
+ },
+ "colores": {},
+ "piezas": [
+  {
+   "forma": "cojin",
+   "color": "#8f6c3a",
+   "pos": [
+    0,
+    0.07,
+    0
+   ],
+   "tam": [
+    0.56,
+    0.14,
+    0.42
+   ],
+   "hinchado": 0.9,
+   "lados": 3,
+   "mugre": 0.2,
+   "textura": "tela"
+  },
+  {
+   "forma": "cojin",
+   "color": "#b08a50",
+   "pos": [
+    0,
+    0.32,
+    0
+   ],
+   "tam": [
+    0.56,
+    0.56,
+    0.42
+   ],
+   "hinchado": 0.92,
+   "lados": 3,
+   "mugre": 0.2,
+   "giro": [
+    0,
+    0,
+    3
+   ],
+   "textura": "tela"
+  },
+  {
+   "forma": "cojin",
+   "color": "#b99458",
+   "pos": [
+    -0.03,
+    0.52,
+    0
+   ],
+   "tam": [
+    0.4,
+    0.22,
+    0.32
+   ],
+   "hinchado": 0.8,
+   "lados": 3,
+   "mugre": 0.2,
+   "giro": [
+    0,
+    0,
+    8
+   ],
+   "textura": "tela"
+  },
+  {
+   "forma": "cojin",
+   "color": "#a67f46",
+   "pos": [
+    -0.06,
+    0.64,
+    0
+   ],
+   "tam": [
+    0.15,
+    0.11,
+    0.14
+   ],
+   "hinchado": 0.6,
+   "lados": 3,
+   "mugre": 0.2,
+   "giro": [
+    0,
+    0,
+    12
+   ],
+   "textura": "tela"
+  },
+  {
+   "forma": "toro",
+   "color": "#5a4630",
+   "pos": [
+    -0.065,
+    0.655,
+    0
+   ],
+   "tam": [
+    0.115,
+    0.07,
+    0.115
+   ],
+   "lados": 6,
+   "giro": [
+    0,
+    0,
+    12
+   ],
+   "mugre": 0.3,
+   "textura": "tela"
+  },
+  {
+   "forma": "toro",
+   "color": "#5a4630",
+   "pos": [
+    -0.065,
+    0.68,
+    0
+   ],
+   "tam": [
+    0.105,
+    0.07,
+    0.105
+   ],
+   "lados": 6,
+   "giro": [
+    0,
+    0,
+    12
+   ],
+   "mugre": 0.3,
+   "textura": "tela"
+  },
+  {
+   "forma": "cojin",
+   "color": "#b08a50",
+   "pos": [
+    0.0352,
+    0.7589,
+    -0.03
+   ],
+   "tam": [
+    0.13,
+    0.26,
+    0.03
+   ],
+   "hinchado": 0.3,
+   "lados": 3,
+   "mugre": 0.2,
+   "irregular": 0.15,
+   "giro": [
+    0,
+    0,
+    -58
+   ],
+   "textura": "tela"
+  },
+  {
+   "forma": "cojin",
+   "color": "#a67f46",
+   "pos": [
+    -0.0004,
+    0.7965,
+    -0.018
+   ],
+   "tam": [
+    0.13,
+    0.26,
+    0.04
+   ],
+   "hinchado": 0.3,
+   "lados": 3,
+   "mugre": 0.2,
+   "irregular": 0.15,
+   "giro": [
+    0,
+    0,
+    -35
+   ],
+   "textura": "tela"
+  },
+  {
+   "forma": "cojin",
+   "color": "#b99458",
+   "pos": [
+    -0.048,
+    0.8172,
+    -0.006
+   ],
+   "tam": [
+    0.13,
+    0.26,
+    0.03
+   ],
+   "hinchado": 0.3,
+   "lados": 3,
+   "mugre": 0.2,
+   "irregular": 0.15,
+   "giro": [
+    0,
+    0,
+    -12
+   ],
+   "textura": "tela"
+  },
+  {
+   "forma": "cojin",
+   "color": "#9c7640",
+   "pos": [
+    -0.0976,
+    0.818,
+    0.006
+   ],
+   "tam": [
+    0.13,
+    0.26,
+    0.04
+   ],
+   "hinchado": 0.3,
+   "lados": 3,
+   "mugre": 0.2,
+   "irregular": 0.15,
+   "giro": [
+    0,
+    0,
+    10
+   ],
+   "textura": "tela"
+  },
+  {
+   "forma": "cojin",
+   "color": "#b08a50",
+   "pos": [
+    -0.1458,
+    0.799,
+    0.018
+   ],
+   "tam": [
+    0.13,
+    0.26,
+    0.03
+   ],
+   "hinchado": 0.3,
+   "lados": 3,
+   "mugre": 0.2,
+   "irregular": 0.15,
+   "giro": [
+    0,
+    0,
+    33
+   ],
+   "textura": "tela"
+  },
+  {
+   "forma": "cojin",
+   "color": "#a67f46",
+   "pos": [
+    -0.1815,
+    0.7646,
+    0.03
+   ],
+   "tam": [
+    0.13,
+    0.26,
+    0.04
+   ],
+   "hinchado": 0.3,
+   "lados": 3,
+   "mugre": 0.2,
+   "irregular": 0.15,
+   "giro": [
+    0,
+    0,
+    55
+   ],
+   "textura": "tela"
+  },
+  {
+   "forma": "caja",
+   "color": "#c9a24a",
+   "pos": [
+    0.2872,
+    0.006,
+    0.1742
+   ],
+   "tam": [
+    0.014,
+    0.011,
+    0.011
+   ],
+   "giro": [
+    0,
+    71.5674209009127,
+    0
+   ],
+   "mugre": 0
+  },
+  {
+   "forma": "caja",
+   "color": "#c9a24a",
+   "pos": [
+    0.3319,
+    0.006,
+    0.174
+   ],
+   "tam": [
+    0.014,
+    0.011,
+    0.011
+   ],
+   "giro": [
+    0,
+    83.00924969988753,
+    0
+   ],
+   "mugre": 0
+  },
+  {
+   "forma": "caja",
+   "color": "#c9a24a",
+   "pos": [
+    0.2041,
+    0.006,
+    0.1466
+   ],
+   "tam": [
+    0.014,
+    0.011,
+    0.011
+   ],
+   "giro": [
+    0,
+    84.90210452984823,
+    0
+   ],
+   "mugre": 0
+  },
+  {
+   "forma": "caja",
+   "color": "#c9a24a",
+   "pos": [
+    0.2909,
+    0.006,
+    0.1901
+   ],
+   "tam": [
+    0.014,
+    0.011,
+    0.011
+   ],
+   "giro": [
+    0,
+    10.188536818782993,
+    0
+   ],
+   "mugre": 0
+  },
+  {
+   "forma": "caja",
+   "color": "#c9a24a",
+   "pos": [
+    0.2657,
+    0.006,
+    0.1247
+   ],
+   "tam": [
+    0.014,
+    0.011,
+    0.011
+   ],
+   "giro": [
+    0,
+    48.93847733123374,
+    0
+   ],
+   "mugre": 0
+  },
+  {
+   "forma": "caja",
+   "color": "#c9a24a",
+   "pos": [
+    0.2804,
+    0.006,
+    0.1013
+   ],
+   "tam": [
+    0.014,
+    0.011,
+    0.011
+   ],
+   "giro": [
+    0,
+    19.505682041746333,
+    0
+   ],
+   "mugre": 0
+  }
+ ],
+ "fijo": true
+}

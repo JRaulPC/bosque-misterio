@@ -1,0 +1,958 @@
+{
+ "version": 1,
+ "nombre": "Alfombra",
+ "tipo": "elemento",
+ "descripcion": "Alfombra fina de 1,6 x 1,0 m, granate con cenefa ocre, filete azul, medallón central y flecos. Desgastada: calvas, un roto y una mancha. Cada capa asoma 2 o 3 mm sobre la anterior para no parpadear contra el suelo.",
+ "alto": 0.03,
+ "cuerpo": {
+  "movimiento": "ninguno"
+ },
+ "colores": {},
+ "fijo": true,
+ "piezas": [
+  {
+   "forma": "caja",
+   "nombre": "campo",
+   "color": "#5e2f33",
+   "pos": [
+    0,
+    0.006,
+    0
+   ],
+   "tam": [
+    1.6,
+    0.012,
+    1
+   ],
+   "textura": "tela",
+   "mugre": 0.5,
+   "redondeo": 0.004
+  },
+  {
+   "forma": "caja",
+   "nombre": "cenefa larga",
+   "color": "#8a6c3c",
+   "pos": [
+    0,
+    0.0074,
+    0.4485
+   ],
+   "tam": [
+    1.584,
+    0.0148,
+    0.087
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "cenefa larga",
+   "color": "#8a6c3c",
+   "pos": [
+    0,
+    0.0074,
+    -0.4485
+   ],
+   "tam": [
+    1.584,
+    0.0148,
+    0.087
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "cenefa corta",
+   "color": "#8a6c3c",
+   "pos": [
+    0.7485,
+    0.0074,
+    0
+   ],
+   "tam": [
+    0.087,
+    0.0148,
+    0.84
+   ],
+   "textura": "tela",
+   "mugre": 0.5,
+   "espejo": true
+  },
+  {
+   "forma": "caja",
+   "nombre": "filete largo",
+   "color": "#2f3a4c",
+   "pos": [
+    0,
+    0.0086,
+    0.39
+   ],
+   "tam": [
+    1.41,
+    0.0172,
+    0.03
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "filete largo",
+   "color": "#2f3a4c",
+   "pos": [
+    0,
+    0.0086,
+    -0.39
+   ],
+   "tam": [
+    1.41,
+    0.0172,
+    0.03
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "filete corto",
+   "color": "#2f3a4c",
+   "pos": [
+    0.69,
+    0.0086,
+    0
+   ],
+   "tam": [
+    0.03,
+    0.0172,
+    0.75
+   ],
+   "textura": "tela",
+   "mugre": 0.5,
+   "espejo": true
+  },
+  {
+   "forma": "caja",
+   "nombre": "rombo de cenefa",
+   "color": "#b49a64",
+   "pos": [
+    -0.7,
+    0.0098,
+    0.4525
+   ],
+   "tam": [
+    0.05,
+    0.0195,
+    0.05
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "rombo de cenefa",
+   "color": "#b49a64",
+   "pos": [
+    -0.5,
+    0.0098,
+    0.4525
+   ],
+   "tam": [
+    0.05,
+    0.0195,
+    0.05
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "rombo de cenefa",
+   "color": "#b49a64",
+   "pos": [
+    -0.3,
+    0.0098,
+    0.4525
+   ],
+   "tam": [
+    0.05,
+    0.0195,
+    0.05
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "rombo de cenefa",
+   "color": "#b49a64",
+   "pos": [
+    -0.1,
+    0.0098,
+    0.4525
+   ],
+   "tam": [
+    0.05,
+    0.0195,
+    0.05
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "rombo de cenefa",
+   "color": "#b49a64",
+   "pos": [
+    0.1,
+    0.0098,
+    0.4525
+   ],
+   "tam": [
+    0.05,
+    0.0195,
+    0.05
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "rombo de cenefa",
+   "color": "#b49a64",
+   "pos": [
+    0.3,
+    0.0098,
+    0.4525
+   ],
+   "tam": [
+    0.05,
+    0.0195,
+    0.05
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "rombo de cenefa",
+   "color": "#b49a64",
+   "pos": [
+    0.5,
+    0.0098,
+    0.4525
+   ],
+   "tam": [
+    0.05,
+    0.0195,
+    0.05
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "rombo de cenefa",
+   "color": "#b49a64",
+   "pos": [
+    0.7,
+    0.0098,
+    0.4525
+   ],
+   "tam": [
+    0.05,
+    0.0195,
+    0.05
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "rombo de cenefa",
+   "color": "#b49a64",
+   "pos": [
+    -0.7,
+    0.0098,
+    -0.4525
+   ],
+   "tam": [
+    0.05,
+    0.0195,
+    0.05
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "rombo de cenefa",
+   "color": "#b49a64",
+   "pos": [
+    -0.5,
+    0.0098,
+    -0.4525
+   ],
+   "tam": [
+    0.05,
+    0.0195,
+    0.05
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "rombo de cenefa",
+   "color": "#b49a64",
+   "pos": [
+    -0.3,
+    0.0098,
+    -0.4525
+   ],
+   "tam": [
+    0.05,
+    0.0195,
+    0.05
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "rombo de cenefa",
+   "color": "#b49a64",
+   "pos": [
+    -0.1,
+    0.0098,
+    -0.4525
+   ],
+   "tam": [
+    0.05,
+    0.0195,
+    0.05
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "rombo de cenefa",
+   "color": "#b49a64",
+   "pos": [
+    0.1,
+    0.0098,
+    -0.4525
+   ],
+   "tam": [
+    0.05,
+    0.0195,
+    0.05
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "rombo de cenefa",
+   "color": "#b49a64",
+   "pos": [
+    0.3,
+    0.0098,
+    -0.4525
+   ],
+   "tam": [
+    0.05,
+    0.0195,
+    0.05
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "rombo de cenefa",
+   "color": "#b49a64",
+   "pos": [
+    0.5,
+    0.0098,
+    -0.4525
+   ],
+   "tam": [
+    0.05,
+    0.0195,
+    0.05
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "rombo de cenefa",
+   "color": "#b49a64",
+   "pos": [
+    0.7,
+    0.0098,
+    -0.4525
+   ],
+   "tam": [
+    0.05,
+    0.0195,
+    0.05
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "rombo de cenefa",
+   "color": "#b49a64",
+   "pos": [
+    0.755,
+    0.0098,
+    -0.25
+   ],
+   "tam": [
+    0.05,
+    0.0195,
+    0.05
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "rombo de cenefa",
+   "color": "#b49a64",
+   "pos": [
+    0.755,
+    0.0098,
+    0
+   ],
+   "tam": [
+    0.05,
+    0.0195,
+    0.05
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "rombo de cenefa",
+   "color": "#b49a64",
+   "pos": [
+    0.755,
+    0.0098,
+    0.25
+   ],
+   "tam": [
+    0.05,
+    0.0195,
+    0.05
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "rombo de cenefa",
+   "color": "#b49a64",
+   "pos": [
+    -0.755,
+    0.0098,
+    -0.25
+   ],
+   "tam": [
+    0.05,
+    0.0195,
+    0.05
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "rombo de cenefa",
+   "color": "#b49a64",
+   "pos": [
+    -0.755,
+    0.0098,
+    0
+   ],
+   "tam": [
+    0.05,
+    0.0195,
+    0.05
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "rombo de cenefa",
+   "color": "#b49a64",
+   "pos": [
+    -0.755,
+    0.0098,
+    0.25
+   ],
+   "tam": [
+    0.05,
+    0.0195,
+    0.05
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "medallón",
+   "color": "#9a7a4c",
+   "pos": [
+    0,
+    0.0093,
+    0
+   ],
+   "tam": [
+    0.62,
+    0.0185,
+    0.36
+   ],
+   "lados": 16,
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "medallón interior",
+   "color": "#2f3a4c",
+   "pos": [
+    0,
+    0.0107,
+    0
+   ],
+   "tam": [
+    0.5,
+    0.0215,
+    0.26
+   ],
+   "lados": 16,
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "rombo central",
+   "color": "#b49a64",
+   "pos": [
+    0,
+    0.0123,
+    0
+   ],
+   "tam": [
+    0.2,
+    0.0245,
+    0.2
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "rombo central oscuro",
+   "color": "#7a3a3a",
+   "pos": [
+    0,
+    0.0138,
+    0
+   ],
+   "tam": [
+    0.1,
+    0.0275,
+    0.1
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "esquina del campo",
+   "color": "#8a6c3c",
+   "pos": [
+    0.5,
+    0.0089,
+    0.27
+   ],
+   "tam": [
+    0.1,
+    0.0178,
+    0.1
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "esquina del campo",
+   "color": "#8a6c3c",
+   "pos": [
+    0.5,
+    0.0089,
+    -0.27
+   ],
+   "tam": [
+    0.1,
+    0.0178,
+    0.1
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "esquina del campo",
+   "color": "#8a6c3c",
+   "pos": [
+    -0.5,
+    0.0089,
+    0.27
+   ],
+   "tam": [
+    0.1,
+    0.0178,
+    0.1
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "esquina del campo",
+   "color": "#8a6c3c",
+   "pos": [
+    -0.5,
+    0.0089,
+    -0.27
+   ],
+   "tam": [
+    0.1,
+    0.0178,
+    0.1
+   ],
+   "giro": [
+    0,
+    45,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "calva",
+   "color": "#7d5f52",
+   "pos": [
+    -0.28,
+    0.0125,
+    0.12
+   ],
+   "tam": [
+    0.3,
+    0.0175,
+    0.16
+   ],
+   "lados": 12,
+   "irregular": 0.3,
+   "textura": "tela",
+   "mugre": 0.2
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "calva",
+   "color": "#7d5f52",
+   "pos": [
+    0.34,
+    0.0105,
+    -0.06
+   ],
+   "tam": [
+    0.22,
+    0.0125,
+    0.14
+   ],
+   "lados": 10,
+   "irregular": 0.3,
+   "textura": "tela",
+   "mugre": 0.2
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "mancha",
+   "color": "#2a1a1c",
+   "pos": [
+    0.2,
+    0.0115,
+    0.15
+   ],
+   "tam": [
+    0.12,
+    0.0145,
+    0.09
+   ],
+   "lados": 9,
+   "irregular": 0.45,
+   "textura": "tela"
+  },
+  {
+   "forma": "caja",
+   "nombre": "roto",
+   "color": "#3a2a2a",
+   "pos": [
+    0.05,
+    0.0099,
+    -0.15
+   ],
+   "tam": [
+    0.12,
+    0.0098,
+    0.04
+   ],
+   "giro": [
+    0,
+    20,
+    0
+   ],
+   "irregular": 0.4,
+   "textura": "tela"
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "senda gastada",
+   "color": "#6e4a40",
+   "pos": [
+    0,
+    0.0139,
+    0.33
+   ],
+   "tam": [
+    0.7,
+    0.0148,
+    0.16
+   ],
+   "lados": 14,
+   "textura": "tela",
+   "mugre": 0.2,
+   "irregular": 0.25
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "desfleco",
+   "color": "#3a2a2a",
+   "pos": [
+    0.6,
+    0.0114,
+    -0.28
+   ],
+   "tam": [
+    0.14,
+    0.0158,
+    0.1
+   ],
+   "lados": 8,
+   "textura": "tela",
+   "irregular": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "fleco",
+   "color": "#b3a584",
+   "pos": [
+    0.83,
+    0.003,
+    -0.44
+   ],
+   "tam": [
+    0.07,
+    0.006,
+    0.012
+   ],
+   "textura": "tela",
+   "mugre": 0.3,
+   "repite": {
+    "n": 12,
+    "paso": [
+     0,
+     0,
+     0.08
+    ]
+   },
+   "giro": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "fleco",
+   "color": "#b3a584",
+   "pos": [
+    -0.83,
+    0.003,
+    -0.44
+   ],
+   "tam": [
+    0.07,
+    0.006,
+    0.012
+   ],
+   "textura": "tela",
+   "mugre": 0.3,
+   "repite": {
+    "n": 12,
+    "paso": [
+     0,
+     0,
+     0.08
+    ]
+   }
+  }
+ ]
+}

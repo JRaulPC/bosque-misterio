@@ -1,0 +1,514 @@
+{
+ "version": 1,
+ "nombre": "Libro",
+ "tipo": "elemento",
+ "descripcion": "Libro de cuero cerrado, tumbado, con lomo de nervios, marco y emblema dorados, cantoneras y cierre de correa con broche de latón. 0,2 x 0,27 x 0,055 m.",
+ "alto": 0.055,
+ "cuerpo": {
+  "movimiento": "ninguno"
+ },
+ "colores": {},
+ "piezas": [
+  {
+   "forma": "caja",
+   "color": "#4f3226",
+   "pos": [
+    0,
+    0.0067,
+    0
+   ],
+   "tam": [
+    0.19,
+    0.007,
+    0.27
+   ],
+   "textura": "cuero",
+   "redondeo": 0.003,
+   "mugre": 0.4
+  },
+  {
+   "forma": "caja",
+   "color": "#cbbf9c",
+   "pos": [
+    0,
+    0.0172,
+    0
+   ],
+   "tam": [
+    0.163,
+    0.0085,
+    0.25
+   ],
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "color": "#bdb08a",
+   "pos": [
+    0.001,
+    0.025,
+    0
+   ],
+   "tam": [
+    0.165,
+    0.0085,
+    0.252
+   ],
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "color": "#d0c6a6",
+   "pos": [
+    0,
+    0.0328,
+    0
+   ],
+   "tam": [
+    0.163,
+    0.0085,
+    0.25
+   ],
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "color": "#b8ab86",
+   "pos": [
+    0.001,
+    0.040600000000000004,
+    0
+   ],
+   "tam": [
+    0.165,
+    0.0085,
+    0.252
+   ],
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "color": "#4f3226",
+   "pos": [
+    0,
+    0.0497,
+    0
+   ],
+   "tam": [
+    0.19,
+    0.007,
+    0.27
+   ],
+   "textura": "cuero",
+   "redondeo": 0.003,
+   "mugre": 0.4
+  },
+  {
+   "forma": "cilindro",
+   "color": "#3d271d",
+   "pos": [
+    -0.093,
+    0.0317,
+    0
+   ],
+   "tam": [
+    0.052,
+    0.266,
+    0.052
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 12,
+   "textura": "cuero",
+   "mugre": 0.4
+  },
+  {
+   "forma": "cilindro",
+   "color": "#4f3226",
+   "pos": [
+    -0.0955,
+    0.0317,
+    -0.085
+   ],
+   "tam": [
+    0.057,
+    0.009,
+    0.057
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 12,
+   "textura": "cuero",
+   "mugre": 0.4
+  },
+  {
+   "forma": "cilindro",
+   "color": "#4f3226",
+   "pos": [
+    -0.0955,
+    0.0317,
+    -0.028
+   ],
+   "tam": [
+    0.057,
+    0.009,
+    0.057
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 12,
+   "textura": "cuero",
+   "mugre": 0.4
+  },
+  {
+   "forma": "cilindro",
+   "color": "#4f3226",
+   "pos": [
+    -0.0955,
+    0.0317,
+    0.028
+   ],
+   "tam": [
+    0.057,
+    0.009,
+    0.057
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 12,
+   "textura": "cuero",
+   "mugre": 0.4
+  },
+  {
+   "forma": "cilindro",
+   "color": "#4f3226",
+   "pos": [
+    -0.0955,
+    0.0317,
+    0.085
+   ],
+   "tam": [
+    0.057,
+    0.009,
+    0.057
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 12,
+   "textura": "cuero",
+   "mugre": 0.4
+  },
+  {
+   "forma": "caja",
+   "color": "#9b7f3e",
+   "pos": [
+    0.071,
+    0.054,
+    0
+   ],
+   "tam": [
+    0.003,
+    0.0022,
+    0.21
+   ],
+   "mugre": 0.2
+  },
+  {
+   "forma": "caja",
+   "color": "#9b7f3e",
+   "pos": [
+    0,
+    0.054,
+    0.104
+   ],
+   "tam": [
+    0.145,
+    0.0022,
+    0.003
+   ],
+   "mugre": 0.2
+  },
+  {
+   "forma": "caja",
+   "color": "#9b7f3e",
+   "pos": [
+    -0.071,
+    0.054,
+    0
+   ],
+   "tam": [
+    0.003,
+    0.0022,
+    0.21
+   ],
+   "mugre": 0.2
+  },
+  {
+   "forma": "caja",
+   "color": "#9b7f3e",
+   "pos": [
+    0,
+    0.054,
+    -0.104
+   ],
+   "tam": [
+    0.145,
+    0.0022,
+    0.003
+   ],
+   "mugre": 0.2
+  },
+  {
+   "forma": "cilindro",
+   "color": "#9b7f3e",
+   "pos": [
+    0,
+    0.054,
+    0
+   ],
+   "tam": [
+    0.092,
+    0.0022,
+    0.092
+   ],
+   "lados": 20,
+   "mugre": 0.2
+  },
+  {
+   "forma": "cilindro",
+   "color": "#3d271d",
+   "pos": [
+    0,
+    0.054400000000000004,
+    0
+   ],
+   "tam": [
+    0.078,
+    0.0026,
+    0.078
+   ],
+   "lados": 20,
+   "textura": "cuero",
+   "mugre": 0.3
+  },
+  {
+   "forma": "cono",
+   "color": "#9b7f3e",
+   "pos": [
+    0,
+    0.0575,
+    0.004
+   ],
+   "tam": [
+    0.04,
+    0.05,
+    0.04
+   ],
+   "lados": 5,
+   "mugre": 0.2
+  },
+  {
+   "forma": "cilindro",
+   "color": "#9b7f3e",
+   "pos": [
+    0,
+    0.0555,
+    0.04
+   ],
+   "tam": [
+    0.008,
+    0.01,
+    0.008
+   ],
+   "lados": 4,
+   "mugre": 0.2
+  },
+  {
+   "forma": "cilindro",
+   "color": "#a08040",
+   "pos": [
+    0.083,
+    0.0557,
+    0.123
+   ],
+   "tam": [
+    0.014,
+    0.006,
+    0.014
+   ],
+   "lados": 8,
+   "textura": "metal",
+   "mugre": 0.2
+  },
+  {
+   "forma": "cilindro",
+   "color": "#a08040",
+   "pos": [
+    0.083,
+    0.0557,
+    -0.123
+   ],
+   "tam": [
+    0.014,
+    0.006,
+    0.014
+   ],
+   "lados": 8,
+   "textura": "metal",
+   "mugre": 0.2
+  },
+  {
+   "forma": "cilindro",
+   "color": "#a08040",
+   "pos": [
+    -0.083,
+    0.0557,
+    0.123
+   ],
+   "tam": [
+    0.014,
+    0.006,
+    0.014
+   ],
+   "lados": 8,
+   "textura": "metal",
+   "mugre": 0.2
+  },
+  {
+   "forma": "cilindro",
+   "color": "#a08040",
+   "pos": [
+    -0.083,
+    0.0557,
+    -0.123
+   ],
+   "tam": [
+    0.014,
+    0.006,
+    0.014
+   ],
+   "lados": 8,
+   "textura": "metal",
+   "mugre": 0.2
+  },
+  {
+   "forma": "caja",
+   "color": "#3d271d",
+   "pos": [
+    0.082,
+    0.0557,
+    0
+   ],
+   "tam": [
+    0.04,
+    0.003,
+    0.034
+   ],
+   "textura": "cuero",
+   "mugre": 0.3
+  },
+  {
+   "forma": "caja",
+   "color": "#3d271d",
+   "pos": [
+    0.1,
+    0.028200000000000003,
+    0
+   ],
+   "tam": [
+    0.004,
+    0.056,
+    0.034
+   ],
+   "textura": "cuero",
+   "mugre": 0.3
+  },
+  {
+   "forma": "caja",
+   "color": "#a08040",
+   "pos": [
+    0.076,
+    0.0577,
+    0
+   ],
+   "tam": [
+    0.03,
+    0.004,
+    0.042
+   ],
+   "textura": "metal",
+   "redondeo": 0.002,
+   "mugre": 0.2
+  },
+  {
+   "forma": "esfera",
+   "color": "#a08040",
+   "pos": [
+    0.076,
+    0.061200000000000004,
+    0
+   ],
+   "tam": [
+    0.012,
+    0.012,
+    0.012
+   ],
+   "textura": "metal",
+   "suave": true,
+   "mugre": 0.2
+  },
+  {
+   "forma": "caja",
+   "color": "#a08040",
+   "pos": [
+    0.105,
+    0.028200000000000003,
+    0
+   ],
+   "tam": [
+    0.006,
+    0.02,
+    0.05
+   ],
+   "textura": "metal",
+   "mugre": 0.2
+  },
+  {
+   "forma": "caja",
+   "color": "#8a3f3a",
+   "pos": [
+    0,
+    0.023200000000000002,
+    0.138
+   ],
+   "tam": [
+    0.012,
+    0.0025,
+    0.05
+   ],
+   "giro": [
+    0,
+    8,
+    0
+   ],
+   "textura": "tela",
+   "mugre": 0.1
+  }
+ ],
+ "fijo": true
+}

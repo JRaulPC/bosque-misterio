@@ -1,0 +1,943 @@
+{
+ "version": 1,
+ "nombre": "Candelabro",
+ "tipo": "elemento",
+ "descripcion": "Candelabro de mesa de latón con tres velas gastadas a distinta altura, de 0,43 m. Las tres llamas brillan y alumbran (luz cálida).",
+ "alto": 0.46,
+ "cuerpo": {
+  "movimiento": "ninguno"
+ },
+ "colores": {},
+ "fijo": true,
+ "piezas": [
+  {
+   "forma": "torno",
+   "nombre": "base",
+   "color": "#8c6a2c",
+   "pos": [
+    0,
+    0.025,
+    0
+   ],
+   "tam": [
+    0.15,
+    0.05,
+    0.15
+   ],
+   "perfil": [
+    [
+     0.75,
+     0
+    ],
+    [
+     1,
+     0.12
+    ],
+    [
+     0.95,
+     0.3
+    ],
+    [
+     0.6,
+     0.6
+    ],
+    [
+     0.4,
+     0.8
+    ],
+    [
+     0.3,
+     1
+    ]
+   ],
+   "lados": 10,
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.05
+  },
+  {
+   "forma": "torno",
+   "nombre": "vástago bajo",
+   "color": "#b58a3c",
+   "pos": [
+    0,
+    0.105,
+    0
+   ],
+   "tam": [
+    0.06,
+    0.13,
+    0.06
+   ],
+   "perfil": [
+    [
+     0.55,
+     0
+    ],
+    [
+     1,
+     0.2
+    ],
+    [
+     0.55,
+     0.4
+    ],
+    [
+     0.5,
+     0.55
+    ],
+    [
+     0.85,
+     0.8
+    ],
+    [
+     0.6,
+     1
+    ]
+   ],
+   "lados": 10,
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.05
+  },
+  {
+   "forma": "torno",
+   "nombre": "nudo",
+   "color": "#b58a3c",
+   "pos": [
+    0,
+    0.185,
+    0
+   ],
+   "tam": [
+    0.07,
+    0.05,
+    0.07
+   ],
+   "perfil": [
+    [
+     0.55,
+     0
+    ],
+    [
+     1,
+     0.5
+    ],
+    [
+     0.55,
+     1
+    ]
+   ],
+   "lados": 10,
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.05
+  },
+  {
+   "forma": "torno",
+   "nombre": "vástago alto",
+   "color": "#b58a3c",
+   "pos": [
+    0,
+    0.25,
+    0
+   ],
+   "tam": [
+    0.045,
+    0.1,
+    0.045
+   ],
+   "perfil": [
+    [
+     0.7,
+     0
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.9,
+     0.7
+    ],
+    [
+     0.7,
+     1
+    ]
+   ],
+   "lados": 10,
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.05
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "brazo bajo",
+   "color": "#b58a3c",
+   "pos": [
+    0.035,
+    0.2125,
+    0
+   ],
+   "tam": [
+    0.016,
+    0.0871,
+    0.016
+   ],
+   "giro": [
+    0,
+    0,
+    -109.65382405805332
+   ],
+   "lados": 8,
+   "textura": "metal",
+   "mugre": 0.05
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "brazo curvo",
+   "color": "#b58a3c",
+   "pos": [
+    0.095,
+    0.2225,
+    0
+   ],
+   "tam": [
+    0.016,
+    0.0801,
+    0.016
+   ],
+   "giro": [
+    0,
+    0,
+    -48.01278750418335
+   ],
+   "lados": 8,
+   "textura": "metal",
+   "mugre": 0.05
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "brazo alto",
+   "color": "#b58a3c",
+   "pos": [
+    0.1225,
+    0.2575,
+    0
+   ],
+   "tam": [
+    0.016,
+    0.0383,
+    0.016
+   ],
+   "giro": [
+    0,
+    0,
+    -11.309932474020213
+   ],
+   "lados": 8,
+   "textura": "metal",
+   "mugre": 0.05
+  },
+  {
+   "forma": "torno",
+   "nombre": "codo",
+   "color": "#b58a3c",
+   "pos": [
+    0.07,
+    0.2,
+    0
+   ],
+   "tam": [
+    0.028,
+    0.028,
+    0.028
+   ],
+   "perfil": [
+    [
+     0.6,
+     0
+    ],
+    [
+     1,
+     0.5
+    ],
+    [
+     0.6,
+     1
+    ]
+   ],
+   "lados": 6,
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.05
+  },
+  {
+   "forma": "torno",
+   "nombre": "codo",
+   "color": "#b58a3c",
+   "pos": [
+    0.12,
+    0.245,
+    0
+   ],
+   "tam": [
+    0.026,
+    0.024,
+    0.026
+   ],
+   "perfil": [
+    [
+     0.6,
+     0
+    ],
+    [
+     1,
+     0.5
+    ],
+    [
+     0.6,
+     1
+    ]
+   ],
+   "lados": 6,
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.05
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "brazo bajo",
+   "color": "#b58a3c",
+   "pos": [
+    -0.035,
+    0.2125,
+    0
+   ],
+   "tam": [
+    0.016,
+    0.0871,
+    0.016
+   ],
+   "giro": [
+    0,
+    0,
+    109.65382405805332
+   ],
+   "lados": 8,
+   "textura": "metal",
+   "mugre": 0.05
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "brazo curvo",
+   "color": "#b58a3c",
+   "pos": [
+    -0.095,
+    0.2225,
+    0
+   ],
+   "tam": [
+    0.016,
+    0.0801,
+    0.016
+   ],
+   "giro": [
+    0,
+    0,
+    48.01278750418335
+   ],
+   "lados": 8,
+   "textura": "metal",
+   "mugre": 0.05
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "brazo alto",
+   "color": "#b58a3c",
+   "pos": [
+    -0.1225,
+    0.2575,
+    0
+   ],
+   "tam": [
+    0.016,
+    0.0383,
+    0.016
+   ],
+   "giro": [
+    0,
+    0,
+    11.309932474020213
+   ],
+   "lados": 8,
+   "textura": "metal",
+   "mugre": 0.05
+  },
+  {
+   "forma": "torno",
+   "nombre": "codo",
+   "color": "#b58a3c",
+   "pos": [
+    -0.07,
+    0.2,
+    0
+   ],
+   "tam": [
+    0.028,
+    0.028,
+    0.028
+   ],
+   "perfil": [
+    [
+     0.6,
+     0
+    ],
+    [
+     1,
+     0.5
+    ],
+    [
+     0.6,
+     1
+    ]
+   ],
+   "lados": 6,
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.05
+  },
+  {
+   "forma": "torno",
+   "nombre": "codo",
+   "color": "#b58a3c",
+   "pos": [
+    -0.12,
+    0.245,
+    0
+   ],
+   "tam": [
+    0.026,
+    0.024,
+    0.026
+   ],
+   "perfil": [
+    [
+     0.6,
+     0
+    ],
+    [
+     1,
+     0.5
+    ],
+    [
+     0.6,
+     1
+    ]
+   ],
+   "lados": 6,
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.05
+  },
+  {
+   "forma": "torno",
+   "nombre": "copa derecha",
+   "color": "#8c6a2c",
+   "pos": [
+    0.125,
+    0.284,
+    0
+   ],
+   "tam": [
+    0.046,
+    0.032,
+    0.046
+   ],
+   "perfil": [
+    [
+     0.55,
+     0
+    ],
+    [
+     0.9,
+     0.35
+    ],
+    [
+     1,
+     0.7
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "lados": 8,
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.05
+  },
+  {
+   "forma": "torno",
+   "nombre": "copa izquierda",
+   "color": "#8c6a2c",
+   "pos": [
+    -0.125,
+    0.284,
+    0
+   ],
+   "tam": [
+    0.046,
+    0.032,
+    0.046
+   ],
+   "perfil": [
+    [
+     0.55,
+     0
+    ],
+    [
+     0.9,
+     0.35
+    ],
+    [
+     1,
+     0.7
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "lados": 8,
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.05
+  },
+  {
+   "forma": "torno",
+   "nombre": "copa central",
+   "color": "#8c6a2c",
+   "pos": [
+    0,
+    0.314,
+    0
+   ],
+   "tam": [
+    0.046,
+    0.032,
+    0.046
+   ],
+   "perfil": [
+    [
+     0.55,
+     0
+    ],
+    [
+     0.9,
+     0.35
+    ],
+    [
+     1,
+     0.7
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "lados": 8,
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.05
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "vela derecha",
+   "color": "#d2c6a0",
+   "pos": [
+    0.125,
+    0.335,
+    0
+   ],
+   "tam": [
+    0.022,
+    0.07,
+    0.022
+   ],
+   "lados": 8,
+   "punta": 0.95,
+   "irregular": 0.07,
+   "giro": [
+    0,
+    0,
+    2
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "goterón derecha",
+   "color": "#e0d4ad",
+   "pos": [
+    0.1355,
+    0.3473,
+    0.005
+   ],
+   "tam": [
+    0.007,
+    0.0385,
+    0.01
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "pabilo derecha",
+   "color": "#1b1512",
+   "pos": [
+    0.125,
+    0.376,
+    0
+   ],
+   "tam": [
+    0.003,
+    0.012,
+    0.003
+   ]
+  },
+  {
+   "forma": "torno",
+   "nombre": "llama derecha",
+   "color": "#ffcf6b",
+   "pos": [
+    0.125,
+    0.404,
+    0
+   ],
+   "tam": [
+    0.019,
+    0.044,
+    0.019
+   ],
+   "perfil": [
+    [
+     0.5,
+     0
+    ],
+    [
+     1,
+     0.3
+    ],
+    [
+     0.7,
+     0.65
+    ],
+    [
+     0.05,
+     1
+    ]
+   ],
+   "lados": 8,
+   "suave": true,
+   "brilla": true
+  },
+  {
+   "forma": "torno",
+   "nombre": "corazón derecha",
+   "color": "#fff4c8",
+   "pos": [
+    0.125,
+    0.397,
+    0
+   ],
+   "tam": [
+    0.009,
+    0.026,
+    0.009
+   ],
+   "perfil": [
+    [
+     0.5,
+     0
+    ],
+    [
+     1,
+     0.35
+    ],
+    [
+     0.1,
+     1
+    ]
+   ],
+   "lados": 6,
+   "suave": true,
+   "brilla": true
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "vela izquierda",
+   "color": "#c7b98f",
+   "pos": [
+    -0.125,
+    0.355,
+    0
+   ],
+   "tam": [
+    0.022,
+    0.11,
+    0.022
+   ],
+   "lados": 8,
+   "punta": 0.95,
+   "irregular": 0.07,
+   "giro": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "goterón izquierda",
+   "color": "#e0d4ad",
+   "pos": [
+    -0.1145,
+    0.3742,
+    0.005
+   ],
+   "tam": [
+    0.007,
+    0.0605,
+    0.01
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "pabilo izquierda",
+   "color": "#1b1512",
+   "pos": [
+    -0.125,
+    0.416,
+    0
+   ],
+   "tam": [
+    0.003,
+    0.012,
+    0.003
+   ]
+  },
+  {
+   "forma": "torno",
+   "nombre": "llama izquierda",
+   "color": "#ffcf6b",
+   "pos": [
+    -0.125,
+    0.444,
+    0
+   ],
+   "tam": [
+    0.019,
+    0.044,
+    0.019
+   ],
+   "perfil": [
+    [
+     0.5,
+     0
+    ],
+    [
+     1,
+     0.3
+    ],
+    [
+     0.7,
+     0.65
+    ],
+    [
+     0.05,
+     1
+    ]
+   ],
+   "lados": 8,
+   "suave": true,
+   "brilla": true
+  },
+  {
+   "forma": "torno",
+   "nombre": "corazón izquierda",
+   "color": "#fff4c8",
+   "pos": [
+    -0.125,
+    0.437,
+    0
+   ],
+   "tam": [
+    0.009,
+    0.026,
+    0.009
+   ],
+   "perfil": [
+    [
+     0.5,
+     0
+    ],
+    [
+     1,
+     0.35
+    ],
+    [
+     0.1,
+     1
+    ]
+   ],
+   "lados": 6,
+   "suave": true,
+   "brilla": true
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "vela central",
+   "color": "#d2c6a0",
+   "pos": [
+    0,
+    0.38,
+    0
+   ],
+   "tam": [
+    0.022,
+    0.1,
+    0.022
+   ],
+   "lados": 8,
+   "punta": 0.95,
+   "irregular": 0.07,
+   "giro": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "goterón central",
+   "color": "#e0d4ad",
+   "pos": [
+    0.0105,
+    0.3975,
+    0.005
+   ],
+   "tam": [
+    0.007,
+    0.055,
+    0.01
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "pabilo central",
+   "color": "#1b1512",
+   "pos": [
+    0,
+    0.436,
+    0
+   ],
+   "tam": [
+    0.003,
+    0.012,
+    0.003
+   ]
+  },
+  {
+   "forma": "torno",
+   "nombre": "llama central",
+   "color": "#ffcf6b",
+   "pos": [
+    0,
+    0.464,
+    0
+   ],
+   "tam": [
+    0.019,
+    0.044,
+    0.019
+   ],
+   "perfil": [
+    [
+     0.5,
+     0
+    ],
+    [
+     1,
+     0.3
+    ],
+    [
+     0.7,
+     0.65
+    ],
+    [
+     0.05,
+     1
+    ]
+   ],
+   "lados": 8,
+   "suave": true,
+   "brilla": true
+  },
+  {
+   "forma": "torno",
+   "nombre": "corazón central",
+   "color": "#fff4c8",
+   "pos": [
+    0,
+    0.457,
+    0
+   ],
+   "tam": [
+    0.009,
+    0.026,
+    0.009
+   ],
+   "perfil": [
+    [
+     0.5,
+     0
+    ],
+    [
+     1,
+     0.35
+    ],
+    [
+     0.1,
+     1
+    ]
+   ],
+   "lados": 6,
+   "suave": true,
+   "brilla": true
+  },
+  {
+   "forma": "esfera",
+   "nombre": "cera en la base",
+   "color": "#cbbf99",
+   "pos": [
+    0.04,
+    0.052,
+    0.03
+   ],
+   "tam": [
+    0.05,
+    0.008,
+    0.04
+   ],
+   "irregular": 0.2
+  }
+ ],
+ "luz": {
+  "color": "#ffc36b",
+  "pos": [
+   0,
+   0.46,
+   0
+  ],
+  "fuerza": 0.6
+ }
+}

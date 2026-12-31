@@ -18,6 +18,8 @@ varying vec3 w;
 varying vec3 local; // punto y cara en el objeto, para que la textura no resbale
 varying vec3 cara;
 varying float con_huesos;
+varying float sin_mugre; // 1 = la mugre del mundo no toca esta pieza (UV.x: lo pide la receta)
+varying float veta; // eje de la veta de los muebles: 0 x, 1 y, 2 z (UV.y)
 
 // Metros de cada píxel de textura. Grandes a propósito: el aerógrafo se come lo fino.
 const float TEXEL = 0.17;
@@ -56,7 +58,43 @@ float textura(int m, vec2 p) {
 	return 0.65 + 0.7 * h(vec2(p.x, mechon));
 }
 
+// Texturas de interior (9 madera, 10 tela, 11 cuero, 12 metal). Repite `texturaMueble` de taller/pixel.js: un cambio va en los dos.
+// `p.x` va a lo largo de la veta y `p.y` a lo ancho; cada píxel mide 4 cm.
+const float TEXEL_MUEBLE = 0.04;
+float textura_mueble(int m, vec2 p) {
+	if (m == 9) { // madera con veta
+		float anillo = sin((p.y + 5.0 * ruido(vec2(p.x * 0.06, p.y * 0.35))) * 0.9);
+		return 0.9 + 0.13 * anillo + 0.1 * (h(vec2(p.y, floor(p.x / 7.0))) - 0.5) - 0.22 * step(0.97, h(vec2(p.y, floor(p.x / 17.0) + 3.0)));
+	}
+	if (m == 10) { // tela tejida y gastada
+		float hilo = mod(floor(p.x) + floor(p.y), 2.0);
+		float gastado = smoothstep(0.62, 0.8, ruido(p * 0.1));
+		return 0.86 + 0.1 * hilo + 0.1 * (h(floor(p / 3.0)) - 0.5) + 0.14 * gastado;
+	}
+	if (m == 11) { // cuero agrietado
+		float grieta = step(0.96, h(floor(vec2(p.x * 0.6, p.y * 0.25)) + 7.0));
+		return 0.88 + 0.2 * h(floor(p / 2.0)) - 0.35 * grieta + 0.1 * smoothstep(0.6, 0.85, ruido(p * 0.08));
+	}
+	// metal cepillado, con rayas y pátina
+	return 0.92 + 0.16 * (h(vec2(floor(p.y), 5.0)) - 0.5) - 0.3 * step(0.975, h(vec2(floor(p.y / 2.0), floor(p.x / 11.0)))) + 0.12 * (ruido(p * 0.07) - 0.5);
+}
+
+vec3 con_textura_mueble(vec3 c, int m) {
+	vec3 an = abs(normalize(cara));
+	int a = an.y >= max(an.x, an.z) ? 1 : (an.x >= an.z ? 0 : 2); // hacia dónde mira la cara
+	int g = int(veta + 0.5);
+	vec2 p;
+	if (g == a) { // testa: la veta sale de frente
+		p = a == 1 ? local.xz : (a == 0 ? local.zy : local.xy);
+	} else {
+		int o = 3 - a - g;
+		p = vec2(g == 0 ? local.x : (g == 1 ? local.y : local.z), o == 0 ? local.x : (o == 1 ? local.y : local.z));
+	}
+	return c * textura_mueble(m, floor(p / TEXEL_MUEBLE));
+}
+
 vec3 con_textura(vec3 c, float alfa) {
+	if (int(alfa * 16.0 + 0.5) >= 9) { return con_textura_mueble(c, int(alfa * 16.0 + 0.5)); }
 	vec3 n = normalize(cara);
 	vec3 u = abs(n.y) > 0.99 ? vec3(1.0, 0.0, 0.0) : normalize(cross(vec3(0.0, 1.0, 0.0), n));
 	vec2 p = vec2(dot(local, u), dot(local, cross(n, u)));
@@ -89,7 +127,7 @@ vec3 con_mugre(vec3 c) {
 		p = -vec2(-dot(local, u), dot(local, cross(n, u))) / 0.045;
 	}
 	ivec2 q = ivec2(mod(floor(p), 128.0));
-	return c * mix(1.0, texelFetch(mugre, q + ivec2(que * 128, 0), 0).r * 2.0, textura_mundo * mix(1.0, 0.55, con_huesos)); // más suave en el personaje, para que se lea
+	return c * mix(1.0, texelFetch(mugre, q + ivec2(que * 128, 0), 0).r * 2.0, textura_mundo * mix(1.0, 0.55, con_huesos) * (1.0 - sin_mugre)); // más suave en el personaje, para que se lea; y nada donde la receta lo quita
 }
 
 void vertex() {
@@ -98,6 +136,8 @@ void vertex() {
 	con_huesos = step(1.5, CUSTOM0.w);
 	local = con_huesos > 0.5 ? CUSTOM0.xyz : VERTEX;
 	cara = NORMAL;
+	sin_mugre = UV.x;
+	veta = floor(UV.y * 4.0 + 0.5);
 	w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	if (mece > 0.0) {
 		float f = o.x * 0.35 + o.z * 0.2, k = (sin(t * 1.4 + f) + sin(t * 2.3 + f * 1.7) * 0.5) * mece * viento;

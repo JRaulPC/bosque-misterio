@@ -1,0 +1,579 @@
+{
+ "version": 1,
+ "nombre": "Cuadro",
+ "tipo": "elemento",
+ "descripcion": "Retrato antiguo y abstracto en marco dorado gastado: un busto de tonos apagados con la cara alargada, sin boca, un ojo mayor que el otro y un segundo rostro pálido que asoma detrás. Origen en el clavo del que cuelga; espalda en z = 0. 0,50 x 0,74 m.",
+ "alto": 0.8,
+ "cuerpo": {
+  "movimiento": "ninguno"
+ },
+ "colores": {},
+ "fijo": true,
+ "piezas": [
+  {
+   "forma": "cilindro",
+   "nombre": "clavo",
+   "color": "#2d2b2c",
+   "pos": [
+    0,
+    0,
+    0.012
+   ],
+   "tam": [
+    0.014,
+    0.024,
+    0.014
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 6,
+   "textura": "metal",
+   "mugre": 0
+  },
+  {
+   "forma": "caja",
+   "nombre": "alambre",
+   "color": "#2d2b2c",
+   "pos": [
+    0.095,
+    -0.05,
+    0.012
+   ],
+   "tam": [
+    0.005,
+    0.2147,
+    0.005
+   ],
+   "giro": [
+    0,
+    0,
+    -117.75854060106005
+   ],
+   "textura": "metal",
+   "mugre": 0
+  },
+  {
+   "forma": "caja",
+   "nombre": "alambre",
+   "color": "#2d2b2c",
+   "pos": [
+    -0.095,
+    -0.05,
+    0.012
+   ],
+   "tam": [
+    0.005,
+    0.2147,
+    0.005
+   ],
+   "giro": [
+    0,
+    0,
+    117.75854060106005
+   ],
+   "textura": "metal",
+   "mugre": 0
+  },
+  {
+   "forma": "caja",
+   "nombre": "larguero del marco",
+   "color": "#6e5530",
+   "pos": [
+    0.215,
+    -0.43,
+    0.0225
+   ],
+   "tam": [
+    0.07,
+    0.74,
+    0.045
+   ],
+   "textura": "madera",
+   "espejo": true,
+   "redondeo": 0.01,
+   "veta": "y"
+  },
+  {
+   "forma": "caja",
+   "nombre": "travesaño alto del marco",
+   "color": "#6e5530",
+   "pos": [
+    0,
+    -0.095,
+    0.02
+   ],
+   "tam": [
+    0.37,
+    0.07,
+    0.04
+   ],
+   "textura": "madera",
+   "redondeo": 0.01
+  },
+  {
+   "forma": "caja",
+   "nombre": "travesaño bajo del marco",
+   "color": "#6e5530",
+   "pos": [
+    0,
+    -0.765,
+    0.02
+   ],
+   "tam": [
+    0.37,
+    0.07,
+    0.04
+   ],
+   "textura": "madera",
+   "redondeo": 0.01
+  },
+  {
+   "forma": "caja",
+   "nombre": "bocel del marco",
+   "color": "#8a6c3c",
+   "pos": [
+    0.165,
+    -0.43,
+    0.044
+   ],
+   "tam": [
+    0.03,
+    0.6,
+    0.028
+   ],
+   "textura": "madera",
+   "espejo": true,
+   "veta": "y"
+  },
+  {
+   "forma": "caja",
+   "nombre": "bocel alto",
+   "color": "#8a6c3c",
+   "pos": [
+    0,
+    -0.145,
+    0.044
+   ],
+   "tam": [
+    0.3,
+    0.03,
+    0.028
+   ],
+   "textura": "madera"
+  },
+  {
+   "forma": "caja",
+   "nombre": "bocel bajo",
+   "color": "#8a6c3c",
+   "pos": [
+    0,
+    -0.715,
+    0.044
+   ],
+   "tam": [
+    0.3,
+    0.03,
+    0.028
+   ],
+   "textura": "madera"
+  },
+  {
+   "forma": "caja",
+   "nombre": "flor de esquina",
+   "color": "#9a7a3a",
+   "pos": [
+    0.215,
+    -0.095,
+    0.05
+   ],
+   "tam": [
+    0.05,
+    0.05,
+    0.012
+   ],
+   "giro": [
+    0,
+    0,
+    45
+   ],
+   "textura": "metal",
+   "mugre": 0.2,
+   "espejo": true
+  },
+  {
+   "forma": "caja",
+   "nombre": "flor de esquina",
+   "color": "#9a7a3a",
+   "pos": [
+    0.215,
+    -0.765,
+    0.05
+   ],
+   "tam": [
+    0.05,
+    0.05,
+    0.012
+   ],
+   "giro": [
+    0,
+    0,
+    45
+   ],
+   "textura": "metal",
+   "mugre": 0.2,
+   "espejo": true
+  },
+  {
+   "forma": "caja",
+   "nombre": "placa del retratado",
+   "color": "#9a7a3a",
+   "pos": [
+    0,
+    -0.76,
+    0.041
+   ],
+   "tam": [
+    0.14,
+    0.03,
+    0.01
+   ],
+   "textura": "metal",
+   "mugre": 0,
+   "redondeo": 0.003
+  },
+  {
+   "forma": "caja",
+   "nombre": "lienzo",
+   "color": "#222d28",
+   "pos": [
+    0,
+    -0.43,
+    0.0175
+   ],
+   "tam": [
+    0.31,
+    0.61,
+    0.015
+   ],
+   "textura": "tela",
+   "mugre": 0.6
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "niebla del fondo",
+   "color": "#2f3d36",
+   "pos": [
+    0.06,
+    -0.3,
+    0.0253
+   ],
+   "tam": [
+    0.3,
+    0.003,
+    0.38
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 12,
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "eco pálido",
+   "color": "#5a665a",
+   "pos": [
+    0.075,
+    -0.365,
+    0.027
+   ],
+   "tam": [
+    0.17,
+    0.004,
+    0.25
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 12
+  },
+  {
+   "forma": "caja",
+   "nombre": "cuerpo oscuro",
+   "color": "#1c1b21",
+   "pos": [
+    0,
+    -0.64,
+    0.0305
+   ],
+   "tam": [
+    0.3,
+    0.2,
+    0.01
+   ],
+   "punta": 0.55,
+   "textura": "tela",
+   "mugre": 0.5,
+   "irregular": 0.08
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "hombros",
+   "color": "#222127",
+   "pos": [
+    0,
+    -0.575,
+    0.0323
+   ],
+   "tam": [
+    0.27,
+    0.01,
+    0.12
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 12,
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "cuello",
+   "color": "#8e7f68",
+   "pos": [
+    0,
+    -0.5,
+    0.034
+   ],
+   "tam": [
+    0.05,
+    0.12,
+    0.01
+   ]
+  },
+  {
+   "forma": "tejado",
+   "nombre": "cuello de la camisa",
+   "color": "#b8ae96",
+   "pos": [
+    0,
+    -0.545,
+    0.0375
+   ],
+   "tam": [
+    0.13,
+    0.085,
+    0.006
+   ],
+   "giro": [
+    0,
+    0,
+    180
+   ],
+   "textura": "tela",
+   "mugre": 0.4
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "cabeza",
+   "color": "#a39278",
+   "pos": [
+    0,
+    -0.375,
+    0.0358
+   ],
+   "tam": [
+    0.15,
+    0.012,
+    0.285
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 12,
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "pelo",
+   "color": "#25201d",
+   "pos": [
+    -0.005,
+    -0.275,
+    0.041
+   ],
+   "tam": [
+    0.185,
+    0.01,
+    0.145
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 12
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "ojo grande",
+   "color": "#0e0b0a",
+   "pos": [
+    -0.04,
+    -0.345,
+    0.0431
+   ],
+   "tam": [
+    0.05,
+    0.004,
+    0.04
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 12
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "ojo pequeño",
+   "color": "#0e0b0a",
+   "pos": [
+    0.045,
+    -0.36,
+    0.0431
+   ],
+   "tam": [
+    0.03,
+    0.004,
+    0.024
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 12
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "sombra de la nariz",
+   "color": "#7a6a56",
+   "pos": [
+    0.002,
+    -0.39,
+    0.0424
+   ],
+   "tam": [
+    0.022,
+    0.003,
+    0.06
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 12
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "mejilla",
+   "color": "#8a7863",
+   "pos": [
+    0.05,
+    -0.405,
+    0.0417
+   ],
+   "tam": [
+    0.045,
+    0.003,
+    0.07
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 12
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "lágrima oscura",
+   "color": "#1b1613",
+   "pos": [
+    -0.04,
+    -0.405,
+    0.0427
+   ],
+   "tam": [
+    0.012,
+    0.003,
+    0.07
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 12
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "lágrima oscura",
+   "color": "#1b1613",
+   "pos": [
+    0.048,
+    -0.415,
+    0.0427
+   ],
+   "tam": [
+    0.008,
+    0.003,
+    0.05
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 12
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "broche",
+   "color": "#8a3a3a",
+   "pos": [
+    -0.05,
+    -0.585,
+    0.041
+   ],
+   "tam": [
+    0.02,
+    0.004,
+    0.02
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 12
+  }
+ ]
+}

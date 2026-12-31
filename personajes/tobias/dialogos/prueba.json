@@ -1,0 +1,90 @@
+{
+ "version": 1,
+ "provisional": true,
+ "nota": "Textos provisionales, solo para probar el motor de diálogos. Guía del formato: personajes/DIALOGOS.md",
+ "entradas": [
+  {"si": ["npc/tobias/tiene-paraguas"], "nodo": "otra-vez-paraguas"},
+  {"si": ["npc/tobias/pregunto-casa"], "nodo": "otra-vez-casa"},
+  {"si": ["npc/tobias/conocido"], "nodo": "otra-vez"},
+  {"nodo": "hola"}
+ ],
+ "nodos": {
+  "hola": {
+   "efectos": ["npc/tobias/conocido"],
+   "lineas": [
+    {"texto": "Llegas tarde. Yo he llegado antes que la lluvia, como siempre.", "gesto": "saludar"},
+    {"texto": "¿Qué lluvia? El cielo está limpio.", "quien": "marga"},
+    {"texto": "Ahora, sí. Dentro de un rato, no.", "gesto": "mirar"}
+   ],
+   "a": "preguntas"
+  },
+  "otra-vez": {
+   "lineas": [
+    {"texto": "Otra vez tú. Sigue sin llover, ¿verdad? Es que todavía no ha llegado."},
+    {"texto": "Qué cosas dices.", "quien": "marga"}
+   ],
+   "a": "preguntas"
+  },
+  "otra-vez-casa": {
+   "lineas": [
+    {"texto": "¿Vas a preguntarme otra vez de qué casa soy? Ya te lo dije: de una que no se ve desde aquí.", "gesto": "negar"},
+    {"texto": "Y aun así aquí estás.", "quien": "marga", "si": ["npc/tobias/confianza < 2"]}
+   ],
+   "a": "preguntas"
+  },
+  "otra-vez-paraguas": {
+   "lineas": [
+    {"texto": "¡Mira! Sigo teniendo tu paraguas. Todavía no lo he abierto.", "gesto": "reir"},
+    {"texto": "Es para cuando llueva de verdad.", "si": ["npc/tobias/sabe-lluvia"]}
+   ],
+   "a": "preguntas"
+  },
+  "preguntas": {
+   "lineas": [{"texto": "¿Y bien?", "gesto": "pensar"}],
+   "respuestas": [
+    {"id": "casa", "texto": "¿De qué casa eres?", "una_vez": true, "efectos": ["npc/tobias/pregunto-casa"], "a": "casa"},
+    {"id": "lluvia", "texto": "¿Cómo sabes cuándo va a llover?", "efectos": ["npc/tobias/sabe-lluvia"], "a": "lluvia"},
+    {"id": "solo", "texto": "¿Estás aquí solo? No hay ninguna casa cerca, y empieza a oscurecer.", "a": "solo"},
+    {"id": "paraguas", "texto": "Toma este paraguas, que te vas a mojar.", "si": ["lleva:paraguas"], "bloqueada": "Querrías darle algo con que taparse, pero no llevas nada.", "efectos": ["soltar:paraguas", "npc/tobias/confianza += 2", "npc/tobias/tiene-paraguas"], "a": "paraguas"},
+    {"id": "adios", "texto": "Tengo que irme.", "a": "adios"}
+   ]
+  },
+  "casa": {
+   "lineas": [
+    {"texto": "De una que no se ve desde aquí.", "gesto": "senalar"},
+    {"texto": "No es una respuesta.", "quien": "marga"},
+    {"texto": "Es la que tengo.", "gesto": "tristeza"}
+   ],
+   "efectos": ["npc/tobias/confianza += 1"],
+   "a": "preguntas"
+  },
+  "lluvia": {
+   "lineas": [
+    {"texto": "Huele a hierro unos minutos antes. Y los pájaros se callan todos a la vez."},
+    {"texto": "Los pájaros se callan por muchas cosas.", "quien": "marga"},
+    {"texto": "Pero después llueve.", "gesto": "asentir"}
+   ],
+   "a": "preguntas"
+  },
+  "solo": {
+   "lineas": [
+    {"texto": "Solo no. Alguien me espera.", "gesto": "mirar"},
+    {"texto": "Conozco cada sendero de este bosque. Menos uno. Y no te he visto venir por ninguno.", "quien": "marga"},
+    {"texto": "Porque no he venido por ninguno.", "gesto": "sorpresa"}
+   ],
+   "a": "preguntas"
+  },
+  "paraguas": {
+   "lineas": [
+    {"texto": "¿Es para mí?", "gesto": "sorpresa"},
+    {"texto": "Nadie me había dado nunca nada antes de que lloviera. Gracias.", "gesto": "reir"}
+   ],
+   "a": "preguntas"
+  },
+  "adios": {
+   "lineas": [
+    {"texto": "Date prisa. Va a empezar.", "gesto": "saludar"}
+   ]
+  }
+ }
+}

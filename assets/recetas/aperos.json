@@ -1,0 +1,733 @@
+{
+ "version": 1,
+ "nombre": "Aperos",
+ "tipo": "elemento",
+ "descripcion": "Horca, pala y rastrillo apoyados en un soporte de pared (raíl con abrazaderas de hierro y canal en el suelo). Espalda en z = 0. 1,3 x 0,15 x 1,9 m.",
+ "alto": 1.9,
+ "cuerpo": {
+  "movimiento": "ninguno"
+ },
+ "colores": {},
+ "piezas": [
+  {
+   "forma": "caja",
+   "color": "#4a3328",
+   "pos": [
+    0,
+    1.1,
+    0.03
+   ],
+   "tam": [
+    1.3,
+    0.12,
+    0.06
+   ],
+   "textura": "madera",
+   "redondeo": 0.008,
+   "veta": "x"
+  },
+  {
+   "forma": "caja",
+   "color": "#3b2a20",
+   "pos": [
+    0,
+    1.1,
+    0.005
+   ],
+   "tam": [
+    1.24,
+    0.2,
+    0.012
+   ],
+   "textura": "madera",
+   "veta": "x"
+  },
+  {
+   "forma": "caja",
+   "color": "#52382a",
+   "pos": [
+    0,
+    0.07,
+    0.07
+   ],
+   "tam": [
+    1.3,
+    0.14,
+    0.14
+   ],
+   "textura": "madera",
+   "redondeo": 0.01,
+   "veta": "x"
+  },
+  {
+   "forma": "cilindro",
+   "color": "#120d0a",
+   "pos": [
+    -0.5,
+    0.1405,
+    0.075
+   ],
+   "tam": [
+    0.055,
+    0.008,
+    0.055
+   ],
+   "lados": 10,
+   "mugre": 0
+  },
+  {
+   "forma": "caja",
+   "color": "#2a2a2d",
+   "pos": [
+    -0.5,
+    1.1,
+    0.0885
+   ],
+   "tam": [
+    0.06,
+    0.035,
+    0.012
+   ],
+   "textura": "metal",
+   "mugre": 0.4
+  },
+  {
+   "forma": "caja",
+   "color": "#2a2a2d",
+   "pos": [
+    -0.5,
+    1.152,
+    0.07
+   ],
+   "tam": [
+    0.06,
+    0.012,
+    0.05
+   ],
+   "textura": "metal",
+   "mugre": 0.4
+  },
+  {
+   "forma": "caja",
+   "color": "#2a2a2d",
+   "pos": [
+    -0.5,
+    1.048,
+    0.07
+   ],
+   "tam": [
+    0.06,
+    0.012,
+    0.05
+   ],
+   "textura": "metal",
+   "mugre": 0.4
+  },
+  {
+   "forma": "cilindro",
+   "color": "#120d0a",
+   "pos": [
+    0,
+    0.1405,
+    0.075
+   ],
+   "tam": [
+    0.055,
+    0.008,
+    0.055
+   ],
+   "lados": 10,
+   "mugre": 0
+  },
+  {
+   "forma": "caja",
+   "color": "#2a2a2d",
+   "pos": [
+    0,
+    1.1,
+    0.0885
+   ],
+   "tam": [
+    0.06,
+    0.035,
+    0.012
+   ],
+   "textura": "metal",
+   "mugre": 0.4
+  },
+  {
+   "forma": "caja",
+   "color": "#2a2a2d",
+   "pos": [
+    0,
+    1.152,
+    0.07
+   ],
+   "tam": [
+    0.06,
+    0.012,
+    0.05
+   ],
+   "textura": "metal",
+   "mugre": 0.4
+  },
+  {
+   "forma": "caja",
+   "color": "#2a2a2d",
+   "pos": [
+    0,
+    1.048,
+    0.07
+   ],
+   "tam": [
+    0.06,
+    0.012,
+    0.05
+   ],
+   "textura": "metal",
+   "mugre": 0.4
+  },
+  {
+   "forma": "cilindro",
+   "color": "#120d0a",
+   "pos": [
+    0.5,
+    0.1405,
+    0.075
+   ],
+   "tam": [
+    0.055,
+    0.008,
+    0.055
+   ],
+   "lados": 10,
+   "mugre": 0
+  },
+  {
+   "forma": "caja",
+   "color": "#2a2a2d",
+   "pos": [
+    0.5,
+    1.1,
+    0.0885
+   ],
+   "tam": [
+    0.06,
+    0.035,
+    0.012
+   ],
+   "textura": "metal",
+   "mugre": 0.4
+  },
+  {
+   "forma": "caja",
+   "color": "#2a2a2d",
+   "pos": [
+    0.5,
+    1.152,
+    0.07
+   ],
+   "tam": [
+    0.06,
+    0.012,
+    0.05
+   ],
+   "textura": "metal",
+   "mugre": 0.4
+  },
+  {
+   "forma": "caja",
+   "color": "#2a2a2d",
+   "pos": [
+    0.5,
+    1.048,
+    0.07
+   ],
+   "tam": [
+    0.06,
+    0.012,
+    0.05
+   ],
+   "textura": "metal",
+   "mugre": 0.4
+  },
+  {
+   "forma": "esfera",
+   "color": "#2a2a2d",
+   "pos": [
+    -0.6,
+    1.1,
+    0.062
+   ],
+   "tam": [
+    0.03,
+    0.03,
+    0.025
+   ],
+   "textura": "metal",
+   "mugre": 0.3
+  },
+  {
+   "forma": "esfera",
+   "color": "#2a2a2d",
+   "pos": [
+    0.6,
+    1.1,
+    0.062
+   ],
+   "tam": [
+    0.03,
+    0.03,
+    0.025
+   ],
+   "textura": "metal",
+   "mugre": 0.3
+  },
+  {
+   "forma": "cilindro",
+   "color": "#8a6a45",
+   "pos": [
+    -0.5,
+    0.82,
+    0.075
+   ],
+   "tam": [
+    0.032,
+    1.4,
+    0.032
+   ],
+   "textura": "madera",
+   "lados": 8,
+   "veta": "y",
+   "mugre": 0.5
+  },
+  {
+   "forma": "torno",
+   "color": "#2a2a2d",
+   "pos": [
+    -0.5,
+    1.54,
+    0.075
+   ],
+   "tam": [
+    0.055,
+    0.14,
+    0.055
+   ],
+   "perfil": [
+    [
+     0.7,
+     0
+    ],
+    [
+     1,
+     0.2
+    ],
+    [
+     0.8,
+     1
+    ]
+   ],
+   "lados": 8,
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.4
+  },
+  {
+   "forma": "caja",
+   "color": "#4a4d52",
+   "pos": [
+    -0.5,
+    1.6,
+    0.075
+   ],
+   "tam": [
+    0.27,
+    0.036,
+    0.026
+   ],
+   "textura": "metal",
+   "mugre": 0.4,
+   "redondeo": 0.008
+  },
+  {
+   "forma": "cono",
+   "color": "#4a4d52",
+   "pos": [
+    -0.62,
+    1.77,
+    0.075
+   ],
+   "tam": [
+    0.034,
+    0.32,
+    0.022
+   ],
+   "textura": "metal",
+   "lados": 4,
+   "punta": 0.12,
+   "mugre": 0.4
+  },
+  {
+   "forma": "cono",
+   "color": "#4a4d52",
+   "pos": [
+    -0.5,
+    1.77,
+    0.075
+   ],
+   "tam": [
+    0.034,
+    0.32,
+    0.022
+   ],
+   "textura": "metal",
+   "lados": 4,
+   "punta": 0.12,
+   "mugre": 0.4
+  },
+  {
+   "forma": "cono",
+   "color": "#4a4d52",
+   "pos": [
+    -0.38,
+    1.77,
+    0.075
+   ],
+   "tam": [
+    0.034,
+    0.32,
+    0.022
+   ],
+   "textura": "metal",
+   "lados": 4,
+   "punta": 0.12,
+   "mugre": 0.4
+  },
+  {
+   "forma": "cilindro",
+   "color": "#7a5c3c",
+   "pos": [
+    0,
+    0.7,
+    0.075
+   ],
+   "tam": [
+    0.034,
+    1.2,
+    0.034
+   ],
+   "textura": "madera",
+   "lados": 8,
+   "veta": "y",
+   "mugre": 0.5
+  },
+  {
+   "forma": "torno",
+   "color": "#2a2a2d",
+   "pos": [
+    0,
+    1.3,
+    0.075
+   ],
+   "tam": [
+    0.06,
+    0.12,
+    0.06
+   ],
+   "perfil": [
+    [
+     0.8,
+     0
+    ],
+    [
+     1,
+     0.25
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "lados": 8,
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.4
+  },
+  {
+   "forma": "caja",
+   "color": "#4a4d52",
+   "pos": [
+    0,
+    1.5,
+    0.075
+   ],
+   "tam": [
+    0.28,
+    0.34,
+    0.014
+   ],
+   "textura": "metal",
+   "mugre": 0.5,
+   "punta": 0.3
+  },
+  {
+   "forma": "caja",
+   "color": "#383a3f",
+   "pos": [
+    0,
+    1.38,
+    0.079
+   ],
+   "tam": [
+    0.08,
+    0.16,
+    0.014
+   ],
+   "textura": "metal",
+   "mugre": 0.5,
+   "punta": 0.8
+  },
+  {
+   "forma": "cilindro",
+   "color": "#8a6a45",
+   "pos": [
+    0.5,
+    0.84,
+    0.075
+   ],
+   "tam": [
+    0.032,
+    1.46,
+    0.032
+   ],
+   "textura": "madera",
+   "lados": 8,
+   "veta": "y",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "color": "#7a5238",
+   "pos": [
+    0.5,
+    1.58,
+    0.075
+   ],
+   "tam": [
+    0.52,
+    0.05,
+    0.04
+   ],
+   "textura": "madera",
+   "redondeo": 0.01,
+   "mugre": 0.5,
+   "veta": "x"
+  },
+  {
+   "forma": "cilindro",
+   "color": "#6a4a30",
+   "pos": [
+    0.415,
+    1.53,
+    0.075
+   ],
+   "tam": [
+    0.028,
+    0.1972,
+    0.028
+   ],
+   "giro": [
+    0,
+    0,
+    59.5345
+   ],
+   "lados": 5,
+   "textura": "madera"
+  },
+  {
+   "forma": "cilindro",
+   "color": "#6a4a30",
+   "pos": [
+    0.585,
+    1.53,
+    0.075
+   ],
+   "tam": [
+    0.028,
+    0.1972,
+    0.028
+   ],
+   "giro": [
+    0,
+    0,
+    -59.5345
+   ],
+   "lados": 5,
+   "textura": "madera"
+  },
+  {
+   "forma": "cono",
+   "color": "#9a7a52",
+   "pos": [
+    0.28,
+    1.69,
+    0.075
+   ],
+   "tam": [
+    0.026,
+    0.15,
+    0.026
+   ],
+   "textura": "madera",
+   "lados": 5,
+   "punta": 0.2,
+   "mugre": 0.4
+  },
+  {
+   "forma": "cono",
+   "color": "#9a7a52",
+   "pos": [
+    0.335,
+    1.69,
+    0.075
+   ],
+   "tam": [
+    0.026,
+    0.15,
+    0.026
+   ],
+   "textura": "madera",
+   "lados": 5,
+   "punta": 0.2,
+   "mugre": 0.4
+  },
+  {
+   "forma": "cono",
+   "color": "#9a7a52",
+   "pos": [
+    0.39,
+    1.69,
+    0.075
+   ],
+   "tam": [
+    0.026,
+    0.15,
+    0.026
+   ],
+   "textura": "madera",
+   "lados": 5,
+   "punta": 0.2,
+   "mugre": 0.4
+  },
+  {
+   "forma": "cono",
+   "color": "#9a7a52",
+   "pos": [
+    0.445,
+    1.69,
+    0.075
+   ],
+   "tam": [
+    0.026,
+    0.15,
+    0.026
+   ],
+   "textura": "madera",
+   "lados": 5,
+   "punta": 0.2,
+   "mugre": 0.4
+  },
+  {
+   "forma": "cono",
+   "color": "#9a7a52",
+   "pos": [
+    0.5,
+    1.69,
+    0.075
+   ],
+   "tam": [
+    0.026,
+    0.15,
+    0.026
+   ],
+   "textura": "madera",
+   "lados": 5,
+   "punta": 0.2,
+   "mugre": 0.4
+  },
+  {
+   "forma": "cono",
+   "color": "#9a7a52",
+   "pos": [
+    0.555,
+    1.69,
+    0.075
+   ],
+   "tam": [
+    0.026,
+    0.15,
+    0.026
+   ],
+   "textura": "madera",
+   "lados": 5,
+   "punta": 0.2,
+   "mugre": 0.4
+  },
+  {
+   "forma": "cono",
+   "color": "#9a7a52",
+   "pos": [
+    0.61,
+    1.69,
+    0.075
+   ],
+   "tam": [
+    0.026,
+    0.15,
+    0.026
+   ],
+   "textura": "madera",
+   "lados": 5,
+   "punta": 0.2,
+   "mugre": 0.4
+  },
+  {
+   "forma": "cono",
+   "color": "#9a7a52",
+   "pos": [
+    0.665,
+    1.69,
+    0.075
+   ],
+   "tam": [
+    0.026,
+    0.15,
+    0.026
+   ],
+   "textura": "madera",
+   "lados": 5,
+   "punta": 0.2,
+   "mugre": 0.4
+  },
+  {
+   "forma": "cono",
+   "color": "#9a7a52",
+   "pos": [
+    0.72,
+    1.69,
+    0.075
+   ],
+   "tam": [
+    0.026,
+    0.15,
+    0.026
+   ],
+   "textura": "madera",
+   "lados": 5,
+   "punta": 0.2,
+   "mugre": 0.4
+  }
+ ],
+ "fijo": true
+}

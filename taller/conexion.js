@@ -3,7 +3,7 @@ const Local = location.protocol !== 'http:' || location.hostname !== 'localhost'
   async function pedir(camino, opciones = {}) {
     let r
     try { r = await fetch(`/api/${camino}`, { ...opciones, headers: { 'x-taller': '1', ...opciones.headers } }) } catch (e) { if (e.name === 'AbortError') throw e; throw new Error('El taller se ha desconectado. Ábrelo otra vez con «Abrir taller».') }
-    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error ?? 'El servidor no ha podido hacerlo.')
+    if (!r.ok) { const x = await r.json().catch(() => ({})); throw Object.assign(new Error(x.error ?? 'El servidor no ha podido hacerlo.'), { estado: r.status, existe: x.existe === true }) }
     return r
   }
   /** Sin `x`, lee; con `x`, manda ese JSON o ese archivo. */

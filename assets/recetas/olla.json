@@ -1,0 +1,476 @@
+{
+ "version": 1,
+ "nombre": "Olla",
+ "tipo": "elemento",
+ "descripcion": "Olla de cobre ennegrecido por el fuego, con tapa de pomo de madera y asa de hierro. 0,29 m de ancho, 0,29 m de alto.",
+ "alto": 0.3,
+ "cuerpo": {
+  "movimiento": "ninguno"
+ },
+ "colores": {},
+ "piezas": [
+  {
+   "forma": "torno",
+   "color": "#7a4a30",
+   "pos": [
+    0,
+    0.105,
+    0
+   ],
+   "tam": [
+    0.27,
+    0.21,
+    0.27
+   ],
+   "perfil": [
+    [
+     0.72,
+     0
+    ],
+    [
+     0.88,
+     0.08
+    ],
+    [
+     1,
+     0.38
+    ],
+    [
+     0.98,
+     0.7
+    ],
+    [
+     0.84,
+     0.92
+    ],
+    [
+     0.86,
+     1
+    ]
+   ],
+   "lados": 16,
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.4
+  },
+  {
+   "forma": "torno",
+   "color": "#9a6038",
+   "pos": [
+    0,
+    0.19,
+    0
+   ],
+   "tam": [
+    0.285,
+    0.035,
+    0.285
+   ],
+   "perfil": [
+    [
+     0.95,
+     0
+    ],
+    [
+     1,
+     0.3
+    ],
+    [
+     1,
+     0.8
+    ],
+    [
+     0.95,
+     1
+    ]
+   ],
+   "lados": 16,
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.15
+  },
+  {
+   "forma": "torno",
+   "color": "#4e3020",
+   "pos": [
+    0,
+    0.065,
+    0
+   ],
+   "tam": [
+    0.272,
+    0.13,
+    0.272
+   ],
+   "perfil": [
+    [
+     0.72,
+     0
+    ],
+    [
+     0.88,
+     0.0496
+    ],
+    [
+     1,
+     0.2356
+    ],
+    [
+     1.005,
+     0.248
+    ]
+   ],
+   "lados": 16,
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.6
+  },
+  {
+   "forma": "torno",
+   "color": "#9a6038",
+   "pos": [
+    0,
+    0.222,
+    0
+   ],
+   "tam": [
+    0.255,
+    0.052,
+    0.255
+   ],
+   "perfil": [
+    [
+     1,
+     0
+    ],
+    [
+     0.9,
+     0.35
+    ],
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.18,
+     1
+    ]
+   ],
+   "lados": 16,
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.25
+  },
+  {
+   "forma": "esfera",
+   "color": "#4a3328",
+   "pos": [
+    0,
+    0.258,
+    0
+   ],
+   "tam": [
+    0.04,
+    0.04,
+    0.04
+   ],
+   "textura": "madera",
+   "suave": true
+  },
+  {
+   "forma": "caja",
+   "color": "#2c2d31",
+   "pos": [
+    0.137,
+    0.17,
+    0
+   ],
+   "tam": [
+    0.024,
+    0.04,
+    0.03
+   ],
+   "textura": "metal",
+   "mugre": 0.3
+  },
+  {
+   "forma": "cilindro",
+   "color": "#2c2d31",
+   "pos": [
+    0.143,
+    0.17,
+    0
+   ],
+   "tam": [
+    0.012,
+    0.04,
+    0.012
+   ],
+   "giro": [
+    0,
+    0,
+    90
+   ],
+   "lados": 6,
+   "textura": "metal"
+  },
+  {
+   "forma": "caja",
+   "color": "#2c2d31",
+   "pos": [
+    -0.137,
+    0.17,
+    0
+   ],
+   "tam": [
+    0.024,
+    0.04,
+    0.03
+   ],
+   "textura": "metal",
+   "mugre": 0.3
+  },
+  {
+   "forma": "cilindro",
+   "color": "#2c2d31",
+   "pos": [
+    -0.143,
+    0.17,
+    0
+   ],
+   "tam": [
+    0.012,
+    0.04,
+    0.012
+   ],
+   "giro": [
+    0,
+    0,
+    90
+   ],
+   "lados": 6,
+   "textura": "metal"
+  },
+  {
+   "forma": "cilindro",
+   "color": "#2c2d31",
+   "pos": [
+    0.1385,
+    0.2057,
+    0
+   ],
+   "tam": [
+    0.011,
+    0.0476,
+    0.011
+   ],
+   "giro": [
+    0,
+    0,
+    14.4444
+   ],
+   "lados": 6,
+   "textura": "metal",
+   "mugre": 0.3
+  },
+  {
+   "forma": "cilindro",
+   "color": "#2c2d31",
+   "pos": [
+    0.1195,
+    0.2486,
+    0
+   ],
+   "tam": [
+    0.011,
+    0.0476,
+    0.011
+   ],
+   "giro": [
+    0,
+    0,
+    33.3333
+   ],
+   "lados": 6,
+   "textura": "metal",
+   "mugre": 0.3
+  },
+  {
+   "forma": "cilindro",
+   "color": "#2c2d31",
+   "pos": [
+    0.0876,
+    0.2831,
+    0
+   ],
+   "tam": [
+    0.011,
+    0.0476,
+    0.011
+   ],
+   "giro": [
+    0,
+    0,
+    52.2222
+   ],
+   "lados": 6,
+   "textura": "metal",
+   "mugre": 0.3
+  },
+  {
+   "forma": "cilindro",
+   "color": "#2c2d31",
+   "pos": [
+    0.0463,
+    0.3053,
+    0
+   ],
+   "tam": [
+    0.011,
+    0.0476,
+    0.011
+   ],
+   "giro": [
+    0,
+    0,
+    71.1111
+   ],
+   "lados": 6,
+   "textura": "metal",
+   "mugre": 0.3
+  },
+  {
+   "forma": "cilindro",
+   "color": "#2c2d31",
+   "pos": [
+    0,
+    0.313,
+    0
+   ],
+   "tam": [
+    0.011,
+    0.0476,
+    0.011
+   ],
+   "giro": [
+    0,
+    0,
+    90
+   ],
+   "lados": 6,
+   "textura": "metal",
+   "mugre": 0.3
+  },
+  {
+   "forma": "cilindro",
+   "color": "#2c2d31",
+   "pos": [
+    -0.0463,
+    0.3053,
+    0
+   ],
+   "tam": [
+    0.011,
+    0.0476,
+    0.011
+   ],
+   "giro": [
+    180,
+    0,
+    71.1111
+   ],
+   "lados": 6,
+   "textura": "metal",
+   "mugre": 0.3
+  },
+  {
+   "forma": "cilindro",
+   "color": "#2c2d31",
+   "pos": [
+    -0.0876,
+    0.2831,
+    0
+   ],
+   "tam": [
+    0.011,
+    0.0476,
+    0.011
+   ],
+   "giro": [
+    180,
+    0,
+    52.2222
+   ],
+   "lados": 6,
+   "textura": "metal",
+   "mugre": 0.3
+  },
+  {
+   "forma": "cilindro",
+   "color": "#2c2d31",
+   "pos": [
+    -0.1195,
+    0.2486,
+    0
+   ],
+   "tam": [
+    0.011,
+    0.0476,
+    0.011
+   ],
+   "giro": [
+    180,
+    0,
+    33.3333
+   ],
+   "lados": 6,
+   "textura": "metal",
+   "mugre": 0.3
+  },
+  {
+   "forma": "cilindro",
+   "color": "#2c2d31",
+   "pos": [
+    -0.1385,
+    0.2057,
+    0
+   ],
+   "tam": [
+    0.011,
+    0.0476,
+    0.011
+   ],
+   "giro": [
+    180,
+    0,
+    14.4444
+   ],
+   "lados": 6,
+   "textura": "metal",
+   "mugre": 0.3
+  },
+  {
+   "forma": "cilindro",
+   "color": "#4a3328",
+   "pos": [
+    0,
+    0.315,
+    0
+   ],
+   "tam": [
+    0.03,
+    0.12,
+    0.03
+   ],
+   "giro": [
+    0,
+    0,
+    90
+   ],
+   "lados": 8,
+   "textura": "madera",
+   "mugre": 0.4
+  }
+ ],
+ "fijo": true
+}

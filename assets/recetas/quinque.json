@@ -1,0 +1,374 @@
+{
+ "version": 1,
+ "nombre": "Quinqué",
+ "tipo": "elemento",
+ "descripcion": "Lámpara de aceite de mesa: depósito de latón, quemador con su rueda y la llama dentro de un tubo de cristal.",
+ "alto": 0.42,
+ "fijo": true,
+ "cuerpo": {
+  "movimiento": "ninguno"
+ },
+ "colores": {},
+ "piezas": [
+  {
+   "forma": "torno",
+   "color": "#8c6a2c",
+   "pos": [
+    0,
+    0.014,
+    0
+   ],
+   "tam": [
+    0.15,
+    0.028,
+    0.15
+   ],
+   "perfil": [
+    [
+     0.85,
+     0
+    ],
+    [
+     1,
+     0.25
+    ],
+    [
+     0.8,
+     0.7
+    ],
+    [
+     0.5,
+     1
+    ]
+   ],
+   "lados": 14,
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.05,
+   "nombre": "pie"
+  },
+  {
+   "forma": "torno",
+   "color": "#b58a3c",
+   "pos": [
+    0,
+    0.062,
+    0
+   ],
+   "tam": [
+    0.05,
+    0.07,
+    0.05
+   ],
+   "perfil": [
+    [
+     0.8,
+     0
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.45,
+     0.6
+    ],
+    [
+     0.8,
+     1
+    ]
+   ],
+   "lados": 10,
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.05,
+   "nombre": "vástago"
+  },
+  {
+   "forma": "torno",
+   "color": "#b58a3c",
+   "pos": [
+    0,
+    0.145,
+    0
+   ],
+   "tam": [
+    0.15,
+    0.12,
+    0.15
+   ],
+   "perfil": [
+    [
+     0.35,
+     0
+    ],
+    [
+     0.8,
+     0.18
+    ],
+    [
+     1,
+     0.5
+    ],
+    [
+     0.82,
+     0.82
+    ],
+    [
+     0.42,
+     1
+    ]
+   ],
+   "lados": 16,
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.05,
+   "nombre": "depósito de latón"
+  },
+  {
+   "forma": "torno",
+   "color": "#cfa75a",
+   "pos": [
+    0,
+    0.145,
+    0
+   ],
+   "tam": [
+    0.152,
+    0.006,
+    0.152
+   ],
+   "perfil": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "lados": 16,
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0,
+   "nombre": "cintura del depósito"
+  },
+  {
+   "forma": "torno",
+   "color": "#8c6a2c",
+   "pos": [
+    0,
+    0.215,
+    0
+   ],
+   "tam": [
+    0.065,
+    0.03,
+    0.065
+   ],
+   "perfil": [
+    [
+     0.6,
+     0
+    ],
+    [
+     0.9,
+     0.3
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "lados": 12,
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.05,
+   "nombre": "quemador"
+  },
+  {
+   "forma": "cilindro",
+   "color": "#cfa75a",
+   "pos": [
+    0.045,
+    0.21,
+    0
+   ],
+   "tam": [
+    0.034,
+    0.012,
+    0.034
+   ],
+   "giro": [
+    0,
+    0,
+    90
+   ],
+   "lados": 10,
+   "redondeo": 0.003,
+   "textura": "metal",
+   "mugre": 0,
+   "nombre": "rueda de la mecha"
+  },
+  {
+   "forma": "torno",
+   "color": "#b58a3c",
+   "pos": [
+    0,
+    0.238,
+    0
+   ],
+   "tam": [
+    0.07,
+    0.018,
+    0.07
+   ],
+   "perfil": [
+    [
+     1,
+     0
+    ],
+    [
+     0.85,
+     0.5
+    ],
+    [
+     0.7,
+     1
+    ]
+   ],
+   "lados": 12,
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.05,
+   "nombre": "aro del tubo"
+  },
+  {
+   "forma": "caja",
+   "color": "#2a2018",
+   "pos": [
+    0,
+    0.249,
+    0
+   ],
+   "tam": [
+    0.024,
+    0.012,
+    0.004
+   ],
+   "mugre": 0,
+   "nombre": "mecha"
+  },
+  {
+   "forma": "esfera",
+   "color": "#ffcf6b",
+   "pos": [
+    0,
+    0.292,
+    0
+   ],
+   "tam": [
+    0.026,
+    0.075,
+    0.026
+   ],
+   "brilla": true,
+   "nombre": "llama"
+  },
+  {
+   "forma": "esfera",
+   "color": "#fff4c8",
+   "pos": [
+    0,
+    0.282,
+    0
+   ],
+   "tam": [
+    0.012,
+    0.04,
+    0.012
+   ],
+   "brilla": true,
+   "nombre": "corazón de la llama"
+  },
+  {
+   "forma": "torno",
+   "color": "#cde3ec",
+   "pos": [
+    0,
+    0.345,
+    0
+   ],
+   "tam": [
+    0.07,
+    0.2,
+    0.07
+   ],
+   "perfil": [
+    [
+     0.7,
+     0
+    ],
+    [
+     0.9,
+     0.15
+    ],
+    [
+     0.95,
+     0.3
+    ],
+    [
+     0.75,
+     0.55
+    ],
+    [
+     0.6,
+     0.8
+    ],
+    [
+     0.62,
+     1
+    ]
+   ],
+   "lados": 14,
+   "suave": true,
+   "cristal": true,
+   "mugre": 0,
+   "nombre": "tubo de cristal"
+  },
+  {
+   "forma": "toro",
+   "color": "#8c6a2c",
+   "pos": [
+    0,
+    0.2,
+    0
+   ],
+   "tam": [
+    0.18,
+    0.04,
+    0.18
+   ],
+   "giro": [
+    0,
+    0,
+    0
+   ],
+   "lados": 14,
+   "mugre": 0,
+   "textura": "metal",
+   "nombre": "aro de asa"
+  }
+ ],
+ "luz": {
+  "color": "#ffc36b",
+  "pos": [
+   0,
+   0.3,
+   0
+  ],
+  "fuerza": 0.3,
+  "alcance": 4
+ }
+}

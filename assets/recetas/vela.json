@@ -1,0 +1,325 @@
+{
+ "version": 1,
+ "nombre": "Vela",
+ "tipo": "elemento",
+ "descripcion": "Vela gastada en palmatoria de peltre oscuro con anilla para el dedo. La llama brilla y alumbra poco (luz cálida).",
+ "alto": 0.21,
+ "cuerpo": {
+  "movimiento": "ninguno"
+ },
+ "colores": {},
+ "fijo": true,
+ "piezas": [
+  {
+   "forma": "torno",
+   "nombre": "platillo",
+   "color": "#4f4d49",
+   "pos": [
+    0,
+    0.011,
+    0
+   ],
+   "tam": [
+    0.125,
+    0.022,
+    0.125
+   ],
+   "perfil": [
+    [
+     0.8,
+     0
+    ],
+    [
+     1,
+     0.25
+    ],
+    [
+     1,
+     0.62
+    ],
+    [
+     0.82,
+     0.7
+    ],
+    [
+     0.6,
+     0.8
+    ],
+    [
+     0.35,
+     1
+    ]
+   ],
+   "lados": 12,
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.1
+  },
+  {
+   "forma": "torno",
+   "nombre": "copa",
+   "color": "#6a6660",
+   "pos": [
+    0,
+    0.037,
+    0
+   ],
+   "tam": [
+    0.052,
+    0.05,
+    0.052
+   ],
+   "perfil": [
+    [
+     0.8,
+     0
+    ],
+    [
+     0.55,
+     0.25
+    ],
+    [
+     0.7,
+     0.55
+    ],
+    [
+     1,
+     0.8
+    ],
+    [
+     0.9,
+     1
+    ]
+   ],
+   "lados": 10,
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.1
+  },
+  {
+   "forma": "toro",
+   "nombre": "anilla",
+   "color": "#4f4d49",
+   "pos": [
+    0.078,
+    0.02,
+    0
+   ],
+   "tam": [
+    0.07,
+    0.025,
+    0.07
+   ],
+   "lados": 8,
+   "textura": "metal",
+   "mugre": 0.1
+  },
+  {
+   "forma": "torno",
+   "nombre": "apoyo del dedo",
+   "color": "#4f4d49",
+   "pos": [
+    0.062,
+    0.0285,
+    0
+   ],
+   "tam": [
+    0.02,
+    0.033,
+    0.02
+   ],
+   "perfil": [
+    [
+     0.6,
+     0
+    ],
+    [
+     1,
+     0.5
+    ],
+    [
+     0.5,
+     1
+    ]
+   ],
+   "lados": 8,
+   "suave": true,
+   "textura": "metal",
+   "mugre": 0.1
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "vela",
+   "color": "#d2c6a0",
+   "pos": [
+    0,
+    0.109,
+    0
+   ],
+   "tam": [
+    0.03,
+    0.094,
+    0.03
+   ],
+   "lados": 10,
+   "punta": 0.94,
+   "irregular": 0.06
+  },
+  {
+   "forma": "cono",
+   "nombre": "borde derretido",
+   "color": "#e0d4ad",
+   "pos": [
+    0,
+    0.153,
+    0
+   ],
+   "tam": [
+    0.032,
+    0.012,
+    0.032
+   ],
+   "lados": 10,
+   "punta": 0.8
+  },
+  {
+   "forma": "esfera",
+   "nombre": "chorretón",
+   "color": "#e0d4ad",
+   "pos": [
+    0.014,
+    0.112,
+    0.005
+   ],
+   "tam": [
+    0.011,
+    0.05,
+    0.011
+   ],
+   "irregular": 0.1
+  },
+  {
+   "forma": "esfera",
+   "nombre": "goterón",
+   "color": "#ddd0a8",
+   "pos": [
+    -0.008,
+    0.07,
+    -0.013
+   ],
+   "tam": [
+    0.012,
+    0.024,
+    0.012
+   ]
+  },
+  {
+   "forma": "esfera",
+   "nombre": "cera derramada",
+   "color": "#cbbf99",
+   "pos": [
+    0.012,
+    0.027,
+    0.02
+   ],
+   "tam": [
+    0.034,
+    0.008,
+    0.026
+   ],
+   "irregular": 0.15
+  },
+  {
+   "forma": "caja",
+   "nombre": "pabilo",
+   "color": "#1b1512",
+   "pos": [
+    0,
+    0.163,
+    0
+   ],
+   "tam": [
+    0.003,
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "forma": "torno",
+   "nombre": "llama",
+   "color": "#ffcf6b",
+   "pos": [
+    0,
+    0.191,
+    0
+   ],
+   "tam": [
+    0.02,
+    0.046,
+    0.02
+   ],
+   "perfil": [
+    [
+     0.5,
+     0
+    ],
+    [
+     1,
+     0.3
+    ],
+    [
+     0.7,
+     0.65
+    ],
+    [
+     0.05,
+     1
+    ]
+   ],
+   "lados": 8,
+   "suave": true,
+   "brilla": true
+  },
+  {
+   "forma": "torno",
+   "nombre": "corazón de la llama",
+   "color": "#fff4c8",
+   "pos": [
+    0,
+    0.184,
+    0
+   ],
+   "tam": [
+    0.009,
+    0.028,
+    0.009
+   ],
+   "perfil": [
+    [
+     0.5,
+     0
+    ],
+    [
+     1,
+     0.35
+    ],
+    [
+     0.1,
+     1
+    ]
+   ],
+   "lados": 6,
+   "suave": true,
+   "brilla": true
+  }
+ ],
+ "luz": {
+  "color": "#ffc36b",
+  "pos": [
+   0,
+   0.2,
+   0
+  ],
+  "fuerza": 0.3
+ }
+}

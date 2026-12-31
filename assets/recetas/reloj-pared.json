@@ -1,0 +1,785 @@
+{
+ "version": 1,
+ "nombre": "Reloj de pared",
+ "tipo": "elemento",
+ "descripcion": "Reloj de pared de péndulo, de madera oscura con frontón, esfera con aro de latón y la hora parada a las 11:47 (con una grieta en la esfera). Caja acristalada con el péndulo (parte pendulo, que oscila). Origen en el clavo del que cuelga; la espalda está en z = 0.",
+ "alto": 1,
+ "cuerpo": {
+  "movimiento": "ninguno"
+ },
+ "colores": {},
+ "fijo": true,
+ "piezas": [
+  {
+   "forma": "cilindro",
+   "nombre": "clavo",
+   "color": "#2d2b2c",
+   "pos": [
+    0,
+    0,
+    0.012
+   ],
+   "tam": [
+    0.014,
+    0.024,
+    0.014
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 6,
+   "textura": "metal",
+   "mugre": 0
+  },
+  {
+   "forma": "caja",
+   "nombre": "cordón",
+   "color": "#5a4a36",
+   "pos": [
+    0.045,
+    -0.0185,
+    0.008
+   ],
+   "tam": [
+    0.006,
+    0.098,
+    0.006
+   ],
+   "giro": [
+    0,
+    0,
+    -61
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "cordón",
+   "color": "#5a4a36",
+   "pos": [
+    -0.045,
+    -0.0185,
+    0.008
+   ],
+   "tam": [
+    0.006,
+    0.098,
+    0.006
+   ],
+   "giro": [
+    0,
+    0,
+    61
+   ]
+  },
+  {
+   "forma": "tejado",
+   "nombre": "frontón",
+   "color": "#82583b",
+   "pos": [
+    0,
+    -0.085,
+    0.07
+   ],
+   "tam": [
+    0.4,
+    0.1,
+    0.14
+   ],
+   "textura": "madera"
+  },
+  {
+   "forma": "caja",
+   "nombre": "moldura del frontón",
+   "color": "#7a5238",
+   "pos": [
+    0,
+    -0.1275,
+    0.0725
+   ],
+   "tam": [
+    0.41,
+    0.025,
+    0.145
+   ],
+   "textura": "madera",
+   "redondeo": 0.008
+  },
+  {
+   "forma": "caja",
+   "nombre": "cabeza",
+   "color": "#3b2a20",
+   "pos": [
+    0,
+    -0.28,
+    0.0625
+   ],
+   "tam": [
+    0.34,
+    0.3,
+    0.125
+   ],
+   "textura": "madera",
+   "redondeo": 0.012,
+   "veta": "y"
+  },
+  {
+   "forma": "caja",
+   "nombre": "listón de la cabeza",
+   "color": "#7a5238",
+   "pos": [
+    0,
+    -0.44,
+    0.07
+   ],
+   "tam": [
+    0.38,
+    0.03,
+    0.14
+   ],
+   "textura": "madera"
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "aro de latón",
+   "color": "#b58a3c",
+   "pos": [
+    0,
+    -0.28,
+    0.121
+   ],
+   "tam": [
+    0.285,
+    0.012,
+    0.285
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 16,
+   "textura": "metal",
+   "mugre": 0.05
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "esfera",
+   "color": "#cdbf9a",
+   "pos": [
+    0,
+    -0.28,
+    0.129
+   ],
+   "tam": [
+    0.255,
+    0.012,
+    0.255
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 16,
+   "textura": "tela",
+   "mugre": 0.5
+  },
+  {
+   "forma": "caja",
+   "nombre": "marca",
+   "color": "#1d1814",
+   "pos": [
+    0,
+    -0.18,
+    0.1355
+   ],
+   "tam": [
+    0.014,
+    0.03,
+    0.003
+   ],
+   "giro": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "marca",
+   "color": "#1d1814",
+   "pos": [
+    0.05,
+    -0.1934,
+    0.1355
+   ],
+   "tam": [
+    0.008,
+    0.02,
+    0.003
+   ],
+   "giro": [
+    0,
+    0,
+    -30
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "marca",
+   "color": "#1d1814",
+   "pos": [
+    0.0866,
+    -0.23,
+    0.1355
+   ],
+   "tam": [
+    0.008,
+    0.02,
+    0.003
+   ],
+   "giro": [
+    0,
+    0,
+    -60
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "marca",
+   "color": "#1d1814",
+   "pos": [
+    0.1,
+    -0.28,
+    0.1355
+   ],
+   "tam": [
+    0.014,
+    0.03,
+    0.003
+   ],
+   "giro": [
+    0,
+    0,
+    -90
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "marca",
+   "color": "#1d1814",
+   "pos": [
+    0.0866,
+    -0.33,
+    0.1355
+   ],
+   "tam": [
+    0.008,
+    0.02,
+    0.003
+   ],
+   "giro": [
+    0,
+    0,
+    -120
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "marca",
+   "color": "#1d1814",
+   "pos": [
+    0.05,
+    -0.3666,
+    0.1355
+   ],
+   "tam": [
+    0.008,
+    0.02,
+    0.003
+   ],
+   "giro": [
+    0,
+    0,
+    -150
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "marca",
+   "color": "#1d1814",
+   "pos": [
+    0,
+    -0.38,
+    0.1355
+   ],
+   "tam": [
+    0.014,
+    0.03,
+    0.003
+   ],
+   "giro": [
+    0,
+    0,
+    -180
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "marca",
+   "color": "#1d1814",
+   "pos": [
+    -0.05,
+    -0.3666,
+    0.1355
+   ],
+   "tam": [
+    0.008,
+    0.02,
+    0.003
+   ],
+   "giro": [
+    0,
+    0,
+    -210
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "marca",
+   "color": "#1d1814",
+   "pos": [
+    -0.0866,
+    -0.33,
+    0.1355
+   ],
+   "tam": [
+    0.008,
+    0.02,
+    0.003
+   ],
+   "giro": [
+    0,
+    0,
+    -240
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "marca",
+   "color": "#1d1814",
+   "pos": [
+    -0.1,
+    -0.28,
+    0.1355
+   ],
+   "tam": [
+    0.014,
+    0.03,
+    0.003
+   ],
+   "giro": [
+    0,
+    0,
+    -270
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "marca",
+   "color": "#1d1814",
+   "pos": [
+    -0.0866,
+    -0.23,
+    0.1355
+   ],
+   "tam": [
+    0.008,
+    0.02,
+    0.003
+   ],
+   "giro": [
+    0,
+    0,
+    -300
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "marca",
+   "color": "#1d1814",
+   "pos": [
+    -0.05,
+    -0.1934,
+    0.1355
+   ],
+   "tam": [
+    0.008,
+    0.02,
+    0.003
+   ],
+   "giro": [
+    0,
+    0,
+    -330
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "manecilla de las horas",
+   "color": "#1d1814",
+   "pos": [
+    -0.0042,
+    -0.2427,
+    0.1385
+   ],
+   "tam": [
+    0.02,
+    0.075,
+    0.004
+   ],
+   "giro": [
+    0,
+    0,
+    -353.5
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "minutero",
+   "color": "#1d1814",
+   "pos": [
+    -0.0528,
+    -0.2688,
+    0.1435
+   ],
+   "tam": [
+    0.013,
+    0.108,
+    0.004
+   ],
+   "giro": [
+    0,
+    0,
+    -282
+   ]
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "eje de las manecillas",
+   "color": "#b58a3c",
+   "pos": [
+    0,
+    -0.28,
+    0.1445
+   ],
+   "tam": [
+    0.022,
+    0.008,
+    0.022
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 8,
+   "textura": "metal",
+   "mugre": 0
+  },
+  {
+   "forma": "caja",
+   "nombre": "grieta del cristal de la esfera",
+   "color": "#6a5a44",
+   "pos": [
+    0.03,
+    -0.32,
+    0.1368
+   ],
+   "tam": [
+    0.002,
+    0.09,
+    0.002
+   ],
+   "giro": [
+    0,
+    0,
+    28
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "cuello",
+   "color": "#3b2a20",
+   "pos": [
+    0,
+    -0.45,
+    0.05
+   ],
+   "tam": [
+    0.2,
+    0.04,
+    0.1
+   ],
+   "textura": "madera"
+  },
+  {
+   "forma": "caja",
+   "nombre": "fondo de la caja",
+   "color": "#1c1410",
+   "pos": [
+    0,
+    -0.6825,
+    0.0075
+   ],
+   "tam": [
+    0.23,
+    0.435,
+    0.015
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "costado de la caja",
+   "color": "#3b2a20",
+   "pos": [
+    0.11,
+    -0.6825,
+    0.061
+   ],
+   "tam": [
+    0.03,
+    0.435,
+    0.098
+   ],
+   "textura": "madera",
+   "espejo": true,
+   "veta": "y"
+  },
+  {
+   "forma": "caja",
+   "nombre": "montante del cristal",
+   "color": "#7a5238",
+   "pos": [
+    0.085,
+    -0.685,
+    0.11
+   ],
+   "tam": [
+    0.03,
+    0.39,
+    0.024
+   ],
+   "textura": "madera",
+   "espejo": true
+  },
+  {
+   "forma": "caja",
+   "nombre": "travesaño alto del cristal",
+   "color": "#7a5238",
+   "pos": [
+    0,
+    -0.5,
+    0.11
+   ],
+   "tam": [
+    0.2,
+    0.03,
+    0.024
+   ],
+   "textura": "madera"
+  },
+  {
+   "forma": "caja",
+   "nombre": "travesaño bajo del cristal",
+   "color": "#7a5238",
+   "pos": [
+    0,
+    -0.865,
+    0.11
+   ],
+   "tam": [
+    0.2,
+    0.04,
+    0.024
+   ],
+   "textura": "madera"
+  },
+  {
+   "forma": "caja",
+   "nombre": "cristal de la caja",
+   "color": "#cde3ec",
+   "pos": [
+    0,
+    -0.68,
+    0.108
+   ],
+   "tam": [
+    0.15,
+    0.33,
+    0.006
+   ],
+   "cristal": true,
+   "mugre": 0
+  },
+  {
+   "forma": "caja",
+   "nombre": "base de la caja",
+   "color": "#7a5238",
+   "pos": [
+    0,
+    -0.91,
+    0.065
+   ],
+   "tam": [
+    0.28,
+    0.04,
+    0.13
+   ],
+   "textura": "madera"
+  },
+  {
+   "forma": "torno",
+   "nombre": "gota",
+   "color": "#6a4a30",
+   "pos": [
+    0,
+    -0.9625,
+    0.055
+   ],
+   "tam": [
+    0.07,
+    0.075,
+    0.07
+   ],
+   "perfil": [
+    [
+     0.2,
+     0
+    ],
+    [
+     0.7,
+     0.2
+    ],
+    [
+     1,
+     0.45
+    ],
+    [
+     0.7,
+     0.8
+    ],
+    [
+     0.3,
+     1
+    ]
+   ],
+   "lados": 10,
+   "suave": true,
+   "textura": "madera"
+  }
+ ],
+ "partes": [
+  {
+   "id": "pendulo",
+   "pivote": [
+    0,
+    -0.5,
+    0.05
+   ],
+   "mueve": "giro",
+   "eje": "z",
+   "hasta": 12,
+   "piezas": [
+    {
+     "forma": "caja",
+     "nombre": "varilla",
+     "color": "#b58a3c",
+     "pos": [
+      0,
+      -0.65,
+      0.049
+     ],
+     "tam": [
+      0.01,
+      0.3,
+      0.008
+     ],
+     "textura": "metal",
+     "mugre": 0.05
+    },
+    {
+     "forma": "cilindro",
+     "nombre": "lenteja",
+     "color": "#b58a3c",
+     "pos": [
+      0,
+      -0.775,
+      0.049
+     ],
+     "tam": [
+      0.1,
+      0.014,
+      0.1
+     ],
+     "giro": [
+      90,
+      0,
+      0
+     ],
+     "lados": 14,
+     "textura": "metal",
+     "mugre": 0.05
+    },
+    {
+     "forma": "cilindro",
+     "nombre": "centro de la lenteja",
+     "color": "#d2a64e",
+     "pos": [
+      0,
+      -0.775,
+      0.0575
+     ],
+     "tam": [
+      0.05,
+      0.006,
+      0.05
+     ],
+     "giro": [
+      90,
+      0,
+      0
+     ],
+     "lados": 12,
+     "textura": "metal",
+     "mugre": 0
+    },
+    {
+     "forma": "cilindro",
+     "nombre": "anilla del péndulo",
+     "color": "#2d2b2c",
+     "pos": [
+      0,
+      -0.5,
+      0.049
+     ],
+     "tam": [
+      0.02,
+      0.012,
+      0.02
+     ],
+     "giro": [
+      90,
+      0,
+      0
+     ],
+     "lados": 8,
+     "textura": "metal",
+     "mugre": 0
+    }
+   ]
+  }
+ ]
+}

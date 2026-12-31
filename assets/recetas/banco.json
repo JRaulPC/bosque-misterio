@@ -1,0 +1,264 @@
+{
+ "version": 1,
+ "nombre": "Banco",
+ "tipo": "elemento",
+ "descripcion": "Banco de madera vieja, de caballete: dos costados gruesos, travesaño con cuñas y tabla gastada con flejes de hierro, y una manta doblada. 1,2 x 0,32 m, asiento a 0,45 m.",
+ "alto": 0.47,
+ "cuerpo": {
+  "movimiento": "ninguno"
+ },
+ "colores": {},
+ "fijo": true,
+ "piezas": [
+  {
+   "forma": "caja",
+   "nombre": "pata del caballete",
+   "color": "#4a3328",
+   "pos": [
+    0.48,
+    0.21,
+    0.0975
+   ],
+   "tam": [
+    0.04,
+    0.42,
+    0.085
+   ],
+   "textura": "madera",
+   "espejo": true,
+   "veta": "y"
+  },
+  {
+   "forma": "caja",
+   "nombre": "pata del caballete",
+   "color": "#4a3328",
+   "pos": [
+    0.48,
+    0.21,
+    -0.0975
+   ],
+   "tam": [
+    0.04,
+    0.42,
+    0.085
+   ],
+   "textura": "madera",
+   "espejo": true,
+   "veta": "y"
+  },
+  {
+   "forma": "caja",
+   "nombre": "dintel del caballete",
+   "color": "#5e4029",
+   "pos": [
+    0.48,
+    0.36,
+    0
+   ],
+   "tam": [
+    0.04,
+    0.12,
+    0.28
+   ],
+   "textura": "madera",
+   "espejo": true,
+   "veta": "z"
+  },
+  {
+   "forma": "caja",
+   "nombre": "pie del caballete",
+   "color": "#3b2a20",
+   "pos": [
+    0.48,
+    0.02,
+    0.105
+   ],
+   "tam": [
+    0.08,
+    0.04,
+    0.13
+   ],
+   "textura": "madera",
+   "espejo": true
+  },
+  {
+   "forma": "caja",
+   "nombre": "pie del caballete",
+   "color": "#3b2a20",
+   "pos": [
+    0.48,
+    0.02,
+    -0.105
+   ],
+   "tam": [
+    0.08,
+    0.04,
+    0.13
+   ],
+   "textura": "madera",
+   "espejo": true
+  },
+  {
+   "forma": "caja",
+   "nombre": "travesaño",
+   "color": "#5e4029",
+   "pos": [
+    0,
+    0.2,
+    0
+   ],
+   "tam": [
+    1,
+    0.06,
+    0.06
+   ],
+   "textura": "madera",
+   "redondeo": 0.008,
+   "veta": "x"
+  },
+  {
+   "forma": "tejado",
+   "nombre": "cuña",
+   "color": "#6a4a30",
+   "pos": [
+    0.5,
+    0.2,
+    0
+   ],
+   "tam": [
+    0.05,
+    0.07,
+    0.03
+   ],
+   "giro": [
+    0,
+    0,
+    -90
+   ],
+   "textura": "madera",
+   "espejo": true
+  },
+  {
+   "forma": "caja",
+   "nombre": "tabla del asiento",
+   "color": "#7a5238",
+   "pos": [
+    0,
+    0.43,
+    0
+   ],
+   "tam": [
+    1.2,
+    0.04,
+    0.32
+   ],
+   "textura": "madera",
+   "redondeo": 0.012,
+   "veta": "x"
+  },
+  {
+   "forma": "caja",
+   "nombre": "tablilla de refuerzo",
+   "color": "#3b2a20",
+   "pos": [
+    0,
+    0.4,
+    -0.075
+   ],
+   "tam": [
+    1.1,
+    0.03,
+    0.03
+   ],
+   "textura": "madera",
+   "veta": "x"
+  },
+  {
+   "forma": "caja",
+   "nombre": "zona gastada",
+   "color": "#82583b",
+   "pos": [
+    0.04,
+    0.4508,
+    0
+   ],
+   "tam": [
+    0.32,
+    0.0035,
+    0.2
+   ],
+   "textura": "madera",
+   "redondeo": 0.002,
+   "veta": "x",
+   "irregular": 0.1
+  },
+  {
+   "forma": "caja",
+   "nombre": "fleje de hierro",
+   "color": "#2d2b2c",
+   "pos": [
+    0.4375,
+    0.43,
+    0
+   ],
+   "tam": [
+    0.035,
+    0.05,
+    0.33
+   ],
+   "textura": "metal",
+   "mugre": 0,
+   "redondeo": 0.003,
+   "espejo": true
+  },
+  {
+   "forma": "caja",
+   "nombre": "clavo",
+   "color": "#2d2b2c",
+   "pos": [
+    0.44,
+    0.455,
+    -0.115
+   ],
+   "tam": [
+    0.01,
+    0.006,
+    0.01
+   ],
+   "textura": "metal",
+   "mugre": 0,
+   "espejo": true,
+   "repite": {
+    "n": 2,
+    "paso": [
+     0,
+     0,
+     0.23
+    ]
+   }
+  },
+  {
+   "forma": "cojin",
+   "nombre": "manta doblada",
+   "color": "#8a5a3c",
+   "pos": [
+    -0.3,
+    0.472,
+    0
+   ],
+   "tam": [
+    0.34,
+    0.05,
+    0.28
+   ],
+   "textura": "tela",
+   "hinchado": 0.45,
+   "lados": 3,
+   "giro": [
+    0,
+    6,
+    0
+   ]
+  }
+ ]
+}

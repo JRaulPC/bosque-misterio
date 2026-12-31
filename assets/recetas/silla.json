@@ -1,0 +1,304 @@
+{
+ "version": 1,
+ "nombre": "Silla",
+ "tipo": "elemento",
+ "descripcion": "Silla de madera vieja con asiento a 0,45 m, patas delanteras torneadas, respaldo de listones y un cojín gastado. 0,45 x 0,45 m, 0,95 m de alto.",
+ "alto": 0.95,
+ "cuerpo": {
+  "movimiento": "ninguno"
+ },
+ "colores": {},
+ "fijo": true,
+ "piezas": [
+  {
+   "forma": "torno",
+   "nombre": "pata delantera",
+   "color": "#6a4a30",
+   "pos": [
+    0.185,
+    0.215,
+    0.185
+   ],
+   "tam": [
+    0.05,
+    0.43,
+    0.05
+   ],
+   "perfil": [
+    [
+     0.75,
+     0
+    ],
+    [
+     0.8,
+     0.08
+    ],
+    [
+     0.65,
+     0.2
+    ],
+    [
+     1,
+     0.4
+    ],
+    [
+     0.8,
+     0.6
+    ],
+    [
+     0.8,
+     1
+    ]
+   ],
+   "lados": 8,
+   "suave": true,
+   "textura": "madera",
+   "espejo": true
+  },
+  {
+   "forma": "caja",
+   "nombre": "pata trasera",
+   "color": "#7a5238",
+   "pos": [
+    0.1875,
+    0.465,
+    -0.1875
+   ],
+   "tam": [
+    0.055,
+    0.93,
+    0.055
+   ],
+   "textura": "madera",
+   "espejo": true,
+   "redondeo": 0.008,
+   "veta": "y"
+  },
+  {
+   "forma": "caja",
+   "nombre": "travesaño delantero",
+   "color": "#5e4029",
+   "pos": [
+    0,
+    0.405,
+    0.19
+   ],
+   "tam": [
+    0.4,
+    0.06,
+    0.03
+   ],
+   "textura": "madera",
+   "redondeo": 0.006
+  },
+  {
+   "forma": "caja",
+   "nombre": "travesaño trasero",
+   "color": "#5e4029",
+   "pos": [
+    0,
+    0.405,
+    -0.19
+   ],
+   "tam": [
+    0.4,
+    0.06,
+    0.03
+   ],
+   "textura": "madera"
+  },
+  {
+   "forma": "caja",
+   "nombre": "travesaño lateral",
+   "color": "#5e4029",
+   "pos": [
+    0.185,
+    0.405,
+    0
+   ],
+   "tam": [
+    0.03,
+    0.06,
+    0.38
+   ],
+   "textura": "madera",
+   "espejo": true
+  },
+  {
+   "forma": "caja",
+   "nombre": "asiento",
+   "color": "#7a5238",
+   "pos": [
+    0,
+    0.4175,
+    0.0125
+   ],
+   "tam": [
+    0.45,
+    0.025,
+    0.425
+   ],
+   "textura": "madera",
+   "redondeo": 0.012,
+   "veta": "x"
+  },
+  {
+   "forma": "cojin",
+   "nombre": "cojín gastado",
+   "color": "#9a7a48",
+   "pos": [
+    0,
+    0.435,
+    0.01
+   ],
+   "tam": [
+    0.38,
+    0.03,
+    0.37
+   ],
+   "textura": "tela",
+   "hinchado": 0.5,
+   "hundido": 0.3,
+   "lados": 3
+  },
+  {
+   "forma": "caja",
+   "nombre": "barra lateral",
+   "color": "#3b2a20",
+   "pos": [
+    0.185,
+    0.16,
+    0
+   ],
+   "tam": [
+    0.03,
+    0.04,
+    0.34
+   ],
+   "textura": "madera",
+   "espejo": true,
+   "veta": "z"
+  },
+  {
+   "forma": "caja",
+   "nombre": "barra delantera",
+   "color": "#3b2a20",
+   "pos": [
+    0,
+    0.14,
+    0.185
+   ],
+   "tam": [
+    0.36,
+    0.04,
+    0.03
+   ],
+   "textura": "madera",
+   "veta": "x"
+  },
+  {
+   "forma": "caja",
+   "nombre": "barra trasera",
+   "color": "#3b2a20",
+   "pos": [
+    0,
+    0.16,
+    -0.185
+   ],
+   "tam": [
+    0.36,
+    0.04,
+    0.03
+   ],
+   "textura": "madera",
+   "veta": "x"
+  },
+  {
+   "forma": "caja",
+   "nombre": "travesaño del respaldo",
+   "color": "#7a5238",
+   "pos": [
+    0,
+    0.88,
+    -0.185
+   ],
+   "tam": [
+    0.34,
+    0.08,
+    0.03
+   ],
+   "textura": "madera",
+   "redondeo": 0.012
+  },
+  {
+   "forma": "tejado",
+   "nombre": "copete",
+   "color": "#82583b",
+   "pos": [
+    0,
+    0.94,
+    -0.185
+   ],
+   "tam": [
+    0.2,
+    0.06,
+    0.03
+   ],
+   "textura": "madera"
+  },
+  {
+   "forma": "caja",
+   "nombre": "listón alto",
+   "color": "#5e4029",
+   "pos": [
+    0,
+    0.73,
+    -0.185
+   ],
+   "tam": [
+    0.34,
+    0.06,
+    0.026
+   ],
+   "textura": "madera"
+  },
+  {
+   "forma": "caja",
+   "nombre": "listón bajo",
+   "color": "#5e4029",
+   "pos": [
+    0,
+    0.59,
+    -0.185
+   ],
+   "tam": [
+    0.34,
+    0.06,
+    0.026
+   ],
+   "textura": "madera"
+  },
+  {
+   "forma": "caja",
+   "nombre": "remiendo",
+   "color": "#523a2b",
+   "pos": [
+    0.1875,
+    0.275,
+    -0.1875
+   ],
+   "tam": [
+    0.059,
+    0.05,
+    0.059
+   ],
+   "textura": "madera",
+   "redondeo": 0.004,
+   "giro": [
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}

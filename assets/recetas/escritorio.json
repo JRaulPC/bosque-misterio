@@ -1,0 +1,1519 @@
+{
+ "version": 1,
+ "nombre": "Escritorio",
+ "tipo": "elemento",
+ "descripcion": "Escritorio de madera vieja, 1,24 x 0,64 x 0,76 m, con tablero de cuero verde, patas torneadas y hueco para las piernas a la izquierda, y a la derecha un cuerpo con tres cajones que se deslizan por separado (cajon1, cajon2, cajon3), con cosas dentro. Los cajones salen hacia +z.",
+ "alto": 0.8,
+ "cuerpo": {
+  "movimiento": "ninguno"
+ },
+ "colores": {},
+ "fijo": true,
+ "piezas": [
+  {
+   "forma": "caja",
+   "nombre": "tablero",
+   "color": "#7a5238",
+   "pos": [
+    0,
+    0.7425,
+    0
+   ],
+   "tam": [
+    1.24,
+    0.035,
+    0.64
+   ],
+   "textura": "madera",
+   "redondeo": 0.012,
+   "veta": "x"
+  },
+  {
+   "forma": "caja",
+   "nombre": "moldura bajo el tablero",
+   "color": "#3b2a20",
+   "pos": [
+    0,
+    0.7175,
+    0
+   ],
+   "tam": [
+    1.2,
+    0.025,
+    0.6
+   ],
+   "textura": "madera",
+   "redondeo": 0.008
+  },
+  {
+   "forma": "caja",
+   "nombre": "cuero del tablero",
+   "color": "#3b4a3f",
+   "pos": [
+    0,
+    0.7613,
+    0.005
+   ],
+   "tam": [
+    1,
+    0.0065,
+    0.43
+   ],
+   "textura": "cuero",
+   "redondeo": 0.002,
+   "mugre": 0.4
+  },
+  {
+   "forma": "caja",
+   "nombre": "filete del cuero",
+   "color": "#9a7a3a",
+   "pos": [
+    0,
+    0.76,
+    0.005
+   ],
+   "tam": [
+    1.03,
+    0.006,
+    0.46
+   ],
+   "textura": "metal",
+   "mugre": 0
+  },
+  {
+   "forma": "tejado",
+   "nombre": "ménsula",
+   "color": "#82583b",
+   "pos": [
+    -0.565,
+    0.62,
+    0.25
+   ],
+   "tam": [
+    0.09,
+    0.07,
+    0.04
+   ],
+   "giro": [
+    0,
+    0,
+    180
+   ],
+   "textura": "madera"
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "roce del cuero",
+   "color": "#4a5a4a",
+   "pos": [
+    -0.25,
+    0.7625,
+    0.12
+   ],
+   "tam": [
+    0.2,
+    0.0055,
+    0.1
+   ],
+   "lados": 10,
+   "textura": "cuero",
+   "mugre": 0.2,
+   "irregular": 0.2
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "mancha de tinta",
+   "color": "#17202a",
+   "pos": [
+    -0.38,
+    0.7635,
+    -0.04
+   ],
+   "tam": [
+    0.06,
+    0.006,
+    0.045
+   ],
+   "lados": 9,
+   "irregular": 0.4
+  },
+  {
+   "forma": "torno",
+   "nombre": "pata",
+   "color": "#6a4a30",
+   "pos": [
+    -0.565,
+    0.365,
+    0.255
+   ],
+   "tam": [
+    0.07,
+    0.73,
+    0.07
+   ],
+   "perfil": [
+    [
+     0.6,
+     0
+    ],
+    [
+     0.85,
+     0.06
+    ],
+    [
+     0.7,
+     0.14
+    ],
+    [
+     1,
+     0.3
+    ],
+    [
+     0.75,
+     0.45
+    ],
+    [
+     0.7,
+     0.7
+    ],
+    [
+     0.9,
+     0.92
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "lados": 10,
+   "suave": true,
+   "textura": "madera"
+  },
+  {
+   "forma": "torno",
+   "nombre": "pata trasera",
+   "color": "#6a4a30",
+   "pos": [
+    -0.565,
+    0.365,
+    -0.255
+   ],
+   "tam": [
+    0.07,
+    0.73,
+    0.07
+   ],
+   "perfil": [
+    [
+     0.6,
+     0
+    ],
+    [
+     0.85,
+     0.06
+    ],
+    [
+     0.7,
+     0.14
+    ],
+    [
+     1,
+     0.3
+    ],
+    [
+     0.75,
+     0.45
+    ],
+    [
+     0.7,
+     0.7
+    ],
+    [
+     0.9,
+     0.92
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "lados": 10,
+   "suave": true,
+   "textura": "madera"
+  },
+  {
+   "forma": "caja",
+   "nombre": "faldón",
+   "color": "#5e4029",
+   "pos": [
+    -0.2,
+    0.69,
+    0.25
+   ],
+   "tam": [
+    0.8,
+    0.07,
+    0.03
+   ],
+   "textura": "madera",
+   "redondeo": 0.01,
+   "veta": "x"
+  },
+  {
+   "forma": "tejado",
+   "nombre": "adorno del faldón",
+   "color": "#82583b",
+   "pos": [
+    -0.2,
+    0.635,
+    0.25
+   ],
+   "tam": [
+    0.3,
+    0.05,
+    0.026
+   ],
+   "giro": [
+    0,
+    0,
+    180
+   ],
+   "textura": "madera"
+  },
+  {
+   "forma": "caja",
+   "nombre": "larguero lateral",
+   "color": "#5e4029",
+   "pos": [
+    -0.565,
+    0.22,
+    0
+   ],
+   "tam": [
+    0.06,
+    0.04,
+    0.52
+   ],
+   "textura": "madera",
+   "redondeo": 0.008,
+   "veta": "z"
+  },
+  {
+   "forma": "caja",
+   "nombre": "larguero trasero",
+   "color": "#3b2a20",
+   "pos": [
+    -0.185,
+    0.22,
+    -0.27
+   ],
+   "tam": [
+    0.77,
+    0.04,
+    0.03
+   ],
+   "textura": "madera",
+   "veta": "x"
+  },
+  {
+   "forma": "caja",
+   "nombre": "panel trasero",
+   "color": "#5e4029",
+   "pos": [
+    -0.185,
+    0.4775,
+    -0.275
+   ],
+   "tam": [
+    0.77,
+    0.475,
+    0.02
+   ],
+   "textura": "madera",
+   "veta": "y"
+  },
+  {
+   "forma": "caja",
+   "nombre": "zócalo del cuerpo",
+   "color": "#3b2a20",
+   "pos": [
+    0.4,
+    0.05,
+    0.005
+   ],
+   "tam": [
+    0.42,
+    0.1,
+    0.59
+   ],
+   "textura": "madera",
+   "redondeo": 0.01
+  },
+  {
+   "forma": "caja",
+   "nombre": "costado interior",
+   "color": "#5e4029",
+   "pos": [
+    0.2125,
+    0.41,
+    -0.0025
+   ],
+   "tam": [
+    0.025,
+    0.64,
+    0.575
+   ],
+   "textura": "madera",
+   "veta": "y"
+  },
+  {
+   "forma": "caja",
+   "nombre": "costado exterior",
+   "color": "#7a5238",
+   "pos": [
+    0.5875,
+    0.41,
+    -0.0025
+   ],
+   "tam": [
+    0.025,
+    0.64,
+    0.575
+   ],
+   "textura": "madera",
+   "veta": "y",
+   "redondeo": 0.005
+  },
+  {
+   "forma": "caja",
+   "nombre": "fondo del cuerpo",
+   "color": "#523a2b",
+   "pos": [
+    0.4,
+    0.41,
+    -0.2775
+   ],
+   "tam": [
+    0.4,
+    0.64,
+    0.025
+   ],
+   "textura": "madera",
+   "veta": "y"
+  },
+  {
+   "forma": "caja",
+   "nombre": "suelo del cuerpo",
+   "color": "#3b2a20",
+   "pos": [
+    0.4,
+    0.115,
+    -0.0025
+   ],
+   "tam": [
+    0.4,
+    0.05,
+    0.575
+   ],
+   "textura": "madera"
+  },
+  {
+   "forma": "caja",
+   "nombre": "travesaño entre cajones",
+   "color": "#3b2a20",
+   "pos": [
+    0.4,
+    0.335,
+    0.2435
+   ],
+   "tam": [
+    0.4,
+    0.024,
+    0.087
+   ],
+   "textura": "madera"
+  },
+  {
+   "forma": "caja",
+   "nombre": "travesaño entre cajones",
+   "color": "#3b2a20",
+   "pos": [
+    0.4,
+    0.525,
+    0.2435
+   ],
+   "tam": [
+    0.4,
+    0.024,
+    0.087
+   ],
+   "textura": "madera"
+  },
+  {
+   "forma": "caja",
+   "nombre": "moldura del costado",
+   "color": "#82583b",
+   "pos": [
+    0.604,
+    0.1775,
+    0.005
+   ],
+   "tam": [
+    0.012,
+    0.015,
+    0.46
+   ],
+   "textura": "madera",
+   "redondeo": 0.003
+  },
+  {
+   "forma": "caja",
+   "nombre": "moldura del costado",
+   "color": "#82583b",
+   "pos": [
+    0.604,
+    0.6825,
+    0.005
+   ],
+   "tam": [
+    0.012,
+    0.015,
+    0.46
+   ],
+   "textura": "madera",
+   "redondeo": 0.003
+  },
+  {
+   "forma": "caja",
+   "nombre": "moldura del costado",
+   "color": "#82583b",
+   "pos": [
+    0.604,
+    0.43,
+    -0.2175
+   ],
+   "tam": [
+    0.012,
+    0.52,
+    0.015
+   ],
+   "textura": "madera",
+   "redondeo": 0.003
+  },
+  {
+   "forma": "caja",
+   "nombre": "moldura del costado",
+   "color": "#82583b",
+   "pos": [
+    0.604,
+    0.43,
+    0.2275
+   ],
+   "tam": [
+    0.012,
+    0.52,
+    0.015
+   ],
+   "textura": "madera",
+   "redondeo": 0.003
+  },
+  {
+   "forma": "caja",
+   "nombre": "panel del costado",
+   "color": "#3b2a20",
+   "pos": [
+    0.602,
+    0.43,
+    0.005
+   ],
+   "tam": [
+    0.004,
+    0.48,
+    0.42
+   ],
+   "textura": "madera",
+   "veta": "y"
+  },
+  {
+   "forma": "torno",
+   "nombre": "tintero de cristal",
+   "color": "#34425a",
+   "pos": [
+    -0.42,
+    0.795,
+    -0.1
+   ],
+   "tam": [
+    0.075,
+    0.07,
+    0.075
+   ],
+   "perfil": [
+    [
+     0.8,
+     0
+    ],
+    [
+     1,
+     0.3
+    ],
+    [
+     0.95,
+     0.75
+    ],
+    [
+     0.55,
+     0.88
+    ],
+    [
+     0.6,
+     1
+    ]
+   ],
+   "lados": 10,
+   "suave": true,
+   "textura": "madera"
+  },
+  {
+   "forma": "cilindro",
+   "nombre": "pluma de ave",
+   "color": "#c8bfa4",
+   "pos": [
+    -0.37,
+    0.88,
+    -0.1
+   ],
+   "tam": [
+    0.012,
+    0.32,
+    0.012
+   ],
+   "giro": [
+    0,
+    0,
+    -20
+   ],
+   "lados": 5
+  },
+  {
+   "forma": "caja",
+   "nombre": "papeles",
+   "color": "#b6a98a",
+   "pos": [
+    -0.17,
+    0.7675,
+    0
+   ],
+   "tam": [
+    0.26,
+    0.015,
+    0.24
+   ],
+   "textura": "tela",
+   "giro": [
+    0,
+    8,
+    0
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "papel suelto",
+   "color": "#c4b996",
+   "pos": [
+    -0.125,
+    0.778,
+    0.065
+   ],
+   "tam": [
+    0.25,
+    0.006,
+    0.21
+   ],
+   "textura": "tela",
+   "giro": [
+    0,
+    -12,
+    0
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "libro abierto",
+   "color": "#c0b48f",
+   "pos": [
+    0.16,
+    0.7725,
+    -0.025
+   ],
+   "tam": [
+    0.32,
+    0.025,
+    0.25
+   ],
+   "textura": "tela",
+   "giro": [
+    0,
+    -5,
+    0
+   ],
+   "redondeo": 0.004
+  },
+  {
+   "forma": "caja",
+   "nombre": "tapa del libro",
+   "color": "#4a3328",
+   "pos": [
+    0.16,
+    0.7605,
+    -0.025
+   ],
+   "tam": [
+    0.33,
+    0.011,
+    0.26
+   ],
+   "textura": "cuero",
+   "giro": [
+    0,
+    -5,
+    0
+   ]
+  },
+  {
+   "forma": "caja",
+   "nombre": "lomo del libro",
+   "color": "#352c28",
+   "pos": [
+    0.162,
+    0.783,
+    -0.025
+   ],
+   "tam": [
+    0.012,
+    0.034,
+    0.24
+   ],
+   "giro": [
+    0,
+    -5,
+    0
+   ],
+   "textura": "cuero"
+  }
+ ],
+ "partes": [
+  {
+   "id": "cajon1",
+   "piezas": [
+    {
+     "forma": "caja",
+     "nombre": "frente del cajón 1",
+     "color": "#7a5238",
+     "pos": [
+      0.4,
+      0.63,
+      0.295
+     ],
+     "tam": [
+      0.343,
+      0.17,
+      0.03
+     ],
+     "textura": "madera",
+     "redondeo": 0.008,
+     "veta": "x"
+    },
+    {
+     "forma": "caja",
+     "nombre": "filete del cajón 1",
+     "color": "#5e4029",
+     "pos": [
+      0.4,
+      0.63,
+      0.3105
+     ],
+     "tam": [
+      0.28,
+      0.12,
+      0.006
+     ],
+     "textura": "madera",
+     "redondeo": 0.003,
+     "veta": "x"
+    },
+    {
+     "forma": "torno",
+     "nombre": "tirador del cajón 1",
+     "color": "#9a7a3a",
+     "pos": [
+      0.4,
+      0.63,
+      0.33
+     ],
+     "tam": [
+      0.055,
+      0.06,
+      0.055
+     ],
+     "perfil": [
+      [
+       0.35,
+       0
+      ],
+      [
+       0.5,
+       0.25
+      ],
+      [
+       1,
+       0.55
+      ],
+      [
+       0.8,
+       1
+      ]
+     ],
+     "giro": [
+      90,
+      0,
+      0
+     ],
+     "lados": 10,
+     "textura": "metal",
+     "mugre": 0,
+     "suave": true
+    },
+    {
+     "forma": "caja",
+     "nombre": "escudo del cajón 1",
+     "color": "#9a7a3a",
+     "pos": [
+      0.4,
+      0.63,
+      0.3153
+     ],
+     "tam": [
+      0.02,
+      0.04,
+      0.0055
+     ],
+     "textura": "metal",
+     "mugre": 0
+    },
+    {
+     "forma": "caja",
+     "nombre": "costado izq. del cajón 1",
+     "color": "#5e4029",
+     "pos": [
+      0.2475,
+      0.6235,
+      0.0325
+     ],
+     "tam": [
+      0.015,
+      0.133,
+      0.505
+     ],
+     "textura": "madera",
+     "veta": "z"
+    },
+    {
+     "forma": "caja",
+     "nombre": "costado der. del cajón 1",
+     "color": "#5e4029",
+     "pos": [
+      0.5525,
+      0.6235,
+      0.0325
+     ],
+     "tam": [
+      0.015,
+      0.133,
+      0.505
+     ],
+     "textura": "madera",
+     "veta": "z"
+    },
+    {
+     "forma": "caja",
+     "nombre": "trasera del cajón 1",
+     "color": "#5e4029",
+     "pos": [
+      0.4,
+      0.6235,
+      -0.2125
+     ],
+     "tam": [
+      0.32,
+      0.133,
+      0.015
+     ],
+     "textura": "madera",
+     "veta": "x"
+    },
+    {
+     "forma": "caja",
+     "nombre": "fondo del cajón 1",
+     "color": "#3b2a20",
+     "pos": [
+      0.4,
+      0.5585,
+      0.0325
+     ],
+     "tam": [
+      0.32,
+      0.017,
+      0.505
+     ],
+     "textura": "madera"
+    },
+    {
+     "forma": "caja",
+     "nombre": "sobres",
+     "color": "#b9ac8a",
+     "pos": [
+      0.325,
+      0.58,
+      0.07
+     ],
+     "tam": [
+      0.11,
+      0.03,
+      0.18
+     ],
+     "textura": "tela",
+     "giro": [
+      0,
+      10,
+      0
+     ],
+     "redondeo": 0.002
+    },
+    {
+     "forma": "caja",
+     "nombre": "sobres",
+     "color": "#a99b7a",
+     "pos": [
+      0.33,
+      0.605,
+      0.06
+     ],
+     "tam": [
+      0.11,
+      0.02,
+      0.18
+     ],
+     "textura": "tela",
+     "giro": [
+      0,
+      -6,
+      0
+     ],
+     "redondeo": 0.002
+    },
+    {
+     "forma": "cilindro",
+     "nombre": "pluma",
+     "color": "#6a5a46",
+     "pos": [
+      0.47,
+      0.573,
+      0.08
+     ],
+     "tam": [
+      0.01,
+      0.24,
+      0.01
+     ],
+     "giro": [
+      90,
+      0,
+      25
+     ],
+     "lados": 5
+    },
+    {
+     "forma": "cilindro",
+     "nombre": "pluma",
+     "color": "#4a3328",
+     "pos": [
+      0.5,
+      0.573,
+      0.05
+     ],
+     "tam": [
+      0.01,
+      0.22,
+      0.01
+     ],
+     "giro": [
+      90,
+      0,
+      -10
+     ],
+     "lados": 5
+    },
+    {
+     "forma": "torno",
+     "nombre": "tintero",
+     "color": "#2a2a33",
+     "pos": [
+      0.3,
+      0.59,
+      -0.12
+     ],
+     "tam": [
+      0.07,
+      0.05,
+      0.07
+     ],
+     "perfil": [
+      [
+       0.8,
+       0
+      ],
+      [
+       1,
+       0.3
+      ],
+      [
+       0.9,
+       0.8
+      ],
+      [
+       0.5,
+       0.9
+      ],
+      [
+       0.55,
+       1
+      ]
+     ],
+     "lados": 10,
+     "suave": true,
+     "textura": "madera"
+    }
+   ],
+   "pivote": [
+    0.4,
+    0.63,
+    0.3
+   ],
+   "mueve": "desliza",
+   "eje": "z",
+   "hasta": 0.28
+  },
+  {
+   "id": "cajon2",
+   "piezas": [
+    {
+     "forma": "caja",
+     "nombre": "frente del cajón 2",
+     "color": "#82583b",
+     "pos": [
+      0.4,
+      0.44,
+      0.295
+     ],
+     "tam": [
+      0.343,
+      0.17,
+      0.03
+     ],
+     "textura": "madera",
+     "redondeo": 0.008,
+     "veta": "x"
+    },
+    {
+     "forma": "caja",
+     "nombre": "filete del cajón 2",
+     "color": "#5e4029",
+     "pos": [
+      0.4,
+      0.44,
+      0.3105
+     ],
+     "tam": [
+      0.28,
+      0.12,
+      0.006
+     ],
+     "textura": "madera",
+     "redondeo": 0.003,
+     "veta": "x"
+    },
+    {
+     "forma": "torno",
+     "nombre": "tirador del cajón 2",
+     "color": "#9a7a3a",
+     "pos": [
+      0.4,
+      0.44,
+      0.33
+     ],
+     "tam": [
+      0.055,
+      0.06,
+      0.055
+     ],
+     "perfil": [
+      [
+       0.35,
+       0
+      ],
+      [
+       0.5,
+       0.25
+      ],
+      [
+       1,
+       0.55
+      ],
+      [
+       0.8,
+       1
+      ]
+     ],
+     "giro": [
+      90,
+      0,
+      0
+     ],
+     "lados": 10,
+     "textura": "metal",
+     "mugre": 0,
+     "suave": true
+    },
+    {
+     "forma": "caja",
+     "nombre": "escudo del cajón 2",
+     "color": "#9a7a3a",
+     "pos": [
+      0.4,
+      0.44,
+      0.3153
+     ],
+     "tam": [
+      0.02,
+      0.04,
+      0.0055
+     ],
+     "textura": "metal",
+     "mugre": 0
+    },
+    {
+     "forma": "caja",
+     "nombre": "costado izq. del cajón 2",
+     "color": "#5e4029",
+     "pos": [
+      0.2475,
+      0.4335,
+      0.0325
+     ],
+     "tam": [
+      0.015,
+      0.133,
+      0.505
+     ],
+     "textura": "madera",
+     "veta": "z"
+    },
+    {
+     "forma": "caja",
+     "nombre": "costado der. del cajón 2",
+     "color": "#5e4029",
+     "pos": [
+      0.5525,
+      0.4335,
+      0.0325
+     ],
+     "tam": [
+      0.015,
+      0.133,
+      0.505
+     ],
+     "textura": "madera",
+     "veta": "z"
+    },
+    {
+     "forma": "caja",
+     "nombre": "trasera del cajón 2",
+     "color": "#5e4029",
+     "pos": [
+      0.4,
+      0.4335,
+      -0.2125
+     ],
+     "tam": [
+      0.32,
+      0.133,
+      0.015
+     ],
+     "textura": "madera",
+     "veta": "x"
+    },
+    {
+     "forma": "caja",
+     "nombre": "fondo del cajón 2",
+     "color": "#3b2a20",
+     "pos": [
+      0.4,
+      0.3685,
+      0.0325
+     ],
+     "tam": [
+      0.32,
+      0.017,
+      0.505
+     ],
+     "textura": "madera"
+    },
+    {
+     "forma": "caja",
+     "nombre": "cartas atadas",
+     "color": "#b3a684",
+     "pos": [
+      0.35,
+      0.405,
+      0.01
+     ],
+     "tam": [
+      0.16,
+      0.06,
+      0.22
+     ],
+     "textura": "tela",
+     "giro": [
+      0,
+      -8,
+      0
+     ],
+     "redondeo": 0.003
+    },
+    {
+     "forma": "caja",
+     "nombre": "cordel",
+     "color": "#7a2f2f",
+     "pos": [
+      0.3425,
+      0.405,
+      0.01
+     ],
+     "tam": [
+      0.015,
+      0.064,
+      0.23
+     ],
+     "giro": [
+      0,
+      -8,
+      0
+     ]
+    },
+    {
+     "forma": "toro",
+     "nombre": "anilla de la llave",
+     "color": "#2d2b2c",
+     "pos": [
+      0.51,
+      0.383,
+      0.05
+     ],
+     "tam": [
+      0.05,
+      0.016,
+      0.05
+     ],
+     "lados": 8,
+     "textura": "metal",
+     "mugre": 0
+    },
+    {
+     "forma": "caja",
+     "nombre": "caña de la llave",
+     "color": "#2d2b2c",
+     "pos": [
+      0.49,
+      0.381,
+      -0.03
+     ],
+     "tam": [
+      0.014,
+      0.012,
+      0.12
+     ],
+     "textura": "metal",
+     "mugre": 0
+    }
+   ],
+   "pivote": [
+    0.4,
+    0.44,
+    0.3
+   ],
+   "mueve": "desliza",
+   "eje": "z",
+   "hasta": 0.28
+  },
+  {
+   "id": "cajon3",
+   "piezas": [
+    {
+     "forma": "caja",
+     "nombre": "frente del cajón 3",
+     "color": "#7a5238",
+     "pos": [
+      0.4,
+      0.25,
+      0.295
+     ],
+     "tam": [
+      0.343,
+      0.17,
+      0.03
+     ],
+     "textura": "madera",
+     "redondeo": 0.008,
+     "veta": "x"
+    },
+    {
+     "forma": "caja",
+     "nombre": "filete del cajón 3",
+     "color": "#5e4029",
+     "pos": [
+      0.4,
+      0.25,
+      0.3105
+     ],
+     "tam": [
+      0.28,
+      0.12,
+      0.006
+     ],
+     "textura": "madera",
+     "redondeo": 0.003,
+     "veta": "x"
+    },
+    {
+     "forma": "torno",
+     "nombre": "tirador del cajón 3",
+     "color": "#9a7a3a",
+     "pos": [
+      0.4,
+      0.25,
+      0.33
+     ],
+     "tam": [
+      0.055,
+      0.06,
+      0.055
+     ],
+     "perfil": [
+      [
+       0.35,
+       0
+      ],
+      [
+       0.5,
+       0.25
+      ],
+      [
+       1,
+       0.55
+      ],
+      [
+       0.8,
+       1
+      ]
+     ],
+     "giro": [
+      90,
+      0,
+      0
+     ],
+     "lados": 10,
+     "textura": "metal",
+     "mugre": 0,
+     "suave": true
+    },
+    {
+     "forma": "caja",
+     "nombre": "escudo del cajón 3",
+     "color": "#9a7a3a",
+     "pos": [
+      0.4,
+      0.25,
+      0.3153
+     ],
+     "tam": [
+      0.02,
+      0.04,
+      0.0055
+     ],
+     "textura": "metal",
+     "mugre": 0
+    },
+    {
+     "forma": "caja",
+     "nombre": "costado izq. del cajón 3",
+     "color": "#5e4029",
+     "pos": [
+      0.2475,
+      0.2435,
+      0.0325
+     ],
+     "tam": [
+      0.015,
+      0.133,
+      0.505
+     ],
+     "textura": "madera",
+     "veta": "z"
+    },
+    {
+     "forma": "caja",
+     "nombre": "costado der. del cajón 3",
+     "color": "#5e4029",
+     "pos": [
+      0.5525,
+      0.2435,
+      0.0325
+     ],
+     "tam": [
+      0.015,
+      0.133,
+      0.505
+     ],
+     "textura": "madera",
+     "veta": "z"
+    },
+    {
+     "forma": "caja",
+     "nombre": "trasera del cajón 3",
+     "color": "#5e4029",
+     "pos": [
+      0.4,
+      0.2435,
+      -0.2125
+     ],
+     "tam": [
+      0.32,
+      0.133,
+      0.015
+     ],
+     "textura": "madera",
+     "veta": "x"
+    },
+    {
+     "forma": "caja",
+     "nombre": "fondo del cajón 3",
+     "color": "#3b2a20",
+     "pos": [
+      0.4,
+      0.1785,
+      0.0325
+     ],
+     "tam": [
+      0.32,
+      0.017,
+      0.505
+     ],
+     "textura": "madera"
+    },
+    {
+     "forma": "caja",
+     "nombre": "libro de cuentas",
+     "color": "#3a2f2a",
+     "pos": [
+      0.3675,
+      0.21,
+      0.015
+     ],
+     "tam": [
+      0.205,
+      0.05,
+      0.31
+     ],
+     "textura": "cuero",
+     "giro": [
+      0,
+      6,
+      0
+     ],
+     "redondeo": 0.004
+    },
+    {
+     "forma": "caja",
+     "nombre": "canto del libro",
+     "color": "#c4b894",
+     "pos": [
+      0.3675,
+      0.211,
+      0.17
+     ],
+     "tam": [
+      0.195,
+      0.028,
+      0.004
+     ],
+     "giro": [
+      0,
+      6,
+      0
+     ]
+    },
+    {
+     "forma": "caja",
+     "nombre": "foto",
+     "color": "#8a8272",
+     "pos": [
+      0.505,
+      0.188,
+      0.05
+     ],
+     "tam": [
+      0.07,
+      0.006,
+      0.1
+     ],
+     "textura": "tela",
+     "giro": [
+      0,
+      -14,
+      0
+     ]
+    },
+    {
+     "forma": "caja",
+     "nombre": "foto",
+     "color": "#9a917f",
+     "pos": [
+      0.5175,
+      0.194,
+      -0.02
+     ],
+     "tam": [
+      0.055,
+      0.006,
+      0.08
+     ],
+     "textura": "tela",
+     "giro": [
+      0,
+      20,
+      0
+     ]
+    }
+   ],
+   "pivote": [
+    0.4,
+    0.25,
+    0.3
+   ],
+   "mueve": "desliza",
+   "eje": "z",
+   "hasta": 0.28
+  }
+ ]
+}

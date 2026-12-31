@@ -1,0 +1,378 @@
+{
+ "version": 1,
+ "nombre": "Barril",
+ "tipo": "elemento",
+ "descripcion": "Barril de duelas de roble con cuatro aros de hierro, espita de latón y tapón, de 0,58 m de panza y 0,84 m de alto.",
+ "alto": 0.84,
+ "cuerpo": {
+  "movimiento": "ninguno"
+ },
+ "colores": {},
+ "piezas": [
+  {
+   "forma": "torno",
+   "color": "#6b4a30",
+   "pos": [
+    0,
+    0.42,
+    0
+   ],
+   "tam": [
+    0.58,
+    0.84,
+    0.58
+   ],
+   "perfil": [
+    [
+     0.7413793103448276,
+     0
+    ],
+    [
+     0.8545258620689655,
+     0.125
+    ],
+    [
+     0.935344827586207,
+     0.25
+    ],
+    [
+     0.9838362068965517,
+     0.375
+    ],
+    [
+     1,
+     0.5
+    ],
+    [
+     0.9838362068965517,
+     0.625
+    ],
+    [
+     0.935344827586207,
+     0.75
+    ],
+    [
+     0.8545258620689655,
+     0.875
+    ],
+    [
+     0.7413793103448276,
+     1
+    ]
+   ],
+   "lados": 16,
+   "suave": false,
+   "textura": "madera",
+   "veta": "y",
+   "mugre": 0.7
+  },
+  {
+   "forma": "cilindro",
+   "color": "#4a3328",
+   "pos": [
+    0,
+    0.828,
+    0
+   ],
+   "tam": [
+    0.4,
+    0.03,
+    0.4
+   ],
+   "lados": 16,
+   "textura": "madera",
+   "veta": "x",
+   "mugre": 0.6
+  },
+  {
+   "forma": "caja",
+   "color": "#2e2018",
+   "pos": [
+    0,
+    0.8435,
+    -0.08
+   ],
+   "tam": [
+    0.38,
+    0.002,
+    0.006
+   ],
+   "mugre": 0
+  },
+  {
+   "forma": "caja",
+   "color": "#2e2018",
+   "pos": [
+    0,
+    0.8435,
+    0.08
+   ],
+   "tam": [
+    0.38,
+    0.002,
+    0.006
+   ],
+   "mugre": 0
+  },
+  {
+   "forma": "torno",
+   "color": "#5e4029",
+   "pos": [
+    0,
+    0.835,
+    0
+   ],
+   "tam": [
+    0.442,
+    0.02,
+    0.442
+   ],
+   "perfil": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     0.5
+    ],
+    [
+     0.8,
+     1
+    ]
+   ],
+   "lados": 16,
+   "suave": false,
+   "textura": "madera"
+  },
+  {
+   "forma": "torno",
+   "color": "#383a3f",
+   "pos": [
+    0,
+    0.0588,
+    0
+   ],
+   "tam": [
+    0.4831,
+    0.035,
+    0.4831
+   ],
+   "perfil": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "lados": 16,
+   "suave": false,
+   "textura": "metal",
+   "mugre": 0.5
+  },
+  {
+   "forma": "torno",
+   "color": "#2e2b2a",
+   "pos": [
+    0,
+    0.2184,
+    0
+   ],
+   "tam": [
+    0.5594,
+    0.035,
+    0.5594
+   ],
+   "perfil": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "lados": 16,
+   "suave": false,
+   "textura": "metal",
+   "mugre": 0.5
+  },
+  {
+   "forma": "torno",
+   "color": "#2e2b2a",
+   "pos": [
+    0,
+    0.6216,
+    0
+   ],
+   "tam": [
+    0.5594,
+    0.035,
+    0.5594
+   ],
+   "perfil": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "lados": 16,
+   "suave": false,
+   "textura": "metal",
+   "mugre": 0.5
+  },
+  {
+   "forma": "torno",
+   "color": "#4a3328",
+   "pos": [
+    0,
+    0.7812,
+    0
+   ],
+   "tam": [
+    0.4831,
+    0.035,
+    0.4831
+   ],
+   "perfil": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "lados": 16,
+   "suave": false,
+   "textura": "metal",
+   "mugre": 0.5
+  },
+  {
+   "forma": "cilindro",
+   "color": "#a08040",
+   "pos": [
+    0,
+    0.2,
+    0.275
+   ],
+   "tam": [
+    0.03,
+    0.09,
+    0.03
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 8,
+   "textura": "metal",
+   "mugre": 0.3
+  },
+  {
+   "forma": "cilindro",
+   "color": "#a08040",
+   "pos": [
+    0,
+    0.2,
+    0.33
+   ],
+   "tam": [
+    0.024,
+    0.04,
+    0.024
+   ],
+   "giro": [
+    90,
+    0,
+    0
+   ],
+   "lados": 8,
+   "textura": "metal",
+   "mugre": 0.3
+  },
+  {
+   "forma": "caja",
+   "color": "#5a3d28",
+   "pos": [
+    0,
+    0.175,
+    0.345
+   ],
+   "tam": [
+    0.012,
+    0.05,
+    0.012
+   ],
+   "textura": "madera"
+  },
+  {
+   "forma": "cilindro",
+   "color": "#7a5238",
+   "pos": [
+    0,
+    0.842,
+    0.16
+   ],
+   "tam": [
+    0.045,
+    0.012,
+    0.045
+   ],
+   "lados": 8,
+   "textura": "madera",
+   "mugre": 0.3
+  },
+  {
+   "forma": "caja",
+   "color": "#8a3f3a",
+   "pos": [
+    -0.1,
+    0.52,
+    0.29
+   ],
+   "tam": [
+    0.1,
+    0.03,
+    0.012
+   ],
+   "giro": [
+    0,
+    -4,
+    0
+   ],
+   "mugre": 0.2
+  },
+  {
+   "forma": "caja",
+   "color": "#2a1c14",
+   "pos": [
+    0.08,
+    0.5,
+    0.285
+   ],
+   "tam": [
+    0.1,
+    0.07,
+    0.012
+   ],
+   "giro": [
+    0,
+    8,
+    0
+   ],
+   "mugre": 0
+  }
+ ],
+ "fijo": true
+}
